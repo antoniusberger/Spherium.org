@@ -1,0 +1,3646 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIOSPHÄRE OS · 3D-Biosphären- & Kaskaden-Simulator</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128, OrbitControls & TopoJSON Client -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+
+  <style>
+    :root {
+      --bg-deep: #070D0B;
+      --bg-mid: #0C1613;
+      --glass-bg: rgba(13, 23, 20, 0.78);
+      --glass-bg-strong: rgba(9, 17, 14, 0.90);
+      --glass-border: rgba(184, 233, 70, 0.16);
+      --glass-border-hover: rgba(184, 233, 70, 0.40);
+      --lime: #B8E946;
+      --emerald: #34D399;
+      --teal: #2DD4BF;
+      --amber: #FBBF24;
+      --coral: #F87171;
+      --coral-hot: #FF4B4B;
+      --text-main: #ECFDF5;
+      --text-muted: #93AFA3;
+      --text-dim: #5E7B6F;
+      --radius-lg: 22px;
+      --radius-md: 18px;
+      --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 52% 46%, #0C1613 0%, #070D0B 72%, #040807 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       STRIKTE Z-INDEX-HIERARCHIE:
+       1  = 3D-Globus-Canvas
+       2  = Ambient Vignette
+       15 = Lebensbaum-Stage (#tree-view)
+       50 = UI-Layer Container (pointer-events: none)
+       60-90 = Alle schwebenden Dark-Glass-Menüs, Panels, Inspektoren & Tooltips
+       ========================================================================= */
+    #globe-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      cursor: grab;
+    }
+    #globe-container:active { cursor: grabbing; }
+
+    .ambient-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 46%, rgba(4, 9, 7, 0.58) 100%);
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* Lebensbaum-Stage (z-index: 15, immer HINTER allen UI-Menüs!) */
+    #tree-view {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      background: rgba(7, 13, 11, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      pointer-events: auto;
+    }
+    #tree-view.open { display: block; }
+
+    /* Sicherer Zeichenbereich innerhalb von #tree-view mit exakten Abständen zu allen Menüs */
+    #tree-stage {
+      position: absolute;
+      top: 112px;
+      left: 98px;
+      right: 196px;
+      bottom: 146px;
+      border-radius: 22px;
+      border: 1px solid rgba(184, 233, 70, 0.14);
+      background: radial-gradient(circle at 50% 62%, rgba(16, 34, 27, 0.42) 0%, rgba(7, 13, 11, 0.34) 100%);
+      overflow: hidden;
+      cursor: grab;
+    }
+    #tree-stage:active { cursor: grabbing; }
+
+    #tree-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Schwebende Baum-Toolbar kollisionsfrei unten links im #tree-stage */
+    .tree-toolbar {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 16px;
+      background: rgba(9, 17, 14, 0.86);
+      border: 1px solid rgba(184, 233, 70, 0.2);
+      backdrop-filter: blur(14px);
+      z-index: 5;
+      pointer-events: auto;
+    }
+    .tree-tool-btn {
+      padding: 5px 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(184, 233, 70, 0.22);
+      background: rgba(184, 233, 70, 0.08);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .tree-tool-btn:hover {
+      background: var(--lime);
+      color: #070D0B;
+      border-color: var(--lime);
+    }
+    .tree-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-left: 8px;
+      margin-left: 4px;
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+    .tree-legend-item { display: flex; align-items: center; gap: 5px; }
+    .tree-legend-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+    .tree-hint {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(9, 17, 14, 0.8);
+      border: 1px solid rgba(184, 233, 70, 0.18);
+      font-size: 11px;
+      color: var(--text-muted);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* SVG-Stile für aufklappbare Clades, Knospen & klickbare Verbindungspillen */
+    .clade-branch {
+      fill: none;
+      stroke-linecap: round;
+      transition: stroke 0.3s, opacity 0.3s;
+    }
+    .clade-node { cursor: pointer; }
+    .clade-node:hover .clade-box { stroke: #B8E946; fill: rgba(18, 34, 28, 0.96); }
+    .clade-box {
+      fill: rgba(11, 22, 18, 0.90);
+      stroke: rgba(184, 233, 70, 0.28);
+      stroke-width: 1.2;
+      transition: all 0.2s;
+    }
+    .clade-title {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      fill: #ECFDF5;
+      pointer-events: none;
+    }
+    .clade-sub {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      fill: #93AFA3;
+      pointer-events: none;
+    }
+    .species-bud { cursor: pointer; }
+    .species-bud:hover circle.bud-core { filter: drop-shadow(0 0 8px #B8E946); }
+    .bud-label {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      fill: #D6EFE3;
+      pointer-events: none;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    }
+    .tree-tier-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      fill: rgba(184, 233, 70, 0.62);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+    .tree-conn-curve {
+      fill: none;
+      stroke-linecap: round;
+      cursor: pointer;
+      transition: stroke-width 0.2s, opacity 0.2s;
+    }
+    .tree-conn-curve:hover { stroke-width: 4 !important; opacity: 1 !important; }
+    .tree-conn-pill { cursor: pointer; }
+    .tree-conn-pill:hover rect { stroke: #FFFFFF; stroke-width: 1.5; }
+
+    /* =========================================================================
+       UI-LAYER (z-index: 50, Kinder 60-90)
+       ========================================================================= */
+    #ui-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+    }
+    #ui-layer > * { pointer-events: auto; }
+
+    /* Oben Links: Marken-Badge */
+    .brand-badge {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      z-index: 65;
+    }
+    .bio-pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 12px var(--lime), 0 0 22px rgba(184, 233, 70, 0.55);
+      animation: bioPulse 2.4s infinite ease-in-out;
+    }
+    @keyframes bioPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.32); opacity: 0.65; }
+    }
+    .brand-title { font-weight: 800; font-size: 13px; letter-spacing: 0.08em; }
+    .brand-sub { font-size: 10.5px; color: var(--emerald); letter-spacing: 0.05em; font-weight: 600; }
+
+    /* Oben Rechts: Demo-Button & Sprachschalter */
+    .top-right-controls {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 70;
+    }
+    .demo-btn {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(248, 113, 113, 0.42);
+      background: rgba(248, 113, 113, 0.14);
+      color: #FCA5A5;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .demo-btn:hover {
+      background: var(--coral-hot);
+      color: #FFF;
+      border-color: var(--coral-hot);
+      box-shadow: 0 0 20px rgba(255, 75, 75, 0.42);
+    }
+    .lang-switch {
+      display: flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .lang-btn.active {
+      background: var(--lime);
+      color: #070D0B;
+      box-shadow: 0 0 14px rgba(184, 233, 70, 0.4);
+    }
+
+    /* Oben Mitte: Suchleiste & Filter-Pillen */
+    .top-center-bar {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: min(500px, calc(100vw - 560px));
+      z-index: 75;
+    }
+    .search-wrap { position: relative; width: 100%; }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 7px 9px 7px 15px;
+      border-radius: 999px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-box:focus-within {
+      border-color: rgba(184, 233, 70, 0.55);
+      box-shadow: 0 0 0 3px rgba(184, 233, 70, 0.12), 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+    .search-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      min-width: 0;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-btn {
+      background: rgba(184, 233, 70, 0.14);
+      border: 1px solid rgba(184, 233, 70, 0.35);
+      color: var(--lime);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .search-btn:hover { background: var(--lime); color: #070D0B; }
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      border-radius: var(--radius-md);
+      max-height: 300px;
+      overflow-y: auto;
+      display: none;
+      padding: 6px;
+      z-index: 88;
+    }
+    .search-dropdown.open { display: block; }
+    .search-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s;
+      gap: 10px;
+    }
+    .search-item:hover { background: rgba(184, 233, 70, 0.12); }
+    .search-item-title { font-size: 12.8px; font-weight: 600; color: var(--text-main); }
+    .search-item-sub { font-size: 11px; color: var(--text-muted); font-style: italic; }
+    .search-item-tag {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--emerald);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+    }
+    .filter-pill {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(13, 23, 20, 0.76);
+      border: 1px solid rgba(184, 233, 70, 0.14);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .filter-pill:hover { color: var(--text-main); border-color: rgba(184, 233, 70, 0.35); }
+    .filter-pill.active {
+      background: var(--lime);
+      color: #070D0B;
+      border-color: var(--lime);
+      box-shadow: 0 0 14px rgba(184, 233, 70, 0.35);
+    }
+
+    /* Links: Vertikale Navigations-Rail */
+    .nav-rail {
+      position: fixed;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px 7px;
+      border-radius: 24px;
+      z-index: 68;
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 66px;
+      padding: 10px 4px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: var(--font-sans);
+      position: relative;
+    }
+    .nav-btn svg { width: 19px; height: 19px; stroke-width: 1.9; }
+    .nav-btn span { font-size: 10px; font-weight: 600; text-align: center; }
+    .nav-btn:hover { color: var(--text-main); background: rgba(184, 233, 70, 0.08); }
+    .nav-btn.active {
+      background: var(--lime);
+      color: #070D0B;
+      box-shadow: 0 0 22px rgba(184, 233, 70, 0.38);
+    }
+    .nav-badge {
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--coral-hot);
+      color: #FFF;
+      font-size: 9.5px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-badge.visible { display: flex; }
+
+    /* Rechts: Layer-Pillen */
+    .layer-pills {
+      position: fixed;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 7px;
+      z-index: 64;
+    }
+    .layer-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .layer-pill.inactive { opacity: 0.42; filter: grayscale(0.75); }
+    .layer-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .layer-count {
+      font-size: 10px;
+      color: var(--text-muted);
+      padding-left: 4px;
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Seitenpanels (Habitate & Kaskaden-Log) */
+    .side-panel {
+      position: fixed;
+      left: 102px;
+      top: 112px;
+      bottom: 146px;
+      width: min(375px, calc(100vw - 120px));
+      border-radius: var(--radius-lg);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 72;
+      animation: panelIn 0.22s ease-out;
+    }
+    .side-panel.open { display: flex; }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateX(-14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .panel-header {
+      padding: 15px 16px 11px;
+      border-bottom: 1px solid rgba(184, 233, 70, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel-title { font-size: 15px; font-weight: 700; }
+    .panel-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .panel-search {
+      margin: 10px 14px 2px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(184, 233, 70, 0.18);
+      background: rgba(7, 15, 12, 0.72);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      outline: none;
+    }
+    .panel-search:focus { border-color: var(--lime); }
+    .icon-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(184, 233, 70, 0.2);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .icon-close:hover { color: var(--text-main); border-color: var(--lime); }
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .habitat-card {
+      padding: 11px 12px;
+      border-radius: 15px;
+      background: rgba(7, 15, 12, 0.65);
+      border: 1px solid rgba(184, 233, 70, 0.12);
+      transition: border-color 0.2s;
+    }
+    .habitat-card:hover { border-color: rgba(184, 233, 70, 0.34); }
+    .habitat-card.disabled {
+      border-color: rgba(248, 113, 113, 0.42);
+      background: rgba(38, 13, 15, 0.46);
+    }
+    .habitat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .habitat-name { font-size: 12.8px; font-weight: 700; cursor: pointer; }
+    .habitat-name:hover { color: var(--lime); }
+    .habitat-meta { font-size: 10.5px; color: var(--text-muted); }
+    .hab-bar-bg {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .hab-bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease, background 0.4s; }
+    .habitat-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .btn-mini {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10.8px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(184, 233, 70, 0.25);
+      background: rgba(184, 233, 70, 0.08);
+      color: var(--lime);
+      transition: all 0.16s;
+    }
+    .btn-mini:hover { background: var(--lime); color: #070D0B; }
+    .btn-mini.danger {
+      border-color: rgba(248, 113, 113, 0.42);
+      background: rgba(248, 113, 113, 0.12);
+      color: var(--coral);
+    }
+    .btn-mini.danger:hover { background: var(--coral-hot); color: #FFF; }
+
+    /* Kaskaden-Log */
+    .log-entry {
+      padding: 11px 13px;
+      border-radius: 15px;
+      background: rgba(10, 18, 15, 0.76);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+    }
+    .log-entry.restore { border-color: rgba(52, 211, 153, 0.32); }
+    .log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 11.8px;
+      font-weight: 700;
+    }
+    .log-time { font-size: 10px; color: var(--text-muted); }
+    .log-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: #D2E6DC;
+    }
+    .log-steps li strong { color: var(--amber); }
+
+    /* Schwebende Arten-Inspektor-Karte */
+    .inspector-card {
+      position: fixed;
+      right: 16px;
+      top: 68px;
+      width: min(355px, calc(100vw - 32px));
+      max-height: calc(100vh - 220px);
+      border-radius: var(--radius-lg);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 80;
+      animation: inspIn 0.22s ease-out;
+    }
+    .inspector-card.open { display: flex; }
+    @keyframes inspIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .insp-hero {
+      position: relative;
+      height: 118px;
+      background: linear-gradient(135deg, #0D201A 0%, #091310 100%);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .insp-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .insp-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(7, 13, 11, 0.14) 0%, rgba(10, 19, 16, 0.94) 100%);
+    }
+    .insp-close { position: absolute; top: 9px; right: 9px; z-index: 2; }
+    .insp-iucn {
+      position: absolute;
+      top: 9px;
+      left: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      backdrop-filter: blur(8px);
+    }
+    .iucn-LC { background: rgba(52, 211, 153, 0.25); color: #6EE7B7; border: 1px solid rgba(52, 211, 153, 0.5); }
+    .iucn-NT { background: rgba(184, 233, 70, 0.22); color: #D9F99D; border: 1px solid rgba(184, 233, 70, 0.5); }
+    .iucn-VU { background: rgba(251, 191, 36, 0.25); color: #FDE68A; border: 1px solid rgba(251, 191, 36, 0.55); }
+    .iucn-EN { background: rgba(251, 146, 60, 0.28); color: #FDBA74; border: 1px solid rgba(251, 146, 60, 0.55); }
+    .iucn-CR { background: rgba(248, 113, 113, 0.32); color: #FECACA; border: 1px solid rgba(248, 113, 113, 0.62); }
+
+    .insp-title-wrap { position: absolute; bottom: 9px; left: 13px; right: 13px; }
+    .insp-name { font-size: 16px; font-weight: 800; line-height: 1.2; }
+    .insp-sci { font-size: 11px; color: var(--emerald); font-style: italic; margin-top: 2px; }
+    .insp-body {
+      padding: 12px 14px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .insp-stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: 14px;
+      background: rgba(7, 14, 11, 0.68);
+      border: 1px solid rgba(184, 233, 70, 0.12);
+    }
+    .insp-stat-val { font-size: 22px; font-weight: 700; line-height: 1; }
+    .insp-group-title {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+    .conn-list { display: flex; flex-direction: column; gap: 5px; }
+    .conn-row-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(184, 233, 70, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 11.2px;
+      cursor: pointer;
+      transition: all 0.16s;
+      text-align: left;
+    }
+    .conn-row-btn:hover {
+      border-color: var(--lime);
+      background: rgba(184, 233, 70, 0.12);
+    }
+    .conn-badge {
+      font-size: 9.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .insp-action-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .insp-action-btn.remove {
+      background: linear-gradient(135deg, #FF5B5B 0%, #DC2626 100%);
+      color: #FFF;
+      box-shadow: 0 8px 22px rgba(248, 113, 113, 0.34);
+    }
+    .insp-action-btn.remove:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(255, 75, 75, 0.5); }
+    .insp-action-btn.restore {
+      background: linear-gradient(135deg, var(--lime) 0%, var(--emerald) 100%);
+      color: #070D0B;
+      box-shadow: 0 8px 22px rgba(184, 233, 70, 0.28);
+    }
+
+    /* NEU: Schwebende Verbindungs-Erklärungs-Karte ("Warum hängt das zusammen?") */
+    .explainer-card {
+      position: fixed;
+      left: 50%;
+      bottom: 146px;
+      transform: translateX(-50%);
+      width: min(560px, calc(100vw - 220px));
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+      z-index: 85;
+      background: rgba(9, 18, 15, 0.93);
+      border: 1px solid rgba(184, 233, 70, 0.32);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.68), 0 0 32px rgba(52, 211, 153, 0.14);
+      animation: inspIn 0.2s ease-out;
+    }
+    .explainer-card.open { display: flex; }
+    .exp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .exp-pair {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .exp-sp-btn {
+      background: rgba(184, 233, 70, 0.1);
+      border: 1px solid rgba(184, 233, 70, 0.28);
+      color: var(--text-main);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .exp-sp-btn:hover { background: var(--lime); color: #070D0B; }
+    .exp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .exp-box {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .exp-box-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .exp-box p { font-size: 11.8px; line-height: 1.46; color: #D4EAE0; }
+
+    /* Kausalketten-Stepper */
+    .chain-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(184, 233, 70, 0.14);
+    }
+    .chain-nodes {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      flex: 1;
+    }
+    .chain-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(184, 233, 70, 0.2);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .chain-chip.active {
+      background: var(--lime);
+      color: #070D0B;
+      border-color: var(--lime);
+      font-weight: 700;
+    }
+
+    /* Untere Bento-Telemetrie-Leiste */
+    .bottom-bento {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      display: grid;
+      grid-template-columns: 1.08fr 1.24fr 1.08fr;
+      gap: 11px;
+      z-index: 66;
+    }
+    .bento-card {
+      border-radius: var(--radius-md);
+      padding: 11px 15px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-height: 106px;
+    }
+    .bento-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .trophic-legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+      flex: 1;
+    }
+    .trophic-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      gap: 5px;
+    }
+    .trophic-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+    .biome-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+      height: 66px;
+      width: 100%;
+    }
+    .biome-bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+    .biome-track {
+      width: 100%;
+      max-width: 16px;
+      height: 46px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .biome-fill {
+      width: 100%;
+      border-radius: 999px;
+      transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s;
+    }
+    .biome-short { font-size: 9px; color: var(--text-muted); font-weight: 600; }
+
+    .gauge-wrap { position: relative; width: 78px; height: 78px; flex-shrink: 0; }
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .gauge-val { font-size: 17px; font-weight: 800; line-height: 1; }
+    .reset-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(184, 233, 70, 0.34);
+      background: rgba(184, 233, 70, 0.1);
+      color: var(--lime);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+    }
+    .reset-btn:hover { background: var(--lime); color: #070D0B; box-shadow: 0 0 18px rgba(184, 233, 70, 0.35); }
+
+    #hover-tooltip {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      max-width: 250px;
+    }
+
+    #toast {
+      position: fixed;
+      top: 106px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 92;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(184, 233, 70, 0.22); border-radius: 999px; }
+
+    @media (max-width: 1180px) {
+      .top-center-bar { width: min(420px, calc(100vw - 440px)); }
+      .demo-btn span { display: none; }
+    }
+    @media (max-width: 960px) {
+      .top-center-bar { top: 64px; width: calc(100vw - 32px); }
+      .bottom-bento { grid-template-columns: 1fr 1fr; }
+      .bento-card:nth-child(2) { display: none; }
+      #tree-stage { top: 152px; left: 96px; right: 16px; bottom: 138px; }
+      .layer-pills { display: none; }
+      .side-panel { top: 152px; }
+      .inspector-card { top: 152px; }
+      .explainer-card { width: calc(100vw - 32px); }
+      .exp-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .brand-sub { display: none; }
+      .nav-rail { left: 10px; top: auto; bottom: 130px; transform: none; flex-direction: row; padding: 6px; }
+      .nav-btn { width: 52px; padding: 7px 4px; }
+      .bottom-bento { grid-template-columns: 1fr; left: 10px; right: 10px; bottom: 10px; }
+      .bento-card:nth-child(1) { display: none; }
+      #tree-stage { top: 152px; left: 10px; right: 10px; bottom: 196px; }
+      .side-panel { left: 10px; width: calc(100vw - 20px); bottom: 196px; }
+      .inspector-card { right: 10px; left: 10px; width: auto; }
+      .tree-legend { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D-Globus Container (z-index: 1) -->
+  <div id="globe-container"></div>
+  <div class="ambient-vignette"></div>
+
+  <!-- Interaktiver, aufklappbarer Lebensbaum (z-index: 15, immer HINTER allen Menüs) -->
+  <div id="tree-view">
+    <div id="tree-stage">
+      <div class="tree-hint" id="tree-hint">Klicke auf einen Zweig (+ / −), um Arten zu öffnen · Klicke auf eine Art für Verbindungen</div>
+      <svg id="tree-svg" viewBox="0 0 1120 720" preserveAspectRatio="xMidYMid meet">
+        <g id="tree-viewport"></g>
+      </svg>
+      <div class="tree-toolbar">
+        <button class="tree-tool-btn" id="tree-zoom-in" title="Zoom In">+</button>
+        <button class="tree-tool-btn" id="tree-zoom-out" title="Zoom Out">−</button>
+        <button class="tree-tool-btn" id="tree-zoom-fit" data-i18n="tree_fit">Einpassen</button>
+        <button class="tree-tool-btn" id="tree-expand-all" data-i18n="tree_expand_all">Alle öffnen</button>
+        <button class="tree-tool-btn" id="tree-collapse-all" data-i18n="tree_collapse_all">Alle schließen</button>
+        <div class="tree-legend">
+          <span class="tree-legend-item"><span class="tree-legend-dot" style="background:#FBBF24"></span><span data-i18n="layer_foodweb">Nahrungsnetze</span></span>
+          <span class="tree-legend-item"><span class="tree-legend-dot" style="background:#34D399"></span><span data-i18n="layer_symbiosis">Symbiosen</span></span>
+          <span class="tree-legend-item"><span class="tree-legend-dot" style="background:#B8E946"></span><span data-i18n="layer_migration">Zugrouten</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schwebende Dark-Glass-UI (z-index: 50, Kinder 60-90) -->
+  <div id="ui-layer">
+    <!-- Oben Links: Marken-Badge -->
+    <div class="brand-badge glass">
+      <div class="bio-pulse"></div>
+      <div>
+        <div class="brand-title">BIOSPHÄRE OS</div>
+        <div id="brand-sub" class="brand-sub mono">260 Arten · 26 Biome</div>
+      </div>
+    </div>
+
+    <!-- Oben Mitte: Suche & Filter -->
+    <div class="top-center-bar">
+      <div class="search-wrap">
+        <div class="search-box glass">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#93AFA3" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="search-input" class="search-input" type="text" autocomplete="off" />
+          <button id="live-search-btn" class="search-btn">Live</button>
+        </div>
+        <div id="search-dropdown" class="search-dropdown glass"></div>
+      </div>
+      <div class="filter-pills" id="filter-pills">
+        <button class="filter-pill active" data-filter="all"></button>
+        <button class="filter-pill" data-filter="ocean"></button>
+        <button class="filter-pill" data-filter="forest"></button>
+        <button class="filter-pill" data-filter="pollinator"></button>
+        <button class="filter-pill" data-filter="polar"></button>
+        <button class="filter-pill" data-filter="arid"></button>
+      </div>
+    </div>
+
+    <!-- Oben Rechts: Demo-Kaskade & DE/EN Sprachschalter -->
+    <div class="top-right-controls">
+      <button id="demo-cascade-btn" class="demo-btn glass" title="Demo Cascade">
+        ⚡ <span id="demo-cascade-label">Demo: Seeotter entfernen</span>
+      </button>
+      <div class="lang-switch glass" role="group" aria-label="Language">
+        <button id="lang-de" class="lang-btn active">DE</button>
+        <button id="lang-en" class="lang-btn">EN</button>
+      </div>
+    </div>
+
+    <!-- Links: Navigations-Rail -->
+    <nav class="nav-rail glass" aria-label="Navigation">
+      <button class="nav-btn active" data-view="globe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span data-i18n="nav_globe">Globus</span>
+      </button>
+      <button class="nav-btn" data-view="tree">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22v-9"/><path d="M12 13L7 8"/><path d="M12 13l5-5"/><path d="M7 8L4 5"/><path d="M17 8l3-3"/><circle cx="12" cy="5" r="2.2"/><circle cx="4" cy="5" r="1.8"/><circle cx="20" cy="5" r="1.8"/></svg>
+        <span data-i18n="nav_tree">Lebensbaum</span>
+      </button>
+      <button class="nav-btn" data-view="habitats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <span data-i18n="nav_habitats">Habitate</span>
+      </button>
+      <button class="nav-btn" data-view="log">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span data-i18n="nav_log">Kaskaden</span>
+        <span id="log-badge" class="nav-badge mono">0</span>
+      </button>
+    </nav>
+
+    <!-- Rechts: Layer-Pillen -->
+    <div class="layer-pills" id="layer-pills">
+      <button class="layer-pill glass" data-layer="foodweb">
+        <span class="layer-dot" style="background:#FBBF24;box-shadow:0 0 10px #FBBF24"></span>
+        <span data-i18n="layer_foodweb">Nahrungsnetze</span>
+        <span class="layer-count mono" id="cnt-foodweb">0</span>
+      </button>
+      <button class="layer-pill glass" data-layer="symbiosis">
+        <span class="layer-dot" style="background:#34D399;box-shadow:0 0 10px #34D399"></span>
+        <span data-i18n="layer_symbiosis">Symbiosen</span>
+        <span class="layer-count mono" id="cnt-symbiosis">0</span>
+      </button>
+      <button class="layer-pill glass" data-layer="migration">
+        <span class="layer-dot" style="background:#B8E946;box-shadow:0 0 10px #B8E946"></span>
+        <span data-i18n="layer_migration">Zugrouten</span>
+        <span class="layer-count mono" id="cnt-migration">0</span>
+      </button>
+      <button class="layer-pill glass inactive" data-layer="threatened">
+        <span class="layer-dot" style="background:#F87171;box-shadow:0 0 10px #F87171"></span>
+        <span data-i18n="layer_threatened">Bedrohte Arten</span>
+      </button>
+    </div>
+
+    <!-- Panel: 26 Habitate -->
+    <aside id="panel-habitats" class="side-panel glass">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title" data-i18n="panel_hab_title">26 Globale Habitate</div>
+          <div class="panel-sub" data-i18n="panel_hab_sub">Biome anspringen oder komplett deaktivieren</div>
+        </div>
+        <button class="icon-close" data-close-panel>✕</button>
+      </div>
+      <input id="habitat-search-input" class="panel-search" type="text" />
+      <div class="panel-body" id="habitats-list"></div>
+    </aside>
+
+    <!-- Panel: Kaskaden-Log -->
+    <aside id="panel-log" class="side-panel glass">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title" data-i18n="panel_log_title">Kaskaden-Log</div>
+          <div class="panel-sub" data-i18n="panel_log_sub">Live-Chronik ökologischer Kettenreaktionen</div>
+        </div>
+        <button class="icon-close" data-close-panel>✕</button>
+      </div>
+      <div class="panel-body" id="cascade-log-list"></div>
+    </aside>
+
+    <!-- Arten- & Habitat-Inspektor-Karte -->
+    <section id="inspector-card" class="inspector-card glass">
+      <div class="insp-hero">
+        <img id="insp-img" alt="Species" />
+        <div class="insp-hero-overlay"></div>
+        <span id="insp-iucn" class="insp-iucn iucn-LC mono">LC</span>
+        <button id="insp-close" class="icon-close insp-close">✕</button>
+        <div class="insp-title-wrap">
+          <div id="insp-name" class="insp-name"></div>
+          <div id="insp-sci" class="insp-sci"></div>
+        </div>
+      </div>
+      <div class="insp-body">
+        <div class="insp-stat-row">
+          <div>
+            <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;" data-i18n="insp_stab_label">Populations-Stabilität</div>
+            <div id="insp-status-label" style="font-size:11.5px;color:var(--emerald);font-weight:600;margin-top:2px;"></div>
+          </div>
+          <div id="insp-stability" class="insp-stat-val mono" style="color:var(--lime)">100%</div>
+        </div>
+        <div id="insp-meta" class="mono" style="font-size:10.5px;color:var(--text-muted);display:flex;justify-content:space-between;"></div>
+        <div>
+          <div class="insp-group-title" data-i18n="insp_explore_conns">Verbindungen erkunden (klickbar)</div>
+          <div id="insp-conns-in-wrap" style="margin-bottom:7px;">
+            <div style="font-size:9.8px;color:var(--emerald);margin-bottom:4px;font-weight:600;" data-i18n="insp_depends_on">Hängt ab von (Input)</div>
+            <div id="insp-deps-in" class="conn-list"></div>
+          </div>
+          <div id="insp-conns-out-wrap">
+            <div style="font-size:9.8px;color:var(--amber);margin-bottom:4px;font-weight:600;" data-i18n="insp_influences">Beeinflusst (Output)</div>
+            <div id="insp-deps-out" class="conn-list"></div>
+          </div>
+        </div>
+        <button id="insp-action-btn" class="insp-action-btn remove"></button>
+      </div>
+    </section>
+
+    <!-- NEU: Verbindungs-Erklärungs-Karte ("Warum hängt das zusammen?") -->
+    <section id="link-explainer-card" class="explainer-card glass">
+      <div class="exp-header">
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--lime);font-weight:700;margin-bottom:4px;" data-i18n="exp_title">Warum hängt das zusammen?</div>
+          <div class="exp-pair" id="exp-pair"></div>
+        </div>
+        <button id="exp-close" class="icon-close">✕</button>
+      </div>
+      <div class="exp-grid">
+        <div class="exp-box">
+          <div class="exp-box-title" style="color:var(--emerald)" data-i18n="exp_mech_title">Biologischer Mechanismus</div>
+          <p id="exp-mech-text"></p>
+        </div>
+        <div class="exp-box">
+          <div class="exp-box-title" style="color:var(--coral)" data-i18n="exp_domino_title">Domino-Prognose bei Ausfall</div>
+          <p id="exp-domino-text"></p>
+        </div>
+      </div>
+      <div class="chain-stepper">
+        <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:700;white-space:nowrap;" data-i18n="exp_chain_label">Kausalkette:</div>
+        <div class="chain-nodes" id="exp-chain-nodes"></div>
+      </div>
+    </section>
+
+    <!-- Untere Bento-Telemetrie-Leiste -->
+    <footer class="bottom-bento">
+      <div class="bento-card glass">
+        <svg id="trophic-donut" width="76" height="76" viewBox="0 0 80 80" style="flex-shrink:0;transform:rotate(-90deg)"></svg>
+        <div style="flex:1;min-width:0;">
+          <div class="bento-label" data-i18n="bento_trophic">Trophische Balance</div>
+          <div class="trophic-legend" id="trophic-legend"></div>
+        </div>
+      </div>
+
+      <div class="bento-card glass" style="flex-direction:column;align-items:stretch;gap:5px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="bento-label" style="margin:0;" data-i18n="bento_biomes">Biom-Belastbarkeit</div>
+          <div id="arc-count-label" class="mono" style="font-size:10px;color:var(--emerald);"></div>
+        </div>
+        <div class="biome-bars" id="biome-bars"></div>
+      </div>
+
+      <div class="bento-card glass" style="justify-content:space-between;">
+        <div class="gauge-wrap">
+          <svg width="78" height="78" viewBox="0 0 90 90" style="transform:rotate(-90deg)">
+            <circle cx="45" cy="45" r="36" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8" />
+            <circle id="stability-ring" cx="45" cy="45" r="36" fill="none" stroke="#B8E946" stroke-width="8" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="0" style="transition:stroke-dashoffset 0.6s ease, stroke 0.4s;" />
+          </svg>
+          <div class="gauge-center">
+            <div id="global-stability-val" class="gauge-val mono" style="color:var(--lime)">100%</div>
+          </div>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div class="bento-label" style="margin-bottom:2px;" data-i18n="bento_stability">System-Stabilität</div>
+          <div id="global-status-text" style="font-size:11.5px;color:#CBE0D6;"></div>
+          <button id="reset-eco-btn" class="reset-btn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span data-i18n="btn_reset">Ökosystem zurücksetzen</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="hover-tooltip" class="glass"></div>
+  <div id="toast" class="glass"></div>
+
+  <!-- =========================================================================
+       MODULE 1: I18n (Komplette DE/EN-Übersetzungstabelle)
+       ========================================================================= -->
+  <script>
+    window.BiosphereApp = window.BiosphereApp || {};
+
+    window.BiosphereApp.I18n = (() => {
+      let lang = 'de';
+      const dict = {
+        de: {
+          brand_sub: (sp, hab) => `${sp} Arten · ${hab} Biome`,
+          search_placeholder: 'Art, Gattung oder Habitat suchen (z. B. Seeotter, Schneeleopard, Kiwi)...',
+          live_btn: 'Live-Suche',
+          demo_btn: 'Demo: Seeotter entfernen',
+          filter_all: 'Alle',
+          filter_ocean: 'Ozeane',
+          filter_forest: 'Wälder',
+          filter_pollinator: 'Bestäuber',
+          filter_polar: 'Polargebiete',
+          filter_arid: 'Wüsten & Steppe',
+          nav_globe: 'Globus',
+          nav_tree: 'Lebensbaum',
+          nav_habitats: 'Habitate',
+          nav_log: 'Kaskaden',
+          layer_foodweb: 'Nahrungsnetze',
+          layer_symbiosis: 'Symbiosen',
+          layer_migration: 'Zugrouten',
+          layer_threatened: 'Bedrohte Arten',
+          panel_hab_title: '26 Globale Habitate',
+          panel_hab_sub: 'Biome anspringen oder komplett deaktivieren',
+          hab_search_ph: 'Habitat filtern...',
+          panel_log_title: 'Kaskaden-Log',
+          panel_log_sub: 'Live-Chronik ökologischer Kettenreaktionen',
+          log_empty: 'Noch keine Störung ausgelöst.<br/><br/>Klicke oben auf <strong style="color:var(--coral)">Demo: Seeotter entfernen</strong> oder wähle eine Art / ein Habitat, um die korallenrote Schockwelle & Linien-Auflösung zu erleben.',
+          insp_stab_label: 'Populations-Stabilität',
+          insp_explore_conns: 'Verbindungen erkunden (klickbar)',
+          insp_depends_on: 'Hängt ab von (Input)',
+          insp_influences: 'Beeinflusst (Output)',
+          exp_title: 'Warum hängt das zusammen?',
+          exp_mech_title: 'Biologischer Mechanismus',
+          exp_domino_title: 'Domino-Prognose bei Ausfall',
+          exp_chain_label: 'Kausalkette:',
+          tree_hint: 'Klicke auf einen Zweig (+ / −), um Arten zu öffnen · Klicke auf eine Art oder Verbindungslinie für Erklärungen',
+          tree_fit: 'Einpassen',
+          tree_expand_all: 'Alle öffnen',
+          tree_collapse_all: 'Alle schließen',
+          rel_foodweb: 'Frisst / Nahrung',
+          rel_symbiosis: 'Symbiose',
+          rel_migration: 'Zugroute',
+          bento_trophic: 'Trophische Balance',
+          bento_biomes: 'Biom-Belastbarkeit',
+          bento_stability: 'System-Stabilität',
+          btn_reset: 'Ökosystem zurücksetzen',
+          btn_fly: 'Anfliegen',
+          btn_disable: 'Deaktivieren',
+          btn_enable: 'Reaktivieren',
+          btn_remove_sp: 'Art lokal entfernen',
+          btn_restore_sp: 'Art wiederherstellen',
+          btn_disable_hab: 'Habitat deaktivieren',
+          btn_enable_hab: 'Habitat reaktivieren',
+          status_ok: 'Ökologisches Gleichgewicht',
+          status_weak: 'Kritisch geschwächt',
+          status_over: 'Überpopulation (Fressfeind fehlt!)',
+          status_dead: 'Lokal entfernt (ausgestorben)',
+          status_collapse: 'Kaskaden-Kollaps',
+          hab_active: 'Aktives Ökosystem',
+          hab_disabled: 'Habitat deaktiviert',
+          trophic_producer: 'Produzenten',
+          trophic_pollinator: 'Bestäuber',
+          trophic_herbivore: 'Herbivoren',
+          trophic_mesopredator: 'Mesopräd.',
+          trophic_apex: 'Spitzenpräd.',
+          tier_producer: 'WURZELN · PRODUZENTEN',
+          tier_pollinator: 'STAMM · BESTÄUBER & SYMBIONTEN',
+          tier_herbivore: 'UNTERÄSTE · PFLANZENFRESSER',
+          tier_mesopredator: 'OBERÄSTE · MESOPRÄDATOREN',
+          tier_apex: 'KRONE · SPITZENPRÄDATOREN',
+          arcs_status: (act, diss) => `${act.toLocaleString('de-DE')} aktiv · ${diss.toLocaleString('de-DE')} aufgelöst`,
+          global_status: (spOk, spAll, hOk, hAll) => `${spOk}/${spAll} Arten · ${hOk}/${hAll} Biome`,
+          log_cascade: '⚡ Kaskade ausgelöst',
+          log_restore: '● Regeneration',
+          log_s1: '1. Auslöser:',
+          log_s2: '2. Kettenreaktion:',
+          log_s3: '3. Globale Folge:',
+          search_live: (q) => `„${q}“ live über APIs suchen`,
+          toast_reset: 'Ökosystem wird regeneriert – Linien wachsen zurück',
+          toast_searching: (q) => `Suche „${q}“ über iNaturalist, GBIF & GloBI...`,
+          toast_added: (n) => `„${n}“ live ins 3D-Netzwerk integriert!`,
+          toast_removed: (n) => `Schockwelle ausgelöst: ${n} entfernt`,
+          toast_restored: (n) => `${n} wiederhergestellt`,
+          biome_tag: 'Biom'
+        },
+        en: {
+          brand_sub: (sp, hab) => `${sp} Species · ${hab} Biomes`,
+          search_placeholder: 'Search species, genus or habitat (e.g. Sea Otter, Snow Leopard, Kiwi)...',
+          live_btn: 'Live Search',
+          demo_btn: 'Demo: Remove Sea Otter',
+          filter_all: 'All',
+          filter_ocean: 'Oceans',
+          filter_forest: 'Forests',
+          filter_pollinator: 'Pollinators',
+          filter_polar: 'Polar',
+          filter_arid: 'Arid & Steppe',
+          nav_globe: 'Globe',
+          nav_tree: 'Tree of Life',
+          nav_habitats: 'Habitats',
+          nav_log: 'Cascades',
+          layer_foodweb: 'Food Webs',
+          layer_symbiosis: 'Symbioses',
+          layer_migration: 'Migrations',
+          layer_threatened: 'Threatened',
+          panel_hab_title: '26 Global Habitats',
+          panel_hab_sub: 'Fly to biomes or disable entire ecosystems',
+          hab_search_ph: 'Filter habitats...',
+          panel_log_title: 'Cascade Log',
+          panel_log_sub: 'Live chronicle of ecological chain reactions',
+          log_empty: 'No disturbance triggered yet.<br/><br/>Click <strong style="color:var(--coral)">Demo: Remove Sea Otter</strong> above or select any species/habitat to watch the coral-red shockwave & dissolving network.',
+          insp_stab_label: 'Population Stability',
+          insp_explore_conns: 'Explore Connections (clickable)',
+          insp_depends_on: 'Depends on (Input)',
+          insp_influences: 'Influences (Output)',
+          exp_title: 'Why are they connected?',
+          exp_mech_title: 'Biological Mechanism',
+          exp_domino_title: 'Domino Forecast on Loss',
+          exp_chain_label: 'Causal Chain:',
+          tree_hint: 'Click any branch (+ / −) to expand species · Click a species or link pill to inspect why they connect',
+          tree_fit: 'Fit View',
+          tree_expand_all: 'Expand All',
+          tree_collapse_all: 'Collapse All',
+          rel_foodweb: 'Food Web',
+          rel_symbiosis: 'Symbiosis',
+          rel_migration: 'Migration',
+          bento_trophic: 'Trophic Balance',
+          bento_biomes: 'Biome Resilience',
+          bento_stability: 'System Stability',
+          btn_reset: 'Reset Ecosystem',
+          btn_fly: 'Fly To',
+          btn_disable: 'Disable',
+          btn_enable: 'Reactivate',
+          btn_remove_sp: 'Remove Species',
+          btn_restore_sp: 'Restore Species',
+          btn_disable_hab: 'Disable Habitat',
+          btn_enable_hab: 'Reactivate Habitat',
+          status_ok: 'Ecological Equilibrium',
+          status_weak: 'Critically Weakened',
+          status_over: 'Overpopulation (Predator Missing!)',
+          status_dead: 'Locally Removed (Extinct)',
+          status_collapse: 'Cascade Collapse',
+          hab_active: 'Active Ecosystem',
+          hab_disabled: 'Habitat Disabled',
+          trophic_producer: 'Producers',
+          trophic_pollinator: 'Pollinators',
+          trophic_herbivore: 'Herbivores',
+          trophic_mesopredator: 'Mesopred.',
+          trophic_apex: 'Apex Pred.',
+          tier_producer: 'ROOTS · PRODUCERS',
+          tier_pollinator: 'TRUNK · POLLINATORS & SYMBIONTS',
+          tier_herbivore: 'LOWER BRANCHES · HERBIVORES',
+          tier_mesopredator: 'UPPER BRANCHES · MESOPREDATORS',
+          tier_apex: 'CANOPY · APEX PREDATORS',
+          arcs_status: (act, diss) => `${act.toLocaleString('en-US')} active · ${diss.toLocaleString('en-US')} dissolved`,
+          global_status: (spOk, spAll, hOk, hAll) => `${spOk}/${spAll} Species · ${hOk}/${hAll} Biomes`,
+          log_cascade: '⚡ Cascade Triggered',
+          log_restore: '● Regeneration',
+          log_s1: '1. Trigger:',
+          log_s2: '2. Chain Reaction:',
+          log_s3: '3. Global Impact:',
+          search_live: (q) => `Search "${q}" live via APIs`,
+          toast_reset: 'Ecosystem regenerating – dissolving links growing back',
+          toast_searching: (q) => `Searching "${q}" via iNaturalist, GBIF & GloBI...`,
+          toast_added: (n) => `"${n}" integrated live into 3D network!`,
+          toast_removed: (n) => `Shockwave triggered: ${n} removed`,
+          toast_restored: (n) => `${n} restored`,
+          biome_tag: 'Biome'
+        }
+      };
+
+      return {
+        getLang: () => lang,
+        setLang: (l) => { lang = l === 'en' ? 'en' : 'de'; },
+        t: (key, ...args) => {
+          const val = dict[lang][key] ?? dict.de[key] ?? key;
+          return typeof val === 'function' ? val(...args) : val;
+        },
+        nameOf: (obj) => (lang === 'en' ? (obj.nameEn || obj.nameDe) : (obj.nameDe || obj.nameEn))
+      };
+    })();
+  </script>
+
+  <!-- =========================================================================
+       MODULE 2: BiosphereData (26 Habitate, 15 Clades & 260 echte Schlüsselarten)
+       ========================================================================= -->
+  <script>
+    window.BiosphereApp.BiosphereData = (() => {
+      // 26 globale Habitate
+      const RAW_HABITATS = [
+        ['coral', 'Korallendreieck', 'Coral Triangle', 'ocean', -2.5, 128.0, '#34D399'],
+        ['amazon', 'Amazonas-Regenwald', 'Amazon Rainforest', 'forest', -3.5, -62.0, '#B8E946'],
+        ['kelp', 'Pazifische Kelpwälder', 'Pacific Kelp Forests', 'ocean', 36.8, -122.0, '#34D399'],
+        ['arctic', 'Arktisches Packeis', 'Arctic Pack Ice', 'polar', 77.5, 15.0, '#6EE7B7'],
+        ['europe', 'Europäische Laubwälder', 'European Deciduous Forests', 'forest', 50.8, 11.5, '#B8E946'],
+        ['savanna', 'Afrikanische Savanne', 'African Savanna', 'arid', -2.3, 34.8, '#FBBF24'],
+        ['mangrove', 'Sundarbans-Mangroven', 'Sundarbans Mangroves', 'ocean', 21.9, 89.2, '#34D399'],
+        ['wadden', 'Wattenmeer', 'Wadden Sea', 'ocean', 53.7, 8.2, '#B8E946'],
+        ['taiga', 'Boreale Taiga', 'Boreal Taiga', 'polar', 62.5, 96.0, '#34D399'],
+        ['galapagos', 'Galápagos-Auftriebsgebiet', 'Galápagos Upwelling', 'ocean', -0.7, -90.5, '#34D399'],
+        ['madagascar', 'Madagaskar-Trockenwald', 'Madagascar Dry Forest', 'forest', -19.5, 44.5, '#B8E946'],
+        ['vents', 'Tiefsee-Hydrothermalquellen', 'Deep-Sea Hydrothermal Vents', 'ocean', 9.8, -104.3, '#FBBF24'],
+        ['patagonia', 'Patagonische Steppe', 'Patagonian Steppe', 'arid', -48.5, -70.5, '#B8E946'],
+        ['greatlakes', 'Große Seen', 'North American Great Lakes', 'forest', 45.2, -84.5, '#34D399'],
+        ['congo', 'Kongobecken-Regenwald', 'Congo Basin Rainforest', 'forest', 0.5, 22.0, '#B8E946'],
+        ['himalaya', 'Himalaya-Hochgebirge', 'Himalayan Alpine Highlands', 'polar', 28.5, 86.5, '#6EE7B7'],
+        ['outback', 'Australisches Outback', 'Australian Outback', 'arid', -24.5, 133.5, '#FBBF24'],
+        ['mediterranean', 'Mittelmeer-Macchia', 'Mediterranean Maquis', 'arid', 40.5, 14.5, '#B8E946'],
+        ['antarctica', 'Antarktischer Ozean', 'Southern Ocean Shelf', 'polar', -66.5, -62.0, '#6EE7B7'],
+        ['pantanal', 'Pantanal-Feuchtgebiete', 'Pantanal Wetlands', 'forest', -17.8, -57.2, '#34D399'],
+        ['sargasso', 'Sargassosee', 'Sargasso Sea', 'ocean', 28.5, -66.0, '#34D399'],
+        ['borneo', 'Borneo-Torfmoorwald', 'Borneo Peat Swamp Forest', 'forest', 1.2, 114.5, '#B8E946'],
+        ['tundra', 'Sibirische Tundra', 'Siberian Tundra', 'polar', 71.0, 128.0, '#6EE7B7'],
+        ['gbr', 'Great Barrier Reef', 'Great Barrier Reef', 'ocean', -18.2, 147.7, '#34D399'],
+        ['sonora', 'Sonora-Wüste', 'Sonoran Desert', 'arid', 32.2, -112.5, '#FBBF24'],
+        ['nzforest', 'Neuseelands Regenwald', 'New Zealand Temperate Rainforest', 'forest', -43.5, 170.2, '#B8E946']
+      ];
+
+      // 15 thematische, aufklappbare Clades / Hauptzweige für den Lebensbaum (3 pro Trophie-Ebene)
+      const CLADES = [
+        // Producer (Wurzeln)
+        { id: 'clade_reefs', trophic: 'producer', nameDe: 'Riffbildner & Korallen', nameEn: 'Reef Builders & Corals', color: '#34D399' },
+        { id: 'clade_marine_flora', trophic: 'producer', nameDe: 'Kelp, Seegras & Plankton', nameEn: 'Kelp, Seagrass & Plankton', color: '#34D399' },
+        { id: 'clade_forests', trophic: 'producer', nameDe: 'Wälder, Gräser & Mykorrhiza', nameEn: 'Forests, Grasses & Mycorrhiza', color: '#34D399' },
+        // Pollinator (Stamm)
+        { id: 'clade_pollinators', trophic: 'pollinator', nameDe: 'Wildbienen & Bestäuber', nameEn: 'Wild Bees & Pollinators', color: '#B8E946' },
+        { id: 'clade_inverts', trophic: 'pollinator', nameDe: 'Krill, Krebse & Putzer', nameEn: 'Krill, Crustaceans & Cleaners', color: '#B8E946' },
+        { id: 'clade_sym_spec', trophic: 'pollinator', nameDe: 'Tiefsee & Spezialisten', nameEn: 'Deep-Sea & Specialists', color: '#B8E946' },
+        // Herbivore (Unteräste)
+        { id: 'clade_grazers', trophic: 'herbivore', nameDe: 'Weidegänger & Pflanzenfresser', nameEn: 'Grazers & Herbivores', color: '#FBBF24' },
+        { id: 'clade_marine_herb', trophic: 'herbivore', nameDe: 'Seeigel, Krill & Rifffische', nameEn: 'Urchins, Krill & Reef Fish', color: '#FBBF24' },
+        { id: 'clade_forest_herb', trophic: 'herbivore', nameDe: 'Wald- & Insel-Pflanzenfresser', nameEn: 'Forest & Island Herbivores', color: '#FBBF24' },
+        // Mesopredator (Oberäste)
+        { id: 'clade_birds', trophic: 'mesopredator', nameDe: 'Zugvögel & Seevögel', nameEn: 'Migratory & Seabirds', color: '#2DD4BF' },
+        { id: 'clade_marine_mid', trophic: 'mesopredator', nameDe: 'Meeressäuger & Schildkröten', nameEn: 'Marine Mammals & Turtles', color: '#2DD4BF' },
+        { id: 'clade_mid_pred', trophic: 'mesopredator', nameDe: 'Amphibien, Reptilien & Räuber', nameEn: 'Amphibians, Reptiles & Predators', color: '#2DD4BF' },
+        // Apex (Krone)
+        { id: 'clade_ocean_apex', trophic: 'apex', nameDe: 'Ozean-Spitzenprädatoren', nameEn: 'Ocean Apex Predators', color: '#6EE7B7' },
+        { id: 'clade_land_apex', trophic: 'apex', nameDe: 'Land-Spitzenprädatoren', nameEn: 'Terrestrial Apex Predators', color: '#6EE7B7' },
+        { id: 'clade_polar_apex', trophic: 'apex', nameDe: 'Polar- & Hochgebirgs-Apex', nameEn: 'Polar & Alpine Apex', color: '#6EE7B7' }
+      ];
+
+      // 260 echte Schlüsselarten (10 je Habitat)
+      const RAW_SPECIES = [
+        ['cor_1', 'Geweihkoralle', 'Staghorn Coral', 'Acropora cervicornis', 'coral', 'producer', 'CR', 1],
+        ['cor_2', 'Zooxanthellen', 'Zooxanthellae', 'Symbiodinium microadriaticum', 'coral', 'producer', 'LC', 1],
+        ['cor_3', 'Putzerlippfisch', 'Bluestreak Cleaner Wrasse', 'Labroides dimidiatus', 'coral', 'pollinator', 'LC', 1],
+        ['cor_4', 'Putzergarnele', 'Pacific Cleaner Shrimp', 'Lysmata amboinensis', 'coral', 'pollinator', 'LC', 0],
+        ['cor_5', 'Falscher Clownfisch', 'Ocellaris Clownfish', 'Amphiprion ocellaris', 'coral', 'herbivore', 'LC', 0],
+        ['cor_6', 'Büffelkopf-Papageifisch', 'Bumphead Parrotfish', 'Bolbometopon muricatum', 'coral', 'herbivore', 'VU', 1],
+        ['cor_7', 'Echte Karettschildkröte', 'Hawksbill Sea Turtle', 'Eretmochelys imbricata', 'coral', 'mesopredator', 'CR', 1],
+        ['cor_8', 'Riffmanta', 'Reef Manta Ray', 'Mobula alfredi', 'coral', 'mesopredator', 'VU', 0],
+        ['cor_9', 'Napoleon-Lippfisch', 'Humphead Wrasse', 'Cheilinus undulatus', 'coral', 'apex', 'EN', 1],
+        ['cor_10', 'Schwarzspitzen-Riffhai', 'Blacktip Reef Shark', 'Carcharhinus melanopterus', 'coral', 'apex', 'VU', 1],
+
+        ['amz_1', 'Paranussbaum', 'Brazil Nut Tree', 'Bertholletia excelsa', 'amazon', 'producer', 'VU', 1],
+        ['amz_2', 'Ameisenbaum', 'Cecropia Tree', 'Cecropia peltata', 'amazon', 'producer', 'LC', 0],
+        ['amz_3', 'Grüne Prachtbiene', 'Orchid Bee', 'Euglossa dilemma', 'amazon', 'pollinator', 'LC', 1],
+        ['amz_4', 'Himmelsfalter', 'Blue Morpho', 'Morpho menelaus', 'amazon', 'pollinator', 'LC', 0],
+        ['amz_5', 'Goldhase (Aguti)', 'Red-rumped Agouti', 'Dasyprocta leporina', 'amazon', 'herbivore', 'LC', 1],
+        ['amz_6', 'Hellroter Ara', 'Scarlet Macaw', 'Ara macao', 'amazon', 'herbivore', 'LC', 0],
+        ['amz_7', 'Pfeilgiftfrosch', 'Dyeing Poison Frog', 'Dendrobates tinctorius', 'amazon', 'mesopredator', 'LC', 0],
+        ['amz_8', 'Amazonas-Flussdelfin', 'Amazon River Dolphin', 'Inia geoffrensis', 'amazon', 'mesopredator', 'EN', 0],
+        ['amz_9', 'Harpyie', 'Harpy Eagle', 'Harpia harpyja', 'amazon', 'apex', 'VU', 1],
+        ['amz_10', 'Jaguar', 'Jaguar', 'Panthera onca', 'amazon', 'apex', 'NT', 1],
+
+        ['klp_1', 'Pazifischer Riesentang', 'Giant Kelp', 'Macrocystis pyrifera', 'kelp', 'producer', 'LC', 1],
+        ['klp_2', 'Küsten-Kieselalgen', 'Coastal Diatoms', 'Chaetoceros debilis', 'kelp', 'producer', 'LC', 0],
+        ['klp_3', 'Kelp-Schnecke', 'Kelp Snail', 'Norrisia norrisi', 'kelp', 'pollinator', 'LC', 0],
+        ['klp_4', 'Seegras-Assel', 'Kelp Isopod', 'Idotea resecata', 'kelp', 'pollinator', 'LC', 0],
+        ['klp_5', 'Violetter Seeigel', 'Purple Sea Urchin', 'Strongylocentrotus purpuratus', 'kelp', 'herbivore', 'LC', 1],
+        ['klp_6', 'Rotes Seeohr', 'Red Abalone', 'Haliotis rufescens', 'kelp', 'herbivore', 'CR', 0],
+        ['klp_7', 'Blauer Felsenbarsch', 'Blue Rockfish', 'Sebastes mystinus', 'kelp', 'mesopredator', 'LC', 0],
+        ['klp_8', 'Kalifornischer Schafskopf', 'California Sheephead', 'Semicossyphus pulcher', 'kelp', 'mesopredator', 'VU', 0],
+        ['klp_9', 'Seeotter', 'Sea Otter', 'Enhydra lutris', 'kelp', 'apex', 'EN', 1],
+        ['klp_10', 'Grauwal', 'Gray Whale', 'Eschrichtius robustus', 'kelp', 'apex', 'LC', 1],
+
+        ['arc_1', 'Meereis-Algen', 'Sea Ice Algae', 'Melosira arctica', 'arctic', 'producer', 'LC', 1],
+        ['arc_2', 'Arktisches Phytoplankton', 'Arctic Phytoplankton', 'Thalassiosira antarctica', 'arctic', 'producer', 'LC', 0],
+        ['arc_3', 'Eis-Flohkrebs', 'Ice Amphipod', 'Gammarus wilkitzkii', 'arctic', 'pollinator', 'LC', 0],
+        ['arc_4', 'Ruderfußkrebs', 'Arctic Copepod', 'Calanus glacialis', 'arctic', 'pollinator', 'LC', 1],
+        ['arc_5', 'Arktischer Krill', 'Arctic Krill', 'Thysanoessa inermis', 'arctic', 'herbivore', 'LC', 1],
+        ['arc_6', 'Polardorsch', 'Arctic Cod', 'Boreogadus saida', 'arctic', 'herbivore', 'LC', 1],
+        ['arc_7', 'Ringelrobbe', 'Ringed Seal', 'Pusa hispida', 'arctic', 'mesopredator', 'LC', 1],
+        ['arc_8', 'Küstenseeschwalbe', 'Arctic Tern', 'Sterna paradisaea', 'arctic', 'mesopredator', 'LC', 1],
+        ['arc_9', 'Narwal', 'Narwhal', 'Monodon monoceros', 'arctic', 'apex', 'LC', 0],
+        ['arc_10', 'Eisbär', 'Polar Bear', 'Ursus maritimus', 'arctic', 'apex', 'VU', 1],
+
+        ['eur_1', 'Stieleiche', 'Pedunculate Oak', 'Quercus robur', 'europe', 'producer', 'LC', 1],
+        ['eur_2', 'Eichen-Mykorrhiza', 'Oak Mycorrhizal Fungi', 'Boletus edulis', 'europe', 'producer', 'LC', 1],
+        ['eur_3', 'Gehörnte Mauerbiene', 'Horned Mason Bee', 'Osmia cornuta', 'europe', 'pollinator', 'LC', 1],
+        ['eur_4', 'Hirschkäfer', 'Stag Beetle', 'Lucanus cervus', 'europe', 'pollinator', 'NT', 0],
+        ['eur_5', 'Rothirsch', 'Red Deer', 'Cervus elaphus', 'europe', 'herbivore', 'LC', 1],
+        ['eur_6', 'Eichelhäher', 'Eurasian Jay', 'Garrulus glandarius', 'europe', 'herbivore', 'LC', 0],
+        ['eur_7', 'Großes Mausohr', 'Greater Mouse-eared Bat', 'Myotis myotis', 'europe', 'mesopredator', 'LC', 0],
+        ['eur_8', 'Rotfuchs', 'Red Fox', 'Vulpes vulpes', 'europe', 'mesopredator', 'LC', 0],
+        ['eur_9', 'Eurasischer Luchs', 'Eurasian Lynx', 'Lynx lynx', 'europe', 'apex', 'LC', 0],
+        ['eur_10', 'Grauwolf', 'Gray Wolf', 'Canis lupus', 'europe', 'apex', 'LC', 1],
+
+        ['sav_1', 'Schirmakazie', 'Umbrella Thorn Acacia', 'Vachellia tortilis', 'savanna', 'producer', 'LC', 1],
+        ['sav_2', 'Rotgras', 'Red Oat Grass', 'Themeda triandra', 'savanna', 'producer', 'LC', 1],
+        ['sav_3', 'Heiliger Pillendreher', 'Sacred Scarab Beetle', 'Scarabaeus sacer', 'savanna', 'pollinator', 'LC', 1],
+        ['sav_4', 'Madenhacker', 'Red-billed Oxpecker', 'Buphagus erythrorynchus', 'savanna', 'pollinator', 'LC', 0],
+        ['sav_5', 'Streifengnu', 'Blue Wildebeest', 'Connochaetes taurinus', 'savanna', 'herbivore', 'LC', 1],
+        ['sav_6', 'Steppenzebra', 'Plains Zebra', 'Equus quagga', 'savanna', 'herbivore', 'NT', 0],
+        ['sav_7', 'Afrikanischer Elefant', 'African Bush Elephant', 'Loxodonta africana', 'savanna', 'mesopredator', 'EN', 1],
+        ['sav_8', 'Sperbergeier', 'Rüppell\'s Vulture', 'Gyps rueppelli', 'savanna', 'mesopredator', 'CR', 1],
+        ['sav_9', 'Gepard', 'Cheetah', 'Acinonyx jubatus', 'savanna', 'apex', 'VU', 0],
+        ['sav_10', 'Afrikanischer Löwe', 'African Lion', 'Panthera leo', 'savanna', 'apex', 'VU', 1],
+
+        ['man_1', 'Sundari-Mangrove', 'Sundari Mangrove', 'Heritiera fomes', 'mangrove', 'producer', 'EN', 1],
+        ['man_2', 'Rote Mangrove', 'Red Mangrove', 'Rhizophora mucronata', 'mangrove', 'producer', 'LC', 0],
+        ['man_3', 'Riesenhonigbiene', 'Giant Honey Bee', 'Apis dorsata', 'mangrove', 'pollinator', 'LC', 1],
+        ['man_4', 'Winkerkrabbe', 'Fiddler Crab', 'Uca pugnax', 'mangrove', 'pollinator', 'LC', 1],
+        ['man_5', 'Schwarze Tigergarnele', 'Giant Tiger Prawn', 'Penaeus monodon', 'mangrove', 'herbivore', 'LC', 1],
+        ['man_6', 'Schlammspringer', 'Atlantic Mudskipper', 'Periophthalmus barbarus', 'mangrove', 'herbivore', 'LC', 0],
+        ['man_7', 'Indische Königsmakrele', 'Narrow-barred Spanish Mackerel', 'Scomberomorus commerson', 'mangrove', 'mesopredator', 'NT', 1],
+        ['man_8', 'Irawadidelfin', 'Irrawaddy Dolphin', 'Orcaella brevirostris', 'mangrove', 'mesopredator', 'EN', 0],
+        ['man_9', 'Leistenkrokodil', 'Saltwater Crocodile', 'Crocodylus porosus', 'mangrove', 'apex', 'LC', 0],
+        ['man_10', 'Bengalischer Tiger', 'Bengal Tiger', 'Panthera tigris tigris', 'mangrove', 'apex', 'EN', 1],
+
+        ['wad_1', 'Zwerg-Seegras', 'Dwarf Eelgrass', 'Zostera noltei', 'wadden', 'producer', 'LC', 1],
+        ['wad_2', 'Watt-Kieselalgen', 'Intertidal Diatoms', 'Navicula arenaria', 'wadden', 'producer', 'LC', 1],
+        ['wad_3', 'Strandkrabbe', 'European Green Crab', 'Carcinus maenas', 'wadden', 'pollinator', 'LC', 0],
+        ['wad_4', 'Nordseegarnele', 'Brown Shrimp', 'Crangon crangon', 'wadden', 'pollinator', 'LC', 0],
+        ['wad_5', 'Wattwurm', 'Lugworm', 'Arenicola marina', 'wadden', 'herbivore', 'LC', 1],
+        ['wad_6', 'Miesmuschel', 'Blue Mussel', 'Mytilus edulis', 'wadden', 'herbivore', 'LC', 1],
+        ['wad_7', 'Pfuhlschnepfe', 'Bar-tailed Godwit', 'Limosa lapponica', 'wadden', 'mesopredator', 'NT', 1],
+        ['wad_8', 'Knutt', 'Red Knot', 'Calidris canutus', 'wadden', 'mesopredator', 'NT', 1],
+        ['wad_9', 'Seehund', 'Harbor Seal', 'Phoca vitulina', 'wadden', 'apex', 'LC', 0],
+        ['wad_10', 'Gewöhnlicher Schweinswal', 'Harbor Porpoise', 'Phocoena phocoena', 'wadden', 'apex', 'LC', 0],
+
+        ['tai_1', 'Sibirische Fichte', 'Siberian Spruce', 'Picea obovata', 'taiga', 'producer', 'LC', 1],
+        ['tai_2', 'Rentierflechte', 'Reindeer Lichen', 'Cladonia rangiferina', 'taiga', 'producer', 'LC', 1],
+        ['tai_3', 'Taiga-Hummel', 'Heath Bumblebee', 'Bombus jonellus', 'taiga', 'pollinator', 'LC', 0],
+        ['tai_4', 'Fliegenpilz-Mykorrhiza', 'Fly Agaric Mycorrhiza', 'Amanita muscaria', 'taiga', 'pollinator', 'LC', 0],
+        ['tai_5', 'Waldrentier', 'Forest Reindeer', 'Rangifer tarandus', 'taiga', 'herbivore', 'VU', 1],
+        ['tai_6', 'Elch', 'Moose', 'Alces alces', 'taiga', 'herbivore', 'LC', 0],
+        ['tai_7', 'Bartkauz', 'Great Gray Owl', 'Strix nebulosa', 'taiga', 'mesopredator', 'LC', 0],
+        ['tai_8', 'Vielfraß', 'Wolverine', 'Gulo gulo', 'taiga', 'mesopredator', 'LC', 0],
+        ['tai_9', 'Sibirischer Wolf', 'Tundra Wolf', 'Canis lupus albus', 'taiga', 'apex', 'LC', 1],
+        ['tai_10', 'Braunbär', 'Brown Bear', 'Ursus arctos', 'taiga', 'apex', 'LC', 0],
+
+        ['gal_1', 'Meeres-Grünalge', 'Sea Lettuce', 'Ulva lobata', 'galapagos', 'producer', 'LC', 1],
+        ['gal_2', 'Galápagos-Feigenkaktus', 'Galápagos Prickly Pear', 'Opuntia echios', 'galapagos', 'producer', 'VU', 1],
+        ['gal_3', 'Galápagos-Holzbiene', 'Galápagos Carpenter Bee', 'Xylocopa darwini', 'galapagos', 'pollinator', 'LC', 1],
+        ['gal_4', 'Darwinfink', 'Medium Ground Finch', 'Geospiza fortis', 'galapagos', 'pollinator', 'LC', 0],
+        ['gal_5', 'Meerechse', 'Marine Iguana', 'Amblyrhynchus cristatus', 'galapagos', 'herbivore', 'VU', 1],
+        ['gal_6', 'Galápagos-Riesenschildkröte', 'Galápagos Giant Tortoise', 'Chelonoidis niger', 'galapagos', 'herbivore', 'VU', 1],
+        ['gal_7', 'Galápagos-Pinguin', 'Galápagos Penguin', 'Spheniscus mendiculus', 'galapagos', 'mesopredator', 'EN', 0],
+        ['gal_8', 'Blaufußtölpel', 'Blue-footed Booby', 'Sula nebouxii', 'galapagos', 'mesopredator', 'LC', 0],
+        ['gal_9', 'Galápagos-Seelöwe', 'Galápagos Sea Lion', 'Zalophus wollebaeki', 'galapagos', 'apex', 'EN', 0],
+        ['gal_10', 'Bogenstirn-Hammerhai', 'Scalloped Hammerhead', 'Sphyrna lewini', 'galapagos', 'apex', 'CR', 1],
+
+        ['mad_1', 'Grandidier-Baobab', 'Grandidier\'s Baobab', 'Adansonia grandidieri', 'madagascar', 'producer', 'EN', 1],
+        ['mad_2', 'Stern von Madagaskar', 'Darwin\'s Orchid', 'Angraecum sesquipedale', 'madagascar', 'producer', 'VU', 1],
+        ['mad_3', 'Darwins Schwärmer', 'Morgan\'s Sphinx Moth', 'Xanthopan morganii', 'madagascar', 'pollinator', 'LC', 1],
+        ['mad_4', 'Fingertier (Aye-Aye)', 'Aye-Aye', 'Daubentonia madagascariensis', 'madagascar', 'pollinator', 'EN', 0],
+        ['mad_5', 'Katta', 'Ring-tailed Lemur', 'Lemur catta', 'madagascar', 'herbivore', 'EN', 1],
+        ['mad_6', 'Larvensifaka', 'Verreaux\'s Sifaka', 'Propithecus verreauxi', 'madagascar', 'herbivore', 'CR', 0],
+        ['mad_7', 'Pantherchamäleon', 'Panther Chameleon', 'Furcifer pardalis', 'madagascar', 'mesopredator', 'LC', 0],
+        ['mad_8', 'Madagaskar-Boa', 'Madagascar Ground Boa', 'Acrantophis madagascariensis', 'madagascar', 'mesopredator', 'LC', 0],
+        ['mad_9', 'Fossa', 'Fossa', 'Cryptoprocta ferox', 'madagascar', 'apex', 'VU', 1],
+        ['mad_10', 'Madagaskarseeadler', 'Madagascar Fish Eagle', 'Haliaeetus vociferoides', 'madagascar', 'apex', 'CR', 0],
+
+        ['ven_1', 'Chemo-Bakterien', 'Chemosynthetic Bacteria', 'Endoriftia persephone', 'vents', 'producer', 'LC', 1],
+        ['ven_2', 'Schwefel-Archaeen', 'Hydrothermal Archaea', 'Methanopyrus kandleri', 'vents', 'producer', 'LC', 0],
+        ['ven_3', 'Yeti-Krabbe', 'Yeti Crab', 'Kiwa hirsuta', 'vents', 'pollinator', 'LC', 1],
+        ['ven_4', 'Pompeji-Wurm', 'Pompeii Worm', 'Alvinella pompejana', 'vents', 'pollinator', 'LC', 0],
+        ['ven_5', 'Riesen-Röhrenwurm', 'Giant Tube Worm', 'Riftia pachyptila', 'vents', 'herbivore', 'LC', 1],
+        ['ven_6', 'Tiefsee-Miesmuschel', 'Vent Mussel', 'Bathymodiolus thermophilus', 'vents', 'herbivore', 'LC', 0],
+        ['ven_7', 'Tiefsee-Garnele', 'Vent Shrimp', 'Rimicaris exoculata', 'vents', 'mesopredator', 'LC', 0],
+        ['ven_8', 'Hydrothermal-Krabbe', 'Vent Crab', 'Bythograea thermydron', 'vents', 'mesopredator', 'LC', 0],
+        ['ven_9', 'Tiefsee-Aalmutter', 'Vent Eelpout', 'Thermarces cerberus', 'vents', 'apex', 'LC', 0],
+        ['ven_10', 'Quellen-Oktopus', 'Vent Octopus', 'Vulcanoctopus hydrothermalis', 'vents', 'apex', 'LC', 1],
+
+        ['pat_1', 'Patagonisches Büschelgras', 'Patagonian Tussock Grass', 'Festuca pallescens', 'patagonia', 'producer', 'LC', 1],
+        ['pat_2', 'Calafate-Strauch', 'Calafate Barberry', 'Berberis microphylla', 'patagonia', 'producer', 'LC', 0],
+        ['pat_3', 'Patagonische Riesenhummel', 'Giant Patagonian Bumblebee', 'Bombus dahlbomii', 'patagonia', 'pollinator', 'EN', 1],
+        ['pat_4', 'Südamerikanischer Mistkäfer', 'Patagonian Dung Beetle', 'Eucranium arachnoides', 'patagonia', 'pollinator', 'LC', 0],
+        ['pat_5', 'Guanako', 'Guanaco', 'Lama guanicoe', 'patagonia', 'herbivore', 'LC', 1],
+        ['pat_6', 'Darwin-Nandu', 'Lesser Rhea', 'Rhea pennata', 'patagonia', 'herbivore', 'LC', 0],
+        ['pat_7', 'Zwerggürteltier', 'Pichi Armadillo', 'Zaedyus pichiy', 'patagonia', 'mesopredator', 'NT', 0],
+        ['pat_8', 'Andenschakal', 'Culpeo Fox', 'Lycalopex culpaeus', 'patagonia', 'mesopredator', 'LC', 0],
+        ['pat_9', 'Puma', 'Puma', 'Puma concolor', 'patagonia', 'apex', 'LC', 1],
+        ['pat_10', 'Andenkondor', 'Andean Condor', 'Vultur gryphus', 'patagonia', 'apex', 'VU', 1],
+
+        ['grl_1', 'Gewöhnliche Seidenpflanze', 'Common Milkweed', 'Asclepias syriaca', 'greatlakes', 'producer', 'LC', 1],
+        ['grl_2', 'Kanadischer Wasserreis', 'Northern Wild Rice', 'Zizania palustris', 'greatlakes', 'producer', 'LC', 0],
+        ['grl_3', 'Monarchfalter', 'Monarch Butterfly', 'Danaus plexippus', 'greatlakes', 'pollinator', 'EN', 1],
+        ['grl_4', 'Eintagsfliege', 'Burrowing Mayfly', 'Hexagenia limbata', 'greatlakes', 'pollinator', 'LC', 0],
+        ['grl_5', 'Kanadischer Biber', 'North American Beaver', 'Castor canadensis', 'greatlakes', 'herbivore', 'LC', 1],
+        ['grl_6', 'See-Stör', 'Lake Sturgeon', 'Acipenser fulvescens', 'greatlakes', 'herbivore', 'LC', 0],
+        ['grl_7', 'Amerikanischer Seesaibling', 'Lake Trout', 'Salvelinus namaycush', 'greatlakes', 'mesopredator', 'LC', 0],
+        ['grl_8', 'Eistaucher', 'Common Loon', 'Gavia immer', 'greatlakes', 'mesopredator', 'LC', 0],
+        ['grl_9', 'Fischotter', 'North American River Otter', 'Lontra canadensis', 'greatlakes', 'apex', 'LC', 0],
+        ['grl_10', 'Weißkopfseeadler', 'Bald Eagle', 'Haliaeetus leucocephalus', 'greatlakes', 'apex', 'LC', 1],
+
+        ['cng_1', 'Afrikanischer Mahagoni', 'African Mahogany', 'Entandrophragma cylindricum', 'congo', 'producer', 'VU', 1],
+        ['cng_2', 'Würgefeige', 'Strangler Fig', 'Ficus thonningii', 'congo', 'producer', 'LC', 1],
+        ['cng_3', 'Afrikanische Feigenwespe', 'African Fig Wasp', 'Elisabethiella stuckenbergi', 'congo', 'pollinator', 'LC', 1],
+        ['cng_4', 'Afrikanischer Riesenschwalbenschwanz', 'African Giant Swallowtail', 'Papilio antimachus', 'congo', 'pollinator', 'LC', 0],
+        ['cng_5', 'Waldelefant', 'African Forest Elephant', 'Loxodonta cyclotis', 'congo', 'herbivore', 'CR', 1],
+        ['cng_6', 'Okapi', 'Okapi', 'Okapia johnstoni', 'congo', 'herbivore', 'EN', 0],
+        ['cng_7', 'Berggorilla', 'Mountain Gorilla', 'Gorilla beringei', 'congo', 'mesopredator', 'EN', 1],
+        ['cng_8', 'Bonobo', 'Bonobo', 'Pan paniscus', 'congo', 'mesopredator', 'EN', 0],
+        ['cng_9', 'Kronenadler', 'Crowned Eagle', 'Stephanoaetus coronatus', 'congo', 'apex', 'NT', 0],
+        ['cng_10', 'Afrikanischer Leopard', 'African Leopard', 'Panthera pardus', 'congo', 'apex', 'VU', 1],
+
+        ['him_1', 'Himalaya-Rhododendron', 'Himalayan Rhododendron', 'Rhododendron arboreum', 'himalaya', 'producer', 'LC', 1],
+        ['him_2', 'Raupenkeulen-Pilz', 'Caterpillar Fungus', 'Ophiocordyceps sinensis', 'himalaya', 'producer', 'VU', 0],
+        ['him_3', 'Himalaya-Riesenhonigbiene', 'Himalayan Giant Honey Bee', 'Apis laboriosa', 'himalaya', 'pollinator', 'LC', 1],
+        ['him_4', 'Apollo-Falter', 'Himalayan Apollo', 'Parnassius epaphus', 'himalaya', 'pollinator', 'LC', 0],
+        ['him_5', 'Blauschaf (Bharal)', 'Himalayan Blue Sheep', 'Pseudois nayaur', 'himalaya', 'herbivore', 'LC', 1],
+        ['him_6', 'Wildyak', 'Wild Yak', 'Bos mutus', 'himalaya', 'herbivore', 'VU', 0],
+        ['him_7', 'Kleiner Panda', 'Red Panda', 'Ailurus fulgens', 'himalaya', 'mesopredator', 'EN', 0],
+        ['him_8', 'Himalayageier', 'Himalayan Vulture', 'Gyps himalayensis', 'himalaya', 'mesopredator', 'NT', 0],
+        ['him_9', 'Tibetischer Wolf', 'Himalayan Wolf', 'Canis lupus chanco', 'himalaya', 'apex', 'LC', 0],
+        ['him_10', 'Schneeleopard', 'Snow Leopard', 'Panthera uncia', 'himalaya', 'apex', 'VU', 1],
+
+        ['out_1', 'Stachelkopfgras (Spinifex)', 'Spinifex Grass', 'Triodia basedowii', 'outback', 'producer', 'LC', 1],
+        ['out_2', 'Mulga-Akazie', 'Mulga Acacia', 'Acacia aneura', 'outback', 'producer', 'LC', 0],
+        ['out_3', 'Stachellose Zuckerbiene', 'Australian Sugarbag Bee', 'Tetragonula carbonaria', 'outback', 'pollinator', 'LC', 0],
+        ['out_4', 'Wüsten-Termite', 'Spinifex Termite', 'Nasutitermes triodiae', 'outback', 'pollinator', 'LC', 1],
+        ['out_5', 'Rotes Riesenkänguru', 'Red Kangaroo', 'Osphranter rufus', 'outback', 'herbivore', 'LC', 1],
+        ['out_6', 'Großer Kaninchennasenbeutler', 'Greater Bilby', 'Macrotis lagotis', 'outback', 'herbivore', 'VU', 0],
+        ['out_7', 'Dornteufel', 'Thorny Devil', 'Moloch horridus', 'outback', 'mesopredator', 'LC', 0],
+        ['out_8', 'Riesenwaran (Perentie)', 'Perentie Monitor', 'Varanus giganteus', 'outback', 'mesopredator', 'LC', 0],
+        ['out_9', 'Keilschwanzadler', 'Wedge-tailed Eagle', 'Aquila audax', 'outback', 'apex', 'LC', 0],
+        ['out_10', 'Dingo', 'Dingo', 'Canis lupus dingo', 'outback', 'apex', 'VU', 1],
+
+        ['med_1', 'Korkeiche', 'Cork Oak', 'Quercus suber', 'mediterranean', 'producer', 'LC', 1],
+        ['med_2', 'Neptungras', 'Neptune Grass', 'Posidonia oceanica', 'mediterranean', 'producer', 'LC', 1],
+        ['med_3', 'Mittelmeer-Holzbiene', 'Violet Carpenter Bee', 'Xylocopa violacea', 'mediterranean', 'pollinator', 'LC', 1],
+        ['med_4', 'Erdbeerbaumfalter', 'Two-tailed Pasha', 'Charaxes jasius', 'mediterranean', 'pollinator', 'LC', 0],
+        ['med_5', 'Griechische Landschildkröte', 'Hermann\'s Tortoise', 'Testudo hermanni', 'mediterranean', 'herbivore', 'NT', 0],
+        ['med_6', 'Wildkaninchen', 'European Rabbit', 'Oryctolagus cuniculus', 'mediterranean', 'herbivore', 'EN', 1],
+        ['med_7', 'Bienenfresser', 'European Bee-eater', 'Merops apiaster', 'mediterranean', 'mesopredator', 'LC', 0],
+        ['med_8', 'Mittelmeer-Mönchsrobbe', 'Mediterranean Monk Seal', 'Monachus monachus', 'mediterranean', 'mesopredator', 'VU', 0],
+        ['med_9', 'Pardelluchs', 'Iberian Lynx', 'Lynx pardinus', 'mediterranean', 'apex', 'VU', 1],
+        ['med_10', 'Habichtsadler', 'Bonelli\'s Eagle', 'Aquila fasciata', 'mediterranean', 'apex', 'LC', 0],
+
+        ['ant_1', 'Antarktische Eisalgen', 'Antarctic Ice Diatoms', 'Fragilariopsis cylindrus', 'antarctica', 'producer', 'LC', 1],
+        ['ant_2', 'Südpolar-Phytoplankton', 'Southern Ocean Phytoplankton', 'Phaeocystis antarctica', 'antarctica', 'producer', 'LC', 0],
+        ['ant_3', 'Antarktische Salpe', 'Antarctic Salp', 'Salpa thompsoni', 'antarctica', 'pollinator', 'LC', 0],
+        ['ant_4', 'Flügelschnecke', 'Sea Butterfly', 'Limacina helicina', 'antarctica', 'pollinator', 'LC', 0],
+        ['ant_5', 'Antarktischer Krill', 'Antarctic Krill', 'Euphausia superba', 'antarctica', 'herbivore', 'LC', 1],
+        ['ant_6', 'Antarktischer Silberfisch', 'Antarctic Silverfish', 'Pleuragramma antarctica', 'antarctica', 'herbivore', 'LC', 1],
+        ['ant_7', 'Kaiserpinguin', 'Emperor Penguin', 'Aptenodytes forsteri', 'antarctica', 'mesopredator', 'NT', 1],
+        ['ant_8', 'Weddellrobbe', 'Weddell Seal', 'Leptonychotes weddellii', 'antarctica', 'mesopredator', 'LC', 0],
+        ['ant_9', 'Seeleopard', 'Leopard Seal', 'Hydrurga leptonyx', 'antarctica', 'apex', 'LC', 0],
+        ['ant_10', 'Schwertwal (Orca)', 'Antarctic Orca', 'Orcinus orca', 'antarctica', 'apex', 'LC', 1],
+
+        ['pan_1', 'Riesenseerose', 'Giant Water Lily', 'Victoria amazonica', 'pantanal', 'producer', 'LC', 1],
+        ['pan_2', 'Wasserhyazinthe', 'Water Hyacinth', 'Pontederia crassipes', 'pantanal', 'producer', 'LC', 0],
+        ['pan_3', 'Seerosen-Blatthornkäfer', 'Water Lily Scarab', 'Cyclocephala castanea', 'pantanal', 'pollinator', 'LC', 1],
+        ['pan_4', 'Prachtlibelle', 'Neotropical Damselfly', 'Hetaerina rosea', 'pantanal', 'pollinator', 'LC', 0],
+        ['pan_5', 'Wasserschwein (Capybara)', 'Capybara', 'Hydrochoerus hydrochaeris', 'pantanal', 'herbivore', 'LC', 1],
+        ['pan_6', 'Hyazinth-Ara', 'Hyacinth Macaw', 'Anodorhynchus hyacinthinus', 'pantanal', 'herbivore', 'VU', 1],
+        ['pan_7', 'Jabiru-Storch', 'Jabiru Stork', 'Jabiru mycteria', 'pantanal', 'mesopredator', 'LC', 0],
+        ['pan_8', 'Yacare-Kaiman', 'Yacare Caiman', 'Caiman yacare', 'pantanal', 'mesopredator', 'LC', 0],
+        ['pan_9', 'Riesenotter', 'Giant River Otter', 'Pteronura brasiliensis', 'pantanal', 'apex', 'EN', 1],
+        ['pan_10', 'Große Anakonda', 'Green Anaconda', 'Eunectes murinus', 'pantanal', 'apex', 'LC', 0],
+
+        ['sar_1', 'Sargassum-Tang', 'Pelagic Sargassum', 'Sargassum natans', 'sargasso', 'producer', 'LC', 1],
+        ['sar_2', 'Ozeanisches Prochlorococcus', 'Marine Cyanobacteria', 'Prochlorococcus marinus', 'sargasso', 'producer', 'LC', 1],
+        ['sar_3', 'Sargasso-Garnele', 'Sargassum Shrimp', 'Latreutes fucorum', 'sargasso', 'pollinator', 'LC', 0],
+        ['sar_4', 'Sargasso-Krabbe', 'Sargassum Swimming Crab', 'Portunus sayi', 'sargasso', 'pollinator', 'LC', 0],
+        ['sar_5', 'Sargasso-Anglerfisch', 'Sargassum Frogfish', 'Histrio histrio', 'sargasso', 'herbivore', 'LC', 0],
+        ['sar_6', 'Fliegender Fisch', 'Atlantic Flying Fish', 'Cheilopogon melanurus', 'sargasso', 'herbivore', 'LC', 0],
+        ['sar_7', 'Europäischer Aal', 'European Eel', 'Anguilla anguilla', 'sargasso', 'mesopredator', 'CR', 1],
+        ['sar_8', 'Unechte Karettschildkröte', 'Loggerhead Sea Turtle', 'Caretta caretta', 'sargasso', 'mesopredator', 'VU', 1],
+        ['sar_9', 'Goldmakrele (Mahi-Mahi)', 'Mahi-Mahi', 'Coryphaena hippurus', 'sargasso', 'apex', 'LC', 0],
+        ['sar_10', 'Blauer Marlin', 'Atlantic Blue Marlin', 'Makaira nigricans', 'sargasso', 'apex', 'VU', 1],
+
+        ['bor_1', 'Flügelfruchtbaum', 'Dipterocarp Tree', 'Shorea albida', 'borneo', 'producer', 'EN', 1],
+        ['bor_2', 'Riesen-Kannenpflanze', 'Giant Pitcher Plant', 'Nepenthes rajah', 'borneo', 'producer', 'EN', 1],
+        ['bor_3', 'Stachellose Waldbiene', 'Bornean Stingless Bee', 'Geniotrigona thoracica', 'borneo', 'pollinator', 'LC', 1],
+        ['bor_4', 'Rajah-Brooke-Vogelfalter', 'Rajah Brooke\'s Birdwing', 'Trogonoptera brookiana', 'borneo', 'pollinator', 'LC', 0],
+        ['bor_5', 'Nasenaffe', 'Proboscis Monkey', 'Nasalis larvatus', 'borneo', 'herbivore', 'EN', 0],
+        ['bor_6', 'Borneo-Orang-Utan', 'Bornean Orangutan', 'Pongo pygmaeus', 'borneo', 'herbivore', 'CR', 1],
+        ['bor_7', 'Nashornvogel', 'Rhinoceros Hornbill', 'Buceros rhinoceros', 'borneo', 'mesopredator', 'VU', 1],
+        ['bor_8', 'Malaienbär', 'Sun Bear', 'Helarctos malayanus', 'borneo', 'mesopredator', 'VU', 0],
+        ['bor_9', 'Sunda-Nebelparder', 'Sunda Clouded Leopard', 'Neofelis diardi', 'borneo', 'apex', 'VU', 1],
+        ['bor_10', 'Sunda-Gavial', 'False Gharial', 'Tomistoma schlegelii', 'borneo', 'apex', 'EN', 0],
+
+        ['tun_1', 'Zwergbirke', 'Dwarf Birch', 'Betula nana', 'tundra', 'producer', 'LC', 1],
+        ['tun_2', 'Wollgras', 'Tussock Cottongrass', 'Eriophorum vaginatum', 'tundra', 'producer', 'LC', 0],
+        ['tun_3', 'Arktische Hummel', 'Polar Bumblebee', 'Bombus polaris', 'tundra', 'pollinator', 'LC', 1],
+        ['tun_4', 'Tundra-Tanzfliege', 'Arctic Dance Fly', 'Rhamphomyia nigrita', 'tundra', 'pollinator', 'LC', 0],
+        ['tun_5', 'Sibirischer Lemming', 'Siberian Brown Lemming', 'Lemmus sibiricus', 'tundra', 'herbivore', 'LC', 1],
+        ['tun_6', 'Moschusochse', 'Muskox', 'Ovibos moschatus', 'tundra', 'herbivore', 'LC', 0],
+        ['tun_7', 'Polarfuchs', 'Arctic Fox', 'Vulpes lagopus', 'tundra', 'mesopredator', 'LC', 1],
+        ['tun_8', 'Schneeeule', 'Snowy Owl', 'Bubo scandiacus', 'tundra', 'mesopredator', 'VU', 1],
+        ['tun_9', 'Gerfalke', 'Gyrfalcon', 'Falco rusticolus', 'tundra', 'apex', 'LC', 0],
+        ['tun_10', 'Tundrawolf', 'Siberian Tundra Wolf', 'Canis lupus albus', 'tundra', 'apex', 'LC', 1],
+
+        ['gbr_1', 'Tischkoralle', 'Table Coral', 'Acropora hyacinthus', 'gbr', 'producer', 'NT', 1],
+        ['gbr_2', 'Tropisches Seegras', 'Tropical Seagrass', 'Halophila ovalis', 'gbr', 'producer', 'LC', 1],
+        ['gbr_3', 'Riesenmuschel', 'Giant Clam', 'Tridacna gigas', 'gbr', 'pollinator', 'VU', 0],
+        ['gbr_4', 'Korallengrundel', 'Yellow Coral Goby', 'Gobiodon okinawae', 'gbr', 'pollinator', 'LC', 0],
+        ['gbr_5', 'Dugong (Gabelschwanzseekuh)', 'Dugong', 'Dugong dugon', 'gbr', 'herbivore', 'VU', 1],
+        ['gbr_6', 'Grüne Meeresschildkröte', 'Green Sea Turtle', 'Chelonia mydas', 'gbr', 'herbivore', 'EN', 1],
+        ['gbr_7', 'Dornenkronenseestern', 'Crown-of-Thorns Starfish', 'Acanthaster planci', 'gbr', 'mesopredator', 'LC', 1],
+        ['gbr_8', 'Tritonshorn-Schnecke', 'Giant Triton Snail', 'Charonia tritonis', 'gbr', 'mesopredator', 'LC', 1],
+        ['gbr_9', 'Walhai', 'Whale Shark', 'Rhincodon typus', 'gbr', 'apex', 'EN', 1],
+        ['gbr_10', 'Tigerhai', 'Tiger Shark', 'Galeocerdo cuvier', 'gbr', 'apex', 'NT', 1],
+
+        ['son_1', 'Saguaro-Kaktus', 'Saguaro Cactus', 'Carnegiea gigantea', 'sonora', 'producer', 'LC', 1],
+        ['son_2', 'Kreosotbusch', 'Creosote Bush', 'Larrea tridentata', 'sonora', 'producer', 'LC', 0],
+        ['son_2b', 'Kleine Langnasenfledermaus', 'Lesser Long-nosed Bat', 'Leptonycteris yerbabuenae', 'sonora', 'pollinator', 'NT', 1],
+        ['son_4', 'Weißflügeltaube', 'White-winged Dove', 'Zenaida asiatica', 'sonora', 'pollinator', 'LC', 0],
+        ['son_5', 'Wüstengopherschildkröte', 'Sonoran Desert Tortoise', 'Gopherus morafkai', 'sonora', 'herbivore', 'VU', 0],
+        ['son_6', 'Halsbandpekari', 'Collared Peccary', 'Dicotyles tajacu', 'sonora', 'herbivore', 'LC', 0],
+        ['son_7', 'Gilatier (Krustenechse)', 'Gila Monster', 'Heloderma suspectum', 'sonora', 'mesopredator', 'NT', 0],
+        ['son_8', 'Wegekuckuck', 'Greater Roadrunner', 'Geococcyx californianus', 'sonora', 'mesopredator', 'LC', 0],
+        ['son_9', 'Kojote', 'Coyote', 'Canis latrans', 'sonora', 'apex', 'LC', 1],
+        ['son_10', 'Wüsten-Luchs (Rotluchs)', 'Bobcat', 'Lynx rufus', 'sonora', 'apex', 'LC', 0],
+
+        ['nzf_1', 'Kauri-Baum', 'Kauri Tree', 'Agathis australis', 'nzforest', 'producer', 'VU', 1],
+        ['nzf_2', 'Silberfarn', 'Silver Fern', 'Alsophila dealbata', 'nzforest', 'producer', 'LC', 0],
+        ['nzf_3', 'Tui (Honigfresser)', 'Tūī Honeyeater', 'Prosthemadera novaeseelandiae', 'nzforest', 'pollinator', 'LC', 1],
+        ['nzf_4', 'Kleine Neuseeland-Fledermaus', 'Lesser Short-tailed Bat', 'Mystacina tuberculata', 'nzforest', 'pollinator', 'VU', 0],
+        ['nzf_5', 'Kakapo', 'Kākāpō', 'Strigops habroptilus', 'nzforest', 'herbivore', 'CR', 1],
+        ['nzf_6', 'Kereru-Fruchttaube', 'Kererū Wood Pigeon', 'Hemiphaga novaeseelandiae', 'nzforest', 'herbivore', 'LC', 1],
+        ['nzf_7', 'Streifenkiwi', 'North Island Brown Kiwi', 'Apteryx mantelli', 'nzforest', 'mesopredator', 'VU', 1],
+        ['nzf_8', 'Brückenechse (Tuatara)', 'Tuatara', 'Sphenodon punctatus', 'nzforest', 'mesopredator', 'LC', 0],
+        ['nzf_9', 'Kea (Bergpapagei)', 'Kea', 'Nestor notabilis', 'nzforest', 'apex', 'EN', 0],
+        ['nzf_10', 'Neuseelandfalke', 'New Zealand Falcon', 'Falco novaeseelandiae', 'nzforest', 'apex', 'NT', 1]
+      ];
+
+      const habitats = RAW_HABITATS.map(h => ({
+        id: h[0], nameDe: h[1], nameEn: h[2], region: h[3],
+        lat: h[4], lon: h[5], color: h[6], disabled: false, stability: 100
+      }));
+      const habitatMap = new Map(habitats.map(h => [h.id, h]));
+      const cladeMap = new Map(CLADES.map(c => [c.id, c]));
+
+      function assignClade(trophic, habitatId) {
+        const reg = habitatMap.get(habitatId)?.region || 'forest';
+        if (trophic === 'producer') {
+          if (habitatId === 'coral' || habitatId === 'gbr') return 'clade_reefs';
+          if (reg === 'ocean' || habitatId === 'arctic' || habitatId === 'antarctica') return 'clade_marine_flora';
+          return 'clade_forests';
+        }
+        if (trophic === 'pollinator') {
+          if (habitatId === 'vents' || habitatId === 'madagascar') return 'clade_sym_spec';
+          if (reg === 'ocean' || habitatId === 'arctic' || habitatId === 'antarctica') return 'clade_inverts';
+          return 'clade_pollinators';
+        }
+        if (trophic === 'herbivore') {
+          if (reg === 'ocean' || habitatId === 'arctic' || habitatId === 'antarctica') return 'clade_marine_herb';
+          if (reg === 'forest') return 'clade_forest_herb';
+          return 'clade_grazers';
+        }
+        if (trophic === 'mesopredator') {
+          if (['wadden', 'arctic', 'antarctica', 'galapagos', 'savanna', 'tundra', 'borneo', 'pantanal'].includes(habitatId)) return 'clade_birds';
+          if (reg === 'ocean') return 'clade_marine_mid';
+          return 'clade_mid_pred';
+        }
+        if (reg === 'polar' || habitatId === 'himalaya') return 'clade_polar_apex';
+        if (reg === 'ocean') return 'clade_ocean_apex';
+        return 'clade_land_apex';
+      }
+
+      const species = RAW_SPECIES.map((r, idx) => {
+        const hab = habitatMap.get(r[4]);
+        const angle = (idx % 10) * (Math.PI * 2 / 10) + (idx * 0.13);
+        const rad = 0.75 + (idx % 3) * 0.55;
+        return {
+          id: r[0], nameDe: r[1], nameEn: r[2], sci: r[3],
+          habitatId: r[4], trophic: r[5], iucn: r[6], keystone: !!r[7],
+          cladeId: assignClade(r[5], r[4]),
+          lat: Math.max(-84, Math.min(84, hab.lat + Math.sin(angle) * rad)),
+          lon: hab.lon + Math.cos(angle) * rad * 1.35,
+          spec: r[7] ? 0.88 : 0.72,
+          stability: 100, removed: false, overpopulated: false, photoUrl: null
+        };
+      });
+      const speciesMap = new Map(species.map(s => [s.id, s]));
+
+      return { habitats, habitatMap, CLADES, cladeMap, species, speciesMap };
+    })();
+  </script>
+
+  <!-- =========================================================================
+       MODULE 3: EcologyEngine (2.800+ Verbindungen, Erklärungen & Kaskaden)
+       ========================================================================= -->
+  <script>
+    window.BiosphereApp.EcologyEngine = (() => {
+      const I18n = window.BiosphereApp.I18n;
+      const { habitats, habitatMap, species, speciesMap } = window.BiosphereApp.BiosphereData;
+
+      const links = [];
+      const linkSet = new Set();
+      let waveTimers = [];
+
+      // Kuratierte biologische Erklärungen (DE & EN) für Schlüsselpaare
+      const CUSTOM_EXPLANATIONS = {
+        'klp_5>klp_9': {
+          mechDe: 'Seeotter fressen täglich bis zu 25 % ihres Körpergewichts an Violetten Seeigeln und halten deren Populationen im Gleichgewicht.',
+          mechEn: 'Sea otters eat up to 25% of their body weight daily in purple sea urchins, keeping urchin grazing pressure in check.',
+          domDe: 'Fällt der Seeotter weg, explodiert die Seeigel-Population auf 180 % (Top-Down-Freisetzung) und frisst den gesamten Kelpwald kahl.',
+          domEn: 'Without sea otters, sea urchin populations surge to 180% (top-down release) and strip entire kelp forests into urchin barrens.'
+        },
+        'klp_1>klp_5': {
+          mechDe: 'Pazifischer Riesentang bildet die primäre Nahrungsquelle für Violette Seeigel, die an den Haftorganen und Blättern des Tangs weiden.',
+          mechEn: 'Giant kelp is the primary food source for purple sea urchins grazing along the holdfasts and blades of the underwater forest.',
+          domDe: 'Bricht der Riesentang zusammen, verlieren Seeigel und dutzende Fische ihre Nahrungs- und Schutzstruktur.',
+          domEn: 'If giant kelp collapses, sea urchins and dozens of reef fishes lose both their primary food source and shelter.'
+        },
+        'eur_5>eur_10': {
+          mechDe: 'Grauwölfe regulieren als Spitzenprädatoren die Bestandsdichte und das Raumverhalten von Rothirschen in europäischen Laubwäldern.',
+          mechEn: 'Gray wolves act as apex predators regulating both population density and grazing behavior of red deer in European forests.',
+          domDe: 'Ohne Wölfe steigen Hirschbestände auf 180 % und verbeißen junge Eichentriebe so stark, dass die Waldverjüngung stagniert.',
+          domEn: 'Without wolves, deer populations surge to 180% and overbrowse young oak saplings, halting natural forest regeneration.'
+        },
+        'eur_2>eur_1': {
+          mechDe: 'Eichen-Mykorrhiza-Pilze umspinnen die Feinwurzeln der Stieleiche, liefern Wasser und Phosphor und erhalten im Gegenzug Zucker aus der Photosynthese.',
+          mechEn: 'Mycorrhizal fungi wrap around pedunculate oak roots, supplying water and phosphorus in exchange for photosynthetic sugars.',
+          domDe: 'Ohne Mykorrhiza-Symbiose verliert die Stieleiche ihre Trockenheitsresistenz und Nährstoffversorgung.',
+          domEn: 'Without mycorrhizal symbiosis, pedunculate oaks lose drought resilience and vital nutrient uptake.'
+        },
+        'cor_2>cor_1': {
+          mechDe: 'Zooxanthellen leben als endosymbiontische Mikroalgen im Gewebe der Geweihkoralle und liefern ihr bis zu 90 % der benötigten Energie.',
+          mechEn: 'Zooxanthellae live inside staghorn coral tissue as endosymbiotic algae, supplying up to 90% of the coral\'s energy.',
+          domDe: 'Gehen die Zooxanthellen verloren (Korallenbleiche), verhungert die Geweihkoralle und das gesamte Riffgefüge bricht zusammen.',
+          domEn: 'If zooxanthellae are expelled (coral bleaching), staghorn corals starve and the entire reef architecture collapses.'
+        },
+        'amz_3>amz_1': {
+          mechDe: 'Nur kräftige Prachtbienen können die fest verschlossenen Blüten des Paranussbaums öffnen und bestäuben.',
+          mechEn: 'Only robust orchid bees have the strength to pry open and pollinate the tightly hooded flowers of the Brazil nut tree.',
+          domDe: 'Verschwindet die Prachtbiene, bleiben die Blüten unbestäubt und der Paranussbaum bildet keine neuen Früchte mehr.',
+          domEn: 'Without orchid bees, Brazil nut flowers remain unpollinated and tree reproduction halts completely.'
+        },
+        'mad_3>mad_2': {
+          mechDe: 'Klassische Koevolution: Darwins Schwärmer besitzt einen 30 cm langen Rüssel, mit dem er als einziger Bestäuber den Nektar des Sterns von Madagaskar erreicht.',
+          mechEn: 'Classic coevolution: Morgan\'s sphinx moth has a 30 cm proboscis, making it the sole pollinator able to reach Darwin\'s orchid nectar.',
+          domDe: 'Stirbt Darwins Schwärmer aus, kann sich der Stern von Madagaskar nicht mehr fortpflanzen und kollabiert.',
+          domEn: 'If Morgan\'s sphinx moth disappears, Darwin\'s orchid loses its only pollinator and collapses.'
+        },
+        'wad_5>wad_7': {
+          mechDe: 'Wattwürmer im Schlick des Wattenmeers sind die entscheidende Energiereserve, mit der sich Pfuhlschnepfen für ihren Langstreckenflug in die Arktis auftanken.',
+          mechEn: 'Lugworms in Wadden Sea mudflats provide the essential fuel reserves bar-tailed godwits need for their non-stop flight to the Arctic.',
+          domDe: 'Fällt der Wattwurm oder das Wattenmeer weg, erreichen Zugvögel ihre arktischen Brutgebiete nicht mehr (globale Fernwirkung).',
+          domEn: 'If lugworms or the Wadden Sea vanish, migratory birds cannot reach Arctic breeding grounds (global teleconnection).'
+        },
+        'cng_3>cng_2': {
+          mechDe: 'Jede Feigenart ist streng auf ihre artspezifische Feigenwespe angewiesen, die im Inneren der Blütenstände bestäubt und ihre Eier ablegt.',
+          mechEn: 'Each fig species relies strictly on its coevolved fig wasp, which pollinates inside the enclosed inflorescence while laying eggs.',
+          domDe: 'Ohne Feigenwespen trägt die Würgefeige keine Früchte mehr – eine Schlüsselressource für Waldelefanten und Gorillas bricht weg.',
+          domEn: 'Without fig wasps, strangler figs stop fruiting, removing a keystone food resource for forest elephants and gorillas.'
+        },
+        'ant_1>ant_5': {
+          mechDe: 'Antarktische Eisalgen wachsen an der Unterseite des Meereises und bilden die zentrale Winternahrung für riesige Schwärme des Antarktischen Krills.',
+          mechEn: 'Antarctic ice diatoms grow beneath sea ice and serve as the crucial winter food source for vast swarms of Antarctic krill.',
+          domDe: 'Bricht die Eisalgen-Basis weg, kollabiert der Krillbestand und mit ihm Pinguine, Robben und Wale im Südpolarmeer.',
+          domEn: 'If ice algae decline, krill populations collapse, triggering cascading starvation across penguins, seals, and whales.'
+        }
+      };
+
+      function addLink(sourceId, targetId, type, weight = 0.65, isKey = false) {
+        if (sourceId === targetId || !speciesMap.has(sourceId) || !speciesMap.has(targetId)) return;
+        const key = `${sourceId}>${targetId}:${type}`;
+        if (linkSet.has(key)) return;
+        linkSet.add(key);
+        links.push({
+          id: links.length,
+          source: sourceId,
+          target: targetId,
+          type,
+          weight,
+          isKey,
+          redAlert: 0,
+          shockPos: -0.2,
+          dissolve: 0,
+          amberSurge: 0,
+          targetDissolve: 0,
+          dissolveDelay: 0,
+          emberSpawned: 0
+        });
+      }
+
+      // 1) Kuratierte Schlüsselketten
+      const KEY_CHAINS = [
+        ['klp_1', 'klp_5', 'foodweb', 0.96], ['klp_5', 'klp_9', 'foodweb', 0.96],
+        ['klp_1', 'klp_6', 'foodweb', 0.92], ['klp_1', 'klp_7', 'symbiosis', 0.88],
+        ['eur_1', 'eur_5', 'foodweb', 0.92], ['eur_5', 'eur_10', 'foodweb', 0.94],
+        ['eur_2', 'eur_1', 'symbiosis', 0.94], ['eur_3', 'eur_1', 'symbiosis', 0.86],
+        ['cor_2', 'cor_1', 'symbiosis', 0.98], ['cor_1', 'cor_5', 'symbiosis', 0.92],
+        ['cor_1', 'cor_6', 'foodweb', 0.88], ['gbr_1', 'gbr_7', 'foodweb', 0.92],
+        ['gbr_7', 'gbr_8', 'foodweb', 0.94], ['gbr_2', 'gbr_5', 'foodweb', 0.94],
+        ['amz_3', 'amz_1', 'symbiosis', 0.96], ['amz_1', 'amz_5', 'symbiosis', 0.94],
+        ['amz_5', 'amz_10', 'foodweb', 0.88], ['mad_3', 'mad_2', 'symbiosis', 0.98],
+        ['mad_2', 'mad_3', 'symbiosis', 0.98], ['mad_5', 'mad_9', 'foodweb', 0.92],
+        ['arc_1', 'arc_5', 'foodweb', 0.96], ['arc_5', 'arc_6', 'foodweb', 0.94],
+        ['arc_6', 'arc_7', 'foodweb', 0.92], ['arc_7', 'arc_10', 'foodweb', 0.95],
+        ['ant_1', 'ant_5', 'foodweb', 0.97], ['ant_5', 'ant_7', 'foodweb', 0.94],
+        ['ant_7', 'ant_10', 'foodweb', 0.90],
+        ['him_5', 'him_10', 'foodweb', 0.94], ['cng_3', 'cng_2', 'symbiosis', 0.96],
+        ['cng_2', 'cng_5', 'foodweb', 0.90], ['bor_1', 'bor_6', 'foodweb', 0.92],
+        ['son_2b', 'son_1', 'symbiosis', 0.96], ['nzf_1', 'nzf_5', 'foodweb', 0.90],
+        ['wad_5', 'wad_7', 'foodweb', 0.94], ['wad_6', 'wad_8', 'foodweb', 0.94],
+        ['wad_7', 'arc_8', 'migration', 0.88], ['wad_8', 'tun_7', 'migration', 0.86],
+        ['sar_1', 'sar_7', 'symbiosis', 0.95], ['sar_7', 'eur_10', 'migration', 0.84],
+        ['grl_1', 'grl_3', 'symbiosis', 0.96], ['grl_3', 'son_1', 'migration', 0.88],
+        ['klp_10', 'arc_5', 'migration', 0.90], ['klp_10', 'gal_10', 'migration', 0.82],
+        ['arc_8', 'ant_7', 'migration', 0.90], ['man_5', 'cor_10', 'migration', 0.86],
+        ['cor_7', 'gbr_6', 'migration', 0.88], ['gbr_9', 'gal_10', 'migration', 0.84]
+      ];
+      KEY_CHAINS.forEach(([s, t, type, w]) => addLink(s, t, type, w, true));
+
+      // 2) Intra-Habitat Trophie-Netzwerk
+      const byHab = new Map();
+      habitats.forEach(h => byHab.set(h.id, species.filter(s => s.habitatId === h.id)));
+      byHab.forEach(list => {
+        const prod = list.filter(s => s.trophic === 'producer');
+        const poll = list.filter(s => s.trophic === 'pollinator');
+        const herb = list.filter(s => s.trophic === 'herbivore');
+        const meso = list.filter(s => s.trophic === 'mesopredator');
+        const apex = list.filter(s => s.trophic === 'apex');
+        prod.forEach(p => {
+          herb.forEach(h => addLink(p.id, h.id, 'foodweb', 0.74));
+          poll.forEach(po => addLink(po.id, p.id, 'symbiosis', 0.76));
+        });
+        herb.forEach(h => {
+          meso.forEach(m => addLink(h.id, m.id, 'foodweb', 0.72));
+          apex.forEach(a => addLink(h.id, a.id, 'foodweb', 0.68));
+        });
+        meso.forEach(m => apex.forEach(a => addLink(m.id, a.id, 'foodweb', 0.74)));
+      });
+
+      // 3) Globale Teleconnections & Zugrouten (~2.850 Bögen gesamt)
+      let seed = 987654321;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+      const oceanSp = species.filter(s => habitatMap.get(s.habitatId).region === 'ocean' || habitatMap.get(s.habitatId).region === 'polar');
+      const landSp = species.filter(s => habitatMap.get(s.habitatId).region !== 'ocean');
+
+      for (let i = 0; i < 950; i++) {
+        const a = oceanSp[Math.floor(rand() * oceanSp.length)];
+        const b = oceanSp[Math.floor(rand() * oceanSp.length)];
+        if (a.habitatId !== b.habitatId) {
+          addLink(a.id, b.id, rand() < 0.5 ? 'migration' : (rand() < 0.75 ? 'foodweb' : 'symbiosis'), 0.25 + rand() * 0.28);
+        }
+      }
+      for (let i = 0; i < 1150; i++) {
+        const a = landSp[Math.floor(rand() * landSp.length)];
+        const b = landSp[Math.floor(rand() * landSp.length)];
+        if (a.habitatId !== b.habitatId) {
+          addLink(a.id, b.id, rand() < 0.44 ? 'migration' : (rand() < 0.72 ? 'symbiosis' : 'foodweb'), 0.22 + rand() * 0.26);
+        }
+      }
+
+      // Erklärungs-Generator für jede beliebige Verbindung (DE & EN)
+      function getExplanation(link) {
+        const s = speciesMap.get(link.source);
+        const t = speciesMap.get(link.target);
+        const isEn = I18n.getLang() === 'en';
+        const custom = CUSTOM_EXPLANATIONS[`${s.id}>${t.id}`];
+        if (custom) {
+          return {
+            mech: isEn ? custom.mechEn : custom.mechDe,
+            domino: isEn ? custom.domEn : custom.domDe
+          };
+        }
+        const sN = I18n.nameOf(s);
+        const tN = I18n.nameOf(t);
+        const hS = I18n.nameOf(habitatMap.get(s.habitatId));
+        const hT = I18n.nameOf(habitatMap.get(t.habitatId));
+        const pct = Math.round(link.weight * 100);
+
+        if (link.type === 'symbiosis') {
+          return isEn ? {
+            mech: `${sN} and ${tN} form a mutualistic symbiosis (${pct}% coupling) in ${hS}, exchanging pollination, shelter, or vital nutrients.`,
+            domino: `If ${sN} declines, ${tN} loses essential reproductive or habitat support and drops rapidly in stability.`
+          } : {
+            mech: `${sN} und ${tN} bilden im Biom ${hS} eine wechselseitige Symbiose (${pct} % Kopplung) durch Bestäubung, Schutz oder Nährstoffaustausch.`,
+            domino: `Fällt ${sN} aus, verliert ${tN} zentrale Fortpflanzungs- oder Lebensraum-Unterstützung und verliert drastisch an Stabilität.`
+          };
+        }
+        if (link.type === 'migration') {
+          return isEn ? {
+            mech: `Global teleconnection: ${sN} (${hS}) links via seasonal migration or ocean currents to ${tN} in ${hT}, transferring energy across biomes.`,
+            domino: `Disrupting ${hS} interrupts this long-distance corridor and triggers delayed population drops in ${hT}.`
+          } : {
+            mech: `Globale Fernwirkung: ${sN} (${hS}) ist über saisonale Zugrouten oder Meeresströmungen mit ${tN} in ${hT} verbunden und transportiert Energie zwischen Biomen.`,
+            domino: `Eine Störung in ${hS} unterbricht diesen Fernkorridor und löst zeitversetzte Bestandseinbrüche in ${hT} aus.`
+          };
+        }
+        // foodweb
+        const isTopDown = s.trophic === 'herbivore' && (t.trophic === 'apex' || t.trophic === 'mesopredator');
+        return isEn ? {
+          mech: `${sN} serves as a key food-web energy source (${pct}% weight) for ${tN} within ${hS}.`,
+          domino: isTopDown
+            ? `Removing predator ${tN} triggers a top-down surge of ${sN} to 180%, overgrazing base producers; losing ${sN} starves ${tN}.`
+            : `If ${sN} collapses, ${tN} suffers bottom-up food scarcity and drops toward local extinction.`
+        } : {
+          mech: `${sN} dient als zentrale Nahrungs- und Energiebasis (${pct} % Gewicht) für ${tN} im Ökosystem ${hS}.`,
+          domino: isTopDown
+            ? `Fällt Räuber ${tN} weg, steigt ${sN} auf 180 % (Top-Down-Effekt) und überweidet Produzenten; fällt ${sN} weg, verhungert ${tN}.`
+            : `Bricht ${sN} weg, erleidet ${tN} einen Bottom-Up-Nahrungsmangel und kippt zeitversetzt Richtung Aussterben.`
+        };
+      }
+
+      // Kausalkette rund um eine Verbindung berechnen (bis zu 4 Glieder)
+      function getCausalChain(link) {
+        const chain = [link.source, link.target];
+        const prev = links.filter(l => l.target === link.source && l.source !== link.target).sort((a, b) => b.weight - a.weight)[0];
+        if (prev) chain.unshift(prev.source);
+        const next = links.filter(l => l.source === link.target && l.target !== link.source && !chain.includes(l.target)).sort((a, b) => b.weight - a.weight)[0];
+        if (next) chain.push(next.target);
+        return chain;
+      }
+
+      function clearWaveTimers() { waveTimers.forEach(t => clearTimeout(t)); waveTimers = []; }
+
+      function triggerLinkDissolve(linkIds, delaySec = 0.0) {
+        linkIds.forEach(id => {
+          const l = links[id];
+          if (!l) return;
+          l.redAlert = 1.0;
+          l.shockPos = 0.0;
+          l.targetDissolve = 1.0;
+          l.dissolveDelay = 0.95 + delaySec;
+          l.emberSpawned = 0;
+        });
+      }
+
+      function runCascade(triggerInfo, onUpdate) {
+        clearWaveTimers();
+        species.forEach(sp => {
+          const hab = habitatMap.get(sp.habitatId);
+          if (sp.removed || (hab && hab.disabled)) {
+            sp.stability = 0; sp.overpopulated = false;
+          } else {
+            sp.stability = 100; sp.overpopulated = false;
+          }
+        });
+
+        if (triggerInfo.type === 'restore') {
+          links.forEach(l => {
+            const s = speciesMap.get(l.source);
+            const t = speciesMap.get(l.target);
+            if (s.stability > 0 && t.stability > 0) {
+              l.targetDissolve = 0; l.redAlert = 0; l.amberSurge = 0;
+            }
+          });
+        }
+
+        const wave1Links = [];
+        links.forEach(l => {
+          const s = speciesMap.get(l.source);
+          const t = speciesMap.get(l.target);
+          if ((s.stability === 0 || t.stability === 0) && l.targetDissolve < 0.5) wave1Links.push(l.id);
+        });
+        triggerLinkDissolve(wave1Links, 0.0);
+
+        const topDownNames = [], bottomUpNames = [], teleNames = [];
+
+        function executeWave(waveIdx) {
+          const newlyAffectedLinks = [];
+
+          species.forEach(prey => {
+            if (prey.stability === 0 || prey.trophic !== 'herbivore') return;
+            const predLinks = links.filter(l => l.source === prey.id && l.type === 'foodweb' && l.weight >= 0.85);
+            const missingPreds = predLinks.filter(l => speciesMap.get(l.target).stability === 0);
+            if (missingPreds.length > 0 && !prey.overpopulated) {
+              prey.stability = 180; prey.overpopulated = true;
+              topDownNames.push(prey);
+              missingPreds.forEach(l => { l.amberSurge = 1.0; newlyAffectedLinks.push(l.id); });
+
+              links.filter(l => l.target === prey.id && l.type === 'foodweb' && l.weight >= 0.82).forEach(fl => {
+                fl.amberSurge = 1.0;
+                const prod = speciesMap.get(fl.source);
+                if (prod && prod.stability > 0) {
+                  prod.stability = Math.max(0, prod.stability - 82);
+                  if (prod.stability < 25) prod.stability = 0;
+                  newlyAffectedLinks.push(fl.id);
+                }
+              });
+            }
+          });
+
+          species.forEach(sp => {
+            if (sp.removed || habitatMap.get(sp.habitatId)?.disabled || sp.overpopulated) return;
+            const incoming = links.filter(l => l.target === sp.id && l.weight >= 0.72);
+            if (!incoming.length) return;
+            let totalW = 0, lostW = 0;
+            incoming.forEach(l => {
+              const src = speciesMap.get(l.source);
+              totalW += l.weight;
+              if (src.stability < 30) {
+                lostW += l.weight * (1 - src.stability / 100);
+                newlyAffectedLinks.push(l.id);
+                if (src.habitatId !== sp.habitatId) teleNames.push(sp);
+              }
+            });
+            if (totalW > 0 && lostW > 0) {
+              const nextStab = Math.max(0, Math.round(100 - (lostW / totalW) * (0.58 + sp.spec * 0.62) * 100));
+              if (nextStab < sp.stability) {
+                sp.stability = nextStab < 20 ? 0 : nextStab;
+                if (sp.stability < 50) bottomUpNames.push(sp);
+              }
+            }
+          });
+
+          links.forEach(l => {
+            const s = speciesMap.get(l.source);
+            const t = speciesMap.get(l.target);
+            if ((s.stability === 0 || t.stability === 0) && l.targetDissolve < 0.5) newlyAffectedLinks.push(l.id);
+          });
+
+          triggerLinkDissolve(newlyAffectedLinks, 0.1);
+
+          habitats.forEach(hab => {
+            const members = species.filter(s => s.habitatId === hab.id);
+            hab.stability = hab.disabled ? 0 : Math.round(members.reduce((a, s) => a + Math.min(s.stability, 100), 0) / Math.max(1, members.length));
+          });
+
+          onUpdate(waveIdx === 2 ? {
+            triggerInfo,
+            topDown: [...new Set(topDownNames)].slice(0, 3),
+            bottomUp: [...new Set(bottomUpNames)].slice(0, 4),
+            tele: [...new Set(teleNames)].slice(0, 3)
+          } : null);
+        }
+
+        executeWave(0);
+        waveTimers.push(setTimeout(() => executeWave(1), 1200));
+        waveTimers.push(setTimeout(() => executeWave(2), 2400));
+      }
+
+      function getGlobalStability() {
+        return Math.round(species.reduce((a, s) => a + Math.min(s.stability, 100), 0) / species.length);
+      }
+
+      return { links, addLink, getExplanation, getCausalChain, runCascade, getGlobalStability };
+    })();
+  </script>
+
+  <!-- =========================================================================
+       MODULE 4: Globe3D (Three.js, TopoJSON, Custom GLSL Dissolve-Shader & Embers)
+       ========================================================================= -->
+  <script>
+    window.BiosphereApp.Globe3D = (() => {
+      const { habitats, habitatMap, species, speciesMap } = window.BiosphereApp.BiosphereData;
+      const { links } = window.BiosphereApp.EcologyEngine;
+
+      const GLOBE_RADIUS = 10;
+      const ARC_SEGMENTS = 16;
+      const DEG2RAD = Math.PI / 180;
+
+      let scene, camera, renderer, controls, globeGroup;
+      let arcMesh, arcShaderMat, pulsePoints, pulseShaderMat;
+      let emberPoints, emberGeo, emberCursor = 0;
+      const MAX_EMBERS = 2200;
+      const emberData = [];
+      const shockRings = [];
+
+      const interactiveMeshes = [];
+      const habitatVisuals = new Map();
+      const speciesVisuals = new Map();
+
+      let autoRotate = true;
+      let cameraAnim = null;
+      let filterState = { region: 'all', layers: { foodweb: true, symbiosis: true, migration: true, threatened: false }, focusSp: null, focusHab: null, focusLinkId: null };
+      let callbacks = { onHover: () => {}, onSelectSpecies: () => {}, onSelectHabitat: () => {}, onStats: () => {} };
+
+      function latLonToVec3(lat, lon, r = GLOBE_RADIUS) {
+        const phi = (90 - lat) * DEG2RAD;
+        const theta = (lon + 180) * DEG2RAD;
+        return new THREE.Vector3(
+          -r * Math.sin(phi) * Math.cos(theta),
+          r * Math.cos(phi),
+          r * Math.sin(phi) * Math.sin(theta)
+        );
+      }
+
+      function init(container, cbs) {
+        callbacks = { ...callbacks, ...cbs };
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 300);
+        camera.position.set(0, 8.5, 29.5);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.enablePan = false;
+        controls.minDistance = 14.5;
+        controls.maxDistance = 44;
+        controls.rotateSpeed = 0.65;
+        controls.addEventListener('start', () => { autoRotate = false; cameraAnim = null; });
+
+        scene.add(new THREE.AmbientLight(0x88bbaa, 0.92));
+        const d1 = new THREE.DirectionalLight(0xd9f99d, 1.15);
+        d1.position.set(22, 18, 20);
+        scene.add(d1);
+        const d2 = new THREE.DirectionalLight(0x34d399, 0.55);
+        d2.position.set(-24, -12, -18);
+        scene.add(d2);
+
+        globeGroup = new THREE.Group();
+        scene.add(globeGroup);
+
+        const sGeo = new THREE.BufferGeometry();
+        const sPos = new Float32Array(900 * 3);
+        for (let i = 0; i < 900; i++) {
+          const r = 56 + Math.random() * 64;
+          const th = Math.random() * Math.PI * 2;
+          const ph = Math.acos(2 * Math.random() - 1);
+          sPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+          sPos[i * 3 + 1] = r * Math.cos(ph);
+          sPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+        }
+        sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+        scene.add(new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0x34d399, size: 0.22, transparent: true, opacity: 0.3 })));
+
+        const mapCanvas = document.createElement('canvas');
+        mapCanvas.width = 2048; mapCanvas.height = 1024;
+        const mapCtx = mapCanvas.getContext('2d');
+        const globeTex = new THREE.CanvasTexture(mapCanvas);
+        globeTex.anisotropy = 4;
+
+        globeGroup.add(new THREE.Mesh(
+          new THREE.SphereGeometry(GLOBE_RADIUS, 72, 72),
+          new THREE.MeshPhongMaterial({ map: globeTex, specular: new THREE.Color(0x142c24), shininess: 14 })
+        ));
+
+        globeGroup.add(new THREE.Mesh(
+          new THREE.SphereGeometry(GLOBE_RADIUS * 1.11, 64, 64),
+          new THREE.ShaderMaterial({
+            vertexShader: `varying vec3 vNormal; void main(){ vNormal = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+            fragmentShader: `varying vec3 vNormal; void main(){ float i = pow(0.66 - dot(vNormal, vec3(0.0,0.0,1.0)), 3.2); gl_FragColor = vec4(0.18, 0.78, 0.56, 1.0) * i * 0.85; }`,
+            blending: THREE.AdditiveBlending, side: THREE.BackSide, transparent: true, depthWrite: false
+          })
+        ));
+
+        loadWorldMap(mapCanvas, mapCtx, globeTex);
+        buildHabitatsAndNodes();
+        buildArcSystem();
+        buildEmberSystem();
+        setupPointerEvents();
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+      }
+
+      async function loadWorldMap(canvas, ctx, tex) {
+        ctx.fillStyle = '#07100D';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        try {
+          const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+          if (!res.ok) throw new Error('TopoJSON unavailable');
+          const world = await res.json();
+          const countries = window.topojson.feature(world, world.objects.countries);
+          const coastPos = [];
+          ctx.fillStyle = '#111E19';
+          ctx.strokeStyle = '#1F3A30';
+          ctx.lineWidth = 1.4;
+
+          const drawRing = (ring) => {
+            ctx.beginPath();
+            for (let i = 0; i < ring.length; i++) {
+              const [lon, lat] = ring[i];
+              const x = ((lon + 180) / 360) * canvas.width;
+              const y = ((90 - lat) / 180) * canvas.height;
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+              if (i > 0 && Math.abs(lon - ring[i - 1][0]) < 90) {
+                const v1 = latLonToVec3(ring[i - 1][1], ring[i - 1][0], GLOBE_RADIUS + 0.03);
+                const v2 = latLonToVec3(lat, lon, GLOBE_RADIUS + 0.03);
+                coastPos.push(v1.x, v1.y, v1.z, v2.x, v2.y, v2.z);
+              }
+            }
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          };
+          countries.features.forEach(f => {
+            const g = f.geometry;
+            if (!g) return;
+            if (g.type === 'Polygon') g.coordinates.forEach(drawRing);
+            else if (g.type === 'MultiPolygon') g.coordinates.forEach(p => p.forEach(drawRing));
+          });
+          tex.needsUpdate = true;
+          const cGeo = new THREE.BufferGeometry();
+          cGeo.setAttribute('position', new THREE.Float32BufferAttribute(coastPos, 3));
+          globeGroup.add(new THREE.LineSegments(cGeo, new THREE.LineBasicMaterial({ color: 0x1F3A30, transparent: true, opacity: 0.82 })));
+        } catch (_) {
+          ctx.fillStyle = '#111E19'; ctx.strokeStyle = '#1F3A30'; ctx.lineWidth = 2;
+          [[420,290,220,120],[560,620,110,180],[1060,270,150,90],[1100,540,150,180],[1460,320,280,140],[1720,690,120,80]].forEach(([x,y,rx,ry]) => {
+            ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0.2,0,Math.PI*2); ctx.fill(); ctx.stroke();
+          });
+          tex.needsUpdate = true;
+        }
+      }
+
+      const nodeGeo = new THREE.SphereGeometry(0.1, 8, 8);
+      function addSpeciesNode(sp) {
+        const col = sp.trophic === 'producer' ? 0x34D399 : sp.trophic === 'pollinator' ? 0xB8E946 : sp.trophic === 'herbivore' ? 0xFBBF24 : sp.trophic === 'mesopredator' ? 0x2DD4BF : 0x6EE7B7;
+        const mat = new THREE.MeshBasicMaterial({ color: col });
+        const mesh = new THREE.Mesh(nodeGeo, mat);
+        mesh.position.copy(latLonToVec3(sp.lat, sp.lon, GLOBE_RADIUS + 0.14));
+        mesh.userData = { kind: 'species', id: sp.id };
+        globeGroup.add(mesh);
+        interactiveMeshes.push(mesh);
+        speciesVisuals.set(sp.id, { mesh, mat, baseColor: col });
+      }
+
+      function buildHabitatsAndNodes() {
+        habitats.forEach(hab => {
+          const pos = latLonToVec3(hab.lat, hab.lon, GLOBE_RADIUS + 0.08);
+          const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), pos.clone().normalize());
+          const group = new THREE.Group();
+          group.position.copy(pos);
+          group.quaternion.copy(quat);
+
+          const ringMat = new THREE.MeshBasicMaterial({ color: hab.color, side: THREE.DoubleSide, transparent: true, opacity: 0.72 });
+          const ring = new THREE.Mesh(new THREE.RingGeometry(0.38, 0.49, 28), ringMat);
+          group.add(ring);
+
+          const glowMat = new THREE.MeshBasicMaterial({ color: hab.color, side: THREE.DoubleSide, transparent: true, opacity: 0.17 });
+          group.add(new THREE.Mesh(new THREE.CircleGeometry(0.36, 20), glowMat));
+
+          const hit = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 8), new THREE.MeshBasicMaterial({ visible: false }));
+          hit.userData = { kind: 'habitat', id: hab.id };
+          group.add(hit);
+          interactiveMeshes.push(hit);
+
+          globeGroup.add(group);
+          habitatVisuals.set(hab.id, { group, ring, ringMat, glowMat });
+        });
+        species.forEach(addSpeciesNode);
+      }
+
+      function spawnShockRing(lat, lon) {
+        const pos = latLonToVec3(lat, lon, GLOBE_RADIUS + 0.12);
+        const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), pos.clone().normalize());
+        const mat = new THREE.MeshBasicMaterial({ color: 0xFF4B4B, side: THREE.DoubleSide, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+        const mesh = new THREE.Mesh(new THREE.RingGeometry(0.25, 0.42, 36), mat);
+        mesh.position.copy(pos);
+        mesh.quaternion.copy(quat);
+        globeGroup.add(mesh);
+        shockRings.push({ mesh, mat, age: 0, maxAge: 1.8 });
+      }
+
+      function buildEmberSystem() {
+        emberGeo = new THREE.BufferGeometry();
+        const pos = new Float32Array(MAX_EMBERS * 3);
+        const alpha = new Float32Array(MAX_EMBERS);
+        for (let i = 0; i < MAX_EMBERS; i++) emberData.push({ pos: new THREE.Vector3(), vel: new THREE.Vector3(), life: 0, maxLife: 1 });
+        emberGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        emberGeo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
+
+        const mat = new THREE.ShaderMaterial({
+          uniforms: { uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) } },
+          vertexShader: `
+            attribute float aAlpha; uniform float uPixelRatio; varying float vAlpha;
+            void main() {
+              vAlpha = aAlpha;
+              vec4 mv = modelViewMatrix * vec4(position, 1.0);
+              gl_PointSize = (3.8 + aAlpha * 3.0) * uPixelRatio * (18.0 / -mv.z);
+              gl_Position = projectionMatrix * mv;
+            }
+          `,
+          fragmentShader: `
+            varying float vAlpha;
+            void main() {
+              if (vAlpha < 0.02) discard;
+              float d = length(gl_PointCoord - vec2(0.5));
+              if (d > 0.5) discard;
+              gl_FragColor = vec4(1.0, 0.34, 0.28, pow(1.0 - d * 2.0, 1.6) * vAlpha);
+            }
+          `,
+          transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        emberPoints = new THREE.Points(emberGeo, mat);
+        globeGroup.add(emberPoints);
+      }
+
+      function spawnEmbersAlongLink(link) {
+        const s = speciesMap.get(link.source);
+        const t = speciesMap.get(link.target);
+        if (!s || !t) return;
+        const p0 = latLonToVec3(s.lat, s.lon, GLOBE_RADIUS + 0.14);
+        const p2 = latLonToVec3(t.lat, t.lon, GLOBE_RADIUS + 0.14);
+        const mid = p0.clone().add(p2).multiplyScalar(0.5).normalize().multiplyScalar(GLOBE_RADIUS + 0.4 + Math.min(p0.distanceTo(p2) * 0.26, 4.4));
+
+        for (let k = 0; k < 4; k++) {
+          const u = 0.15 + Math.random() * 0.7;
+          const inv = 1 - u;
+          const pt = p0.clone().multiplyScalar(inv * inv).add(mid.clone().multiplyScalar(2 * inv * u)).add(p2.clone().multiplyScalar(u * u));
+          const e = emberData[emberCursor];
+          emberCursor = (emberCursor + 1) % MAX_EMBERS;
+          e.pos.copy(pt);
+          e.vel.copy(pt).normalize().multiplyScalar(0.35 + Math.random() * 0.55)
+            .add(new THREE.Vector3((Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4));
+          e.life = 1.6 + Math.random() * 1.4;
+          e.maxLife = e.life;
+        }
+      }
+
+      let arcAttrBaseCol, arcAttrDissolve, arcAttrRed, arcAttrShock, arcAttrAmber, arcAttrVis;
+      function buildArcSystem() {
+        if (arcMesh) { globeGroup.remove(arcMesh); arcMesh.geometry.dispose(); }
+        if (pulsePoints) { globeGroup.remove(pulsePoints); pulsePoints.geometry.dispose(); }
+
+        const N = links.length;
+        const V = N * ARC_SEGMENTS * 2;
+        const pos = new Float32Array(V * 3);
+        const aT = new Float32Array(V);
+        const aSeed = new Float32Array(V);
+        const baseCol = new Float32Array(V * 3);
+        const dissolve = new Float32Array(V);
+        const redAlert = new Float32Array(V);
+        const shockPos = new Float32Array(V);
+        const amberSurge = new Float32Array(V);
+        const visAttr = new Float32Array(V);
+
+        const pStart = new Float32Array(N * 3);
+        const pCtrl = new Float32Array(N * 3);
+        const pEnd = new Float32Array(N * 3);
+        const pPhase = new Float32Array(N);
+        const pSpeed = new Float32Array(N);
+        const pCol = new Float32Array(N * 3);
+
+        let vi = 0;
+        for (let i = 0; i < N; i++) {
+          const l = links[i];
+          const s = speciesMap.get(l.source);
+          const t = speciesMap.get(l.target);
+          const p0 = latLonToVec3(s.lat, s.lon, GLOBE_RADIUS + 0.14);
+          const p2 = latLonToVec3(t.lat, t.lon, GLOBE_RADIUS + 0.14);
+          const mid = p0.clone().add(p2).multiplyScalar(0.5).normalize().multiplyScalar(GLOBE_RADIUS + 0.36 + Math.min(p0.distanceTo(p2) * 0.27, 4.7));
+          const curve = new THREE.QuadraticBezierCurve3(p0, mid, p2);
+          const pts = curve.getPoints(ARC_SEGMENTS);
+          const seedVal = (i * 1.6180339) % 100.0;
+
+          for (let seg = 0; seg < ARC_SEGMENTS; seg++) {
+            const a = pts[seg], b = pts[seg + 1];
+            pos[vi * 3] = a.x; pos[vi * 3 + 1] = a.y; pos[vi * 3 + 2] = a.z;
+            aT[vi] = seg / ARC_SEGMENTS; aSeed[vi] = seedVal; vi++;
+            pos[vi * 3] = b.x; pos[vi * 3 + 1] = b.y; pos[vi * 3 + 2] = b.z;
+            aT[vi] = (seg + 1) / ARC_SEGMENTS; aSeed[vi] = seedVal; vi++;
+          }
+
+          pStart[i * 3] = p0.x; pStart[i * 3 + 1] = p0.y; pStart[i * 3 + 2] = p0.z;
+          pCtrl[i * 3] = mid.x; pCtrl[i * 3 + 1] = mid.y; pCtrl[i * 3 + 2] = mid.z;
+          pEnd[i * 3] = p2.x; pEnd[i * 3 + 1] = p2.y; pEnd[i * 3 + 2] = p2.z;
+          pPhase[i] = (i * 0.213) % 1.0;
+          pSpeed[i] = 0.11 + (l.isKey ? 0.08 : 0.04) + (i % 6) * 0.014;
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute('aT', new THREE.BufferAttribute(aT, 1));
+        geo.setAttribute('aSeed', new THREE.BufferAttribute(aSeed, 1));
+        arcAttrBaseCol = new THREE.BufferAttribute(baseCol, 3);
+        arcAttrDissolve = new THREE.BufferAttribute(dissolve, 1);
+        arcAttrRed = new THREE.BufferAttribute(redAlert, 1);
+        arcAttrShock = new THREE.BufferAttribute(shockPos, 1);
+        arcAttrAmber = new THREE.BufferAttribute(amberSurge, 1);
+        arcAttrVis = new THREE.BufferAttribute(visAttr, 1);
+
+        geo.setAttribute('aBaseColor', arcAttrBaseCol);
+        geo.setAttribute('aDissolve', arcAttrDissolve);
+        geo.setAttribute('aRedAlert', arcAttrRed);
+        geo.setAttribute('aShockPos', arcAttrShock);
+        geo.setAttribute('aAmberSurge', arcAttrAmber);
+        geo.setAttribute('aVisible', arcAttrVis);
+
+        arcShaderMat = new THREE.ShaderMaterial({
+          uniforms: { uTime: { value: 0 } },
+          vertexShader: `
+            attribute float aT; attribute float aSeed; attribute vec3 aBaseColor;
+            attribute float aDissolve; attribute float aRedAlert; attribute float aShockPos;
+            attribute float aAmberSurge; attribute float aVisible;
+            varying float vT; varying float vSeed; varying vec3 vBaseColor;
+            varying float vDissolve; varying float vRedAlert; varying float vShockPos;
+            varying float vAmberSurge; varying float vVisible;
+            void main() {
+              vT = aT; vSeed = aSeed; vBaseColor = aBaseColor;
+              vDissolve = aDissolve; vRedAlert = aRedAlert;
+              vShockPos = aShockPos; vAmberSurge = aAmberSurge; vVisible = aVisible;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform float uTime;
+            varying float vT; varying float vSeed; varying vec3 vBaseColor;
+            varying float vDissolve; varying float vRedAlert; varying float vShockPos;
+            varying float vAmberSurge; varying float vVisible;
+            void main() {
+              if (vVisible < 0.01 || vDissolve > 0.995) discard;
+              float noise = 0.5 + 0.5 * sin(vT * 38.0 + vSeed * 4.3 + uTime * 2.5) * cos(vT * 19.0 - vSeed * 2.1);
+              float dissolveMask = vT * 0.45 + noise * 0.55;
+              if (vDissolve > 0.01 && dissolveMask < vDissolve) discard;
+              float edgeGlow = (vDissolve > 0.01) ? smoothstep(0.14, 0.0, abs(dissolveMask - vDissolve)) : 0.0;
+              float shockPulse = (vShockPos >= 0.0 && vShockPos <= 1.2) ? exp(-pow((vT - vShockPos) * 9.5, 2.0)) : 0.0;
+              vec3 coral = vec3(1.0, 0.28, 0.28);
+              vec3 amber = vec3(0.99, 0.75, 0.14);
+              vec3 col = mix(vBaseColor, amber, vAmberSurge * 0.85);
+              col = mix(col, coral, clamp(vRedAlert + edgeGlow * 0.9, 0.0, 1.0));
+              col += coral * (shockPulse * 1.4 + edgeGlow * 1.1);
+              float alpha = clamp(vVisible * (1.0 - vDissolve * 0.82) + shockPulse * 0.65 + edgeGlow * 0.5, 0.0, 1.0);
+              gl_FragColor = vec4(col, alpha);
+            }
+          `,
+          transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+
+        arcMesh = new THREE.LineSegments(geo, arcShaderMat);
+        globeGroup.add(arcMesh);
+
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+        pGeo.setAttribute('aStart', new THREE.BufferAttribute(pStart, 3));
+        pGeo.setAttribute('aCtrl', new THREE.BufferAttribute(pCtrl, 3));
+        pGeo.setAttribute('aEnd', new THREE.BufferAttribute(pEnd, 3));
+        pGeo.setAttribute('aPhase', new THREE.BufferAttribute(pPhase, 1));
+        pGeo.setAttribute('aSpeed', new THREE.BufferAttribute(pSpeed, 1));
+        pGeo.setAttribute('aColor', new THREE.BufferAttribute(pCol, 3));
+
+        pulseShaderMat = new THREE.ShaderMaterial({
+          uniforms: { uTime: { value: 0 }, uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) } },
+          vertexShader: `
+            attribute vec3 aStart; attribute vec3 aCtrl; attribute vec3 aEnd;
+            attribute float aPhase; attribute float aSpeed; attribute vec3 aColor;
+            uniform float uTime; uniform float uPixelRatio;
+            varying vec3 vColor; varying float vAlpha;
+            void main() {
+              float t = fract(aPhase + uTime * aSpeed);
+              float inv = 1.0 - t;
+              vec3 pos = inv * inv * aStart + 2.0 * inv * t * aCtrl + t * t * aEnd;
+              vColor = aColor;
+              float b = length(aColor);
+              vAlpha = smoothstep(0.0, 0.12, t) * smoothstep(1.0, 0.88, t) * min(b, 1.0);
+              vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+              gl_PointSize = (b > 0.85 ? 4.8 : 2.9) * uPixelRatio * (18.0 / -mv.z);
+              gl_Position = projectionMatrix * mv;
+            }
+          `,
+          fragmentShader: `
+            varying vec3 vColor; varying float vAlpha;
+            void main() {
+              if (vAlpha < 0.02) discard;
+              float d = length(gl_PointCoord - vec2(0.5));
+              if (d > 0.5) discard;
+              gl_FragColor = vec4(vColor, pow(1.0 - d * 2.0, 1.8) * vAlpha);
+            }
+          `,
+          transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        pulsePoints = new THREE.Points(pGeo, pulseShaderMat);
+        globeGroup.add(pulsePoints);
+
+        syncArcAttributes();
+      }
+
+      const COL_FOOD = new THREE.Color('#FBBF24');
+      const COL_SYMB = new THREE.Color('#34D399');
+      const COL_MIGR = new THREE.Color('#B8E946');
+
+      function matchesRegion(sp) {
+        if (filterState.region === 'all') return true;
+        if (filterState.region === 'pollinator') return sp.trophic === 'pollinator';
+        return habitatMap.get(sp.habitatId)?.region === filterState.region;
+      }
+
+      function syncArcAttributes() {
+        if (!arcAttrBaseCol || !pulsePoints) return;
+        const bArr = arcAttrBaseCol.array, dArr = arcAttrDissolve.array, rArr = arcAttrRed.array;
+        const sArr = arcAttrShock.array, aArr = arcAttrAmber.array, vArr = arcAttrVis.array;
+        const pColAttr = pulsePoints.geometry.attributes.aColor;
+        const pArr = pColAttr.array;
+
+        let activeCount = 0, dissolvedCount = 0;
+        const layerCounts = { foodweb: 0, symbiosis: 0, migration: 0 };
+
+        for (let i = 0; i < links.length; i++) {
+          const l = links[i];
+          const s = speciesMap.get(l.source);
+          const t = speciesMap.get(l.target);
+
+          let show = filterState.layers[l.type];
+          if (filterState.layers.threatened && !['VU', 'EN', 'CR'].includes(s.iucn) && !['VU', 'EN', 'CR'].includes(t.iucn)) show = false;
+          if (filterState.region !== 'all' && !matchesRegion(s) && !matchesRegion(t)) show = false;
+
+          if (l.dissolve > 0.85) dissolvedCount++;
+          else if (show) { activeCount++; layerCounts[l.type]++; }
+
+          const base = l.type === 'foodweb' ? COL_FOOD : l.type === 'symbiosis' ? COL_SYMB : COL_MIGR;
+          let vis = show ? (l.isKey ? 0.56 : 0.22) : 0.0;
+
+          if (filterState.focusLinkId !== null) {
+            vis = l.id === filterState.focusLinkId ? 1.0 : vis * 0.08;
+          } else if (show && filterState.focusSp) {
+            vis = (l.source === filterState.focusSp || l.target === filterState.focusSp) ? 0.96 : vis * 0.14;
+          } else if (show && filterState.focusHab) {
+            vis = (s.habitatId === filterState.focusHab || t.habitatId === filterState.focusHab) ? 0.88 : vis * 0.16;
+          }
+
+          const baseV = i * ARC_SEGMENTS * 2;
+          for (let k = 0; k < ARC_SEGMENTS * 2; k++) {
+            const idx = baseV + k;
+            bArr[idx * 3] = base.r; bArr[idx * 3 + 1] = base.g; bArr[idx * 3 + 2] = base.b;
+            dArr[idx] = l.dissolve; rArr[idx] = l.redAlert; sArr[idx] = l.shockPos; aArr[idx] = l.amberSurge; vArr[idx] = vis;
+          }
+
+          const pMult = (show && l.dissolve < 0.35) ? Math.min(vis * 1.7, 1.0) : 0.0;
+          pArr[i * 3] = (l.redAlert > 0.3 ? 1.0 : base.r) * pMult;
+          pArr[i * 3 + 1] = (l.redAlert > 0.3 ? 0.3 : base.g) * pMult;
+          pArr[i * 3 + 2] = (l.redAlert > 0.3 ? 0.3 : base.b) * pMult;
+        }
+
+        arcAttrBaseCol.needsUpdate = true; arcAttrDissolve.needsUpdate = true;
+        arcAttrRed.needsUpdate = true; arcAttrShock.needsUpdate = true;
+        arcAttrAmber.needsUpdate = true; arcAttrVis.needsUpdate = true;
+        pColAttr.needsUpdate = true;
+        callbacks.onStats({ activeCount, dissolvedCount, layerCounts });
+      }
+
+      function syncNodeColors() {
+        habitats.forEach(hab => {
+          const vis = habitatVisuals.get(hab.id);
+          if (!vis) return;
+          const col = hab.stability < 35 ? '#F87171' : hab.stability < 75 ? '#FBBF24' : hab.color;
+          vis.ringMat.color.set(col); vis.glowMat.color.set(col);
+        });
+        species.forEach(sp => {
+          const vis = speciesVisuals.get(sp.id);
+          if (!vis) return;
+          if (sp.stability === 0) vis.mat.color.set('#FF4B4B');
+          else if (sp.stability > 115) vis.mat.color.set('#FBBF24');
+          else vis.mat.color.setHex(vis.baseColor);
+        });
+      }
+
+      function flyTo(lat, lon, dist = 22.0) {
+        autoRotate = false;
+        const targetPos = latLonToVec3(lat, lon, 1).normalize().multiplyScalar(dist);
+        cameraAnim = { startPos: camera.position.clone(), endPos: targetPos, startTime: performance.now(), duration: 920 };
+      }
+
+      function setupPointerEvents() {
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let downPos = { x: 0, y: 0 };
+
+        renderer.domElement.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY }; });
+        renderer.domElement.addEventListener('pointermove', e => {
+          pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+          pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(interactiveMeshes, false);
+          if (hits.length > 0) {
+            renderer.domElement.style.cursor = 'pointer';
+            callbacks.onHover(hits[0].object.userData, e.clientX, e.clientY);
+          } else {
+            renderer.domElement.style.cursor = 'grab';
+            callbacks.onHover(null, e.clientX, e.clientY);
+          }
+        });
+        renderer.domElement.addEventListener('pointerup', e => {
+          if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+          pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+          pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(interactiveMeshes, false);
+          if (hits.length > 0) {
+            const h = hits[0].object.userData;
+            if (h.kind === 'species') callbacks.onSelectSpecies(h.id);
+            else callbacks.onSelectHabitat(h.id);
+          }
+        });
+      }
+
+      const clock = new THREE.Clock();
+      const easeInOutCubic = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const elapsed = clock.getElapsedTime();
+
+        if (arcShaderMat) arcShaderMat.uniforms.uTime.value = elapsed;
+        if (pulseShaderMat) pulseShaderMat.uniforms.uTime.value = elapsed;
+        if (autoRotate && !cameraAnim) globeGroup.rotation.y += dt * 0.048;
+
+        if (cameraAnim) {
+          const p = Math.min(1, (performance.now() - cameraAnim.startTime) / cameraAnim.duration);
+          const rotEnd = cameraAnim.endPos.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), globeGroup.rotation.y);
+          camera.position.lerpVectors(cameraAnim.startPos, rotEnd, easeInOutCubic(p));
+          camera.lookAt(0, 0, 0);
+          if (p >= 1) cameraAnim = null;
+        }
+
+        habitatVisuals.forEach((vis, id) => {
+          const s = 1 + Math.sin(elapsed * 2.1 + id.length) * 0.09;
+          vis.ring.scale.set(s, s, 1);
+        });
+
+        for (let i = shockRings.length - 1; i >= 0; i--) {
+          const sr = shockRings[i];
+          sr.age += dt;
+          const p = sr.age / sr.maxAge;
+          if (p >= 1) {
+            globeGroup.remove(sr.mesh); sr.mesh.geometry.dispose(); sr.mat.dispose(); shockRings.splice(i, 1);
+          } else {
+            const sc = 1 + p * 8.5;
+            sr.mesh.scale.set(sc, sc, 1); sr.mat.opacity = (1 - p) * 0.9;
+          }
+        }
+
+        let dirty = false;
+        for (let i = 0; i < links.length; i++) {
+          const l = links[i];
+          if (l.shockPos >= 0 && l.shockPos <= 1.25) { l.shockPos += dt * 1.15; dirty = true; }
+          if (l.targetDissolve > 0.5) {
+            if (l.dissolveDelay > 0) { l.dissolveDelay -= dt; dirty = true; }
+            else if (l.dissolve < 1.0) {
+              l.dissolve = Math.min(1.0, l.dissolve + dt * 0.3);
+              if (l.emberSpawned < 2 && l.dissolve > 0.15 && Math.random() < 0.25) { spawnEmbersAlongLink(l); l.emberSpawned++; }
+              dirty = true;
+            }
+          } else if (l.dissolve > 0.0) {
+            l.dissolve = Math.max(0.0, l.dissolve - dt * 0.45);
+            l.redAlert = Math.max(0.0, l.redAlert - dt * 0.8);
+            dirty = true;
+          }
+        }
+        if (dirty) syncArcAttributes();
+
+        if (emberGeo) {
+          const pArr = emberGeo.attributes.position.array, aArr = emberGeo.attributes.aAlpha.array;
+          for (let i = 0; i < MAX_EMBERS; i++) {
+            const e = emberData[i];
+            if (e.life > 0) {
+              e.life -= dt; e.pos.addScaledVector(e.vel, dt);
+              pArr[i * 3] = e.pos.x; pArr[i * 3 + 1] = e.pos.y; pArr[i * 3 + 2] = e.pos.z;
+              aArr[i] = Math.max(0, e.life / e.maxLife);
+            } else aArr[i] = 0;
+          }
+          emberGeo.attributes.position.needsUpdate = true; emberGeo.attributes.aAlpha.needsUpdate = true;
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+      }
+
+      return {
+        init, flyTo, spawnShockRing, syncArcAttributes, syncNodeColors, buildArcSystem, addSpeciesNode,
+        setFilter: (patch) => { filterState = { ...filterState, ...patch }; syncArcAttributes(); },
+        setAutoRotate: (v) => { autoRotate = v; }
+      };
+    })();
+  </script>
+
+  <!-- =========================================================================
+       MODULE 5: TreeOfLife (15 aufklappbare Clades, Zoom/Pan & klickbare Verbindungen)
+       ========================================================================= -->
+  <script>
+    window.BiosphereApp.TreeOfLife = (() => {
+      const I18n = window.BiosphereApp.I18n;
+      const { CLADES, species, speciesMap } = window.BiosphereApp.BiosphereData;
+      const Engine = window.BiosphereApp.EcologyEngine;
+
+      // Beim Start sind 3 exemplarische Zweige geöffnet (Kelp, Seeigel, Seeotter)
+      const expandedClades = new Set(['clade_marine_flora', 'clade_marine_herb', 'clade_ocean_apex']);
+      let activeSpeciesId = 'klp_9'; // Seeotter vorselektiert, damit man sofort Kausalverbindungen sieht
+      let activeLinkId = null;
+
+      // Pan & Zoom Zustand
+      let transform = { x: 0, y: 0, k: 1.0 };
+      let isDragging = false, dragStart = { x: 0, y: 0 };
+      let stageBound = false;
+
+      function applyTransform() {
+        const vp = document.getElementById('tree-viewport');
+        if (vp) vp.setAttribute('transform', `translate(${transform.x}, ${transform.y}) scale(${transform.k})`);
+      }
+
+      function bindStageInteractions(stageEl) {
+        if (stageBound) return;
+        stageBound = true;
+        stageEl.addEventListener('wheel', e => {
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.12 : 0.89;
+          transform.k = Math.max(0.55, Math.min(2.4, transform.k * factor));
+          applyTransform();
+        }, { passive: false });
+
+        stageEl.addEventListener('pointerdown', e => {
+          if (e.target.closest('.tree-toolbar') || e.target.closest('.clade-node') || e.target.closest('.species-bud') || e.target.closest('.tree-conn-pill') || e.target.closest('.tree-conn-curve')) return;
+          isDragging = true;
+          dragStart = { x: e.clientX - transform.x, y: e.clientY - transform.y };
+        });
+        window.addEventListener('pointermove', e => {
+          if (!isDragging) return;
+          transform.x = e.clientX - dragStart.x;
+          transform.y = e.clientY - dragStart.y;
+          applyTransform();
+        });
+        window.addEventListener('pointerup', () => { isDragging = false; });
+      }
+
+      function render(stageEl, cbs) {
+        bindStageInteractions(stageEl);
+        const vp = document.getElementById('tree-viewport');
+        if (!vp) return;
+
+        const tiers = [
+          { key: 'producer', y: 625, label: I18n.t('tier_producer'), color: '#34D399' },
+          { key: 'pollinator', y: 492, label: I18n.t('tier_pollinator'), color: '#B8E946' },
+          { key: 'herbivore', y: 358, label: I18n.t('tier_herbivore'), color: '#FBBF24' },
+          { key: 'mesopredator', y: 224, label: I18n.t('tier_mesopredator'), color: '#2DD4BF' },
+          { key: 'apex', y: 90, label: I18n.t('tier_apex'), color: '#6EE7B7' }
+        ];
+
+        const cladeCoords = new Map();
+        const speciesCoords = new Map();
+
+        let html = `
+          <defs><filter id="tGlow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <!-- Organischer Zentralstamm -->
+          <path d="M 560 690 C 554 540, 566 360, 560 95" stroke="rgba(184,233,70,0.2)" stroke-width="10" fill="none" stroke-linecap="round"/>
+        `;
+
+        // 1) Trophie-Ebenen & 15 Clade-Knoten zeichnen
+        tiers.forEach(tier => {
+          html += `<text x="20" y="${tier.y - 34}" class="tree-tier-tag">${tier.label}</text>`;
+          const rowClades = CLADES.filter(c => c.trophic === tier.key);
+          const xs = [230, 560, 890];
+
+          rowClades.forEach((clade, idx) => {
+            const cx = xs[idx];
+            const cy = tier.y;
+            cladeCoords.set(clade.id, { x: cx, y: cy });
+
+            const members = species.filter(s => s.cladeId === clade.id);
+            const avgStab = Math.round(members.reduce((a, s) => a + Math.min(s.stability, 100), 0) / Math.max(1, members.length));
+            const isOpen = expandedClades.has(clade.id);
+            const stabCol = avgStab < 40 ? '#F87171' : avgStab < 78 ? '#FBBF24' : clade.color;
+
+            // Ast vom Stamm zur Clade
+            html += `<path class="clade-branch" d="M 560 ${cy + 28} C 560 ${cy + 10}, ${cx} ${cy + 22}, ${cx} ${cy}" stroke="${stabCol}" stroke-width="${isOpen ? 2.6 : 1.7}" opacity="${isOpen ? 0.65 : 0.35}"/>`;
+
+            // Falls aufgeklappt: Schlüsselarten (bis 8) als Knospen um die Clade entfalten
+            if (isOpen) {
+              const showSp = members.filter(s => s.keystone).concat(members.filter(s => !s.keystone)).slice(0, 7);
+              const span = 270;
+              showSp.forEach((sp, sIdx) => {
+                const sx = cx - span / 2 + (sIdx * (span / Math.max(1, showSp.length - 1)));
+                const sy = cy - 42 + (sIdx % 2 === 0 ? -12 : 8);
+                speciesCoords.set(sp.id, { x: sx, y: sy });
+
+                const isDead = sp.stability === 0;
+                const isOver = sp.stability > 115;
+                const isSel = sp.id === activeSpeciesId;
+                const sCol = isDead ? '#6B7280' : isOver ? '#FBBF24' : isSel ? '#B8E946' : clade.color;
+                const nm = I18n.nameOf(sp);
+
+                html += `<path d="M ${cx} ${cy - 14} Q ${(cx + sx) / 2} ${sy + 14}, ${sx} ${sy}" stroke="${sCol}" stroke-width="${isSel ? 2.2 : 1.2}" fill="none" opacity="${isDead ? 0.25 : 0.55}" stroke-dasharray="${isDead ? '4 4' : 'none'}"/>`;
+                html += `
+                  <g class="species-bud" data-bud-id="${sp.id}" opacity="${isDead ? 0.42 : 1}">
+                    <circle cx="${sx}" cy="${sy}" r="${isSel ? 11 : 7}" fill="${sCol}" fill-opacity="0.22"/>
+                    <circle class="bud-core" cx="${sx}" cy="${sy}" r="${isSel ? 5.5 : 4.2}" fill="${sCol}" filter="url(#tGlow)"/>
+                    <text x="${sx}" y="${sy - 9}" text-anchor="middle" class="bud-label" style="${isSel ? 'fill:#B8E946;font-weight:800;' : ''}">${nm.length > 13 ? nm.slice(0, 12) + '…' : nm}</text>
+                  </g>
+                `;
+              });
+            }
+
+            // Clade-Kapsel mit + / - Toggle und Mini-Stabilitätsring
+            const cName = I18n.nameOf(clade);
+            html += `
+              <g class="clade-node" data-clade-id="${clade.id}">
+                <rect class="clade-box" x="${cx - 108}" y="${cy - 18}" width="216" height="36" rx="18"/>
+                <circle cx="${cx - 90}" cy="${cy}" r="10" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2.5"/>
+                <circle cx="${cx - 90}" cy="${cy}" r="10" fill="none" stroke="${stabCol}" stroke-width="2.5" stroke-dasharray="${(avgStab / 100) * 62.8} 62.8" transform="rotate(-90 ${cx - 90} ${cy})"/>
+                <text x="${cx - 72}" y="${cy - 2}" class="clade-title">${cName.length > 21 ? cName.slice(0, 20) + '…' : cName}</text>
+                <text x="${cx - 72}" y="${cy + 11}" class="clade-sub">${members.length} ${I18n.getLang() === 'en' ? 'sp.' : 'Art.'} · ${avgStab}%</text>
+                <circle cx="${cx + 90}" cy="${cy}" r="10" fill="${isOpen ? '#B8E946' : 'rgba(184,233,70,0.16)'}"/>
+                <text x="${cx + 90}" y="${cy + 4}" text-anchor="middle" font-size="13" font-weight="800" fill="${isOpen ? '#070D0B' : '#B8E946'}" style="pointer-events:none">${isOpen ? '−' : '+'}</text>
+              </g>
+            `;
+          });
+        });
+
+        // 2) Ökologische Verbindungen der aktiven Art als leuchtende Kurven + klickbare Beziehungs-Pillen
+        if (activeSpeciesId && speciesMap.has(activeSpeciesId)) {
+          const srcSp = speciesMap.get(activeSpeciesId);
+          const pA = speciesCoords.get(activeSpeciesId) || cladeCoords.get(srcSp.cladeId);
+
+          const relLinks = Engine.links
+            .filter(l => l.source === activeSpeciesId || l.target === activeSpeciesId)
+            .sort((a, b) => b.weight - a.weight)
+            .slice(0, 5);
+
+          relLinks.forEach((l, idx) => {
+            const otherId = l.source === activeSpeciesId ? l.target : l.source;
+            const otherSp = speciesMap.get(otherId);
+            const pB = speciesCoords.get(otherId) || cladeCoords.get(otherSp.cladeId);
+            if (!pA || !pB) return;
+
+            const col = l.type === 'foodweb' ? '#FBBF24' : l.type === 'symbiosis' ? '#34D399' : '#B8E946';
+            const isAct = l.id === activeLinkId;
+            const mx = (pA.x + pB.x) / 2 + (idx % 2 === 0 ? -42 : 42);
+            const my = (pA.y + pB.y) / 2 - 18;
+            const lbl = `${I18n.t('rel_' + l.type)} · ${Math.round(l.weight * 100)}%`;
+
+            html += `<path class="tree-conn-curve" data-link-id="${l.id}" d="M ${pA.x} ${pA.y} Q ${mx} ${my}, ${pB.x} ${pB.y}" stroke="${col}" stroke-width="${isAct ? 3.5 : 2.1}" opacity="${isAct ? 1 : 0.82}" stroke-dasharray="${l.dissolve > 0.5 ? '5 6' : 'none'}"/>`;
+            html += `
+              <g class="tree-conn-pill" data-link-id="${l.id}">
+                <rect x="${mx - 52}" y="${my - 10}" width="104" height="20" rx="10" fill="rgba(7,15,12,0.92)" stroke="${col}" stroke-width="${isAct ? 1.8 : 1}"/>
+                <text x="${mx}" y="${my + 3.5}" text-anchor="middle" font-size="9.2" font-weight="700" fill="${col}" style="pointer-events:none">${lbl}</text>
+              </g>
+            `;
+          });
+        }
+
+        vp.innerHTML = html;
+        applyTransform();
+
+        // Event-Listener für Clades, Knospen & klickbare Verbindungen
+        vp.querySelectorAll('.clade-node').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const cid = el.dataset.cladeId;
+            if (expandedClades.has(cid)) expandedClades.delete(cid); else expandedClades.add(cid);
+            render(stageEl, cbs);
+          });
+        });
+
+        vp.querySelectorAll('.species-bud').forEach(el => {
+          const sid = el.dataset.budId;
+          el.addEventListener('mouseenter', () => cbs.onHoverSpecies(sid));
+          el.addEventListener('mouseleave', () => cbs.onHoverSpecies(null));
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            activeSpeciesId = sid;
+            activeLinkId = null;
+            cbs.onSelectSpecies(sid);
+            render(stageEl, cbs);
+          });
+        });
+
+        vp.querySelectorAll('[data-link-id]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const lid = Number(el.dataset.linkId);
+            activeLinkId = lid;
+            cbs.onSelectLink(lid);
+            render(stageEl, cbs);
+          });
+        });
+      }
+
+      return {
+        render,
+        focusSpecies: (sid) => {
+          activeSpeciesId = sid;
+          const sp = speciesMap.get(sid);
+          if (sp) expandedClades.add(sp.cladeId);
+        },
+        focusLink: (lid) => {
+          activeLinkId = lid;
+          const l = Engine.links[lid];
+          if (l) {
+            const s = speciesMap.get(l.source), t = speciesMap.get(l.target);
+            if (s) expandedClades.add(s.cladeId);
+            if (t) expandedClades.add(t.cladeId);
+            activeSpeciesId = l.source;
+          }
+        },
+        zoomBy: (f) => { transform.k = Math.max(0.55, Math.min(2.4, transform.k * f)); applyTransform(); },
+        fit: () => { transform = { x: 0, y: 0, k: 1.0 }; applyTransform(); },
+        expandAll: () => { CLADES.forEach(c => expandedClades.add(c.id)); },
+        collapseAll: () => { expandedClades.clear(); }
+      };
+    })();
+  </script>
+
+  <!-- =========================================================================
+       MODULE 6: LiveAPI (iNaturalist, GBIF, GloBI mit DE/EN Locale & Fallback)
+       ========================================================================= -->
+  <script>
+    window.BiosphereApp.LiveAPI = (() => {
+      const I18n = window.BiosphereApp.I18n;
+
+      function fallbackSvg(trophic) {
+        const col = trophic === 'producer' ? '#34D399' : trophic === 'pollinator' ? '#B8E946' : trophic === 'herbivore' ? '#FBBF24' : '#6EE7B7';
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="150" viewBox="0 0 400 150">
+          <defs><radialGradient id="g" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="${col}" stop-opacity="0.34"/><stop offset="100%" stop-color="#070D0B"/></radialGradient></defs>
+          <rect width="400" height="150" fill="url(#g)"/>
+          <circle cx="200" cy="70" r="34" fill="none" stroke="${col}" stroke-width="1.5" stroke-opacity="0.5"/>
+          <circle cx="200" cy="70" r="16" fill="${col}" fill-opacity="0.22"/>
+        </svg>`;
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      }
+
+      async function fetchPhoto(sp) {
+        if (sp.photoUrl) return sp.photoUrl;
+        try {
+          const c = new AbortController(); setTimeout(() => c.abort(), 3500);
+          const res = await fetch(`https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(sp.sci)}&per_page=1&locale=${I18n.getLang()}`, { signal: c.signal });
+          if (res.ok) {
+            const url = (await res.json()).results?.[0]?.default_photo?.medium_url;
+            if (url) { sp.photoUrl = url; return url; }
+          }
+        } catch (_) {}
+        return fallbackSvg(sp.trophic);
+      }
+
+      async function searchLiveSpecies(query) {
+        const locale = I18n.getLang();
+        let nameDe = query, nameEn = query, sci = query, iucn = 'LC', trophic = 'herbivore', photoUrl = null, lat = 48.0, lon = 12.0;
+        try {
+          const c1 = new AbortController(); setTimeout(() => c1.abort(), 4000);
+          const r1 = await fetch(`https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(query)}&per_page=1&locale=${locale}`, { signal: c1.signal });
+          if (r1.ok) {
+            const t = (await r1.json()).results?.[0];
+            if (t) {
+              if (locale === 'de') nameDe = t.preferred_common_name || query; else nameEn = t.preferred_common_name || query;
+              sci = t.name || query; photoUrl = t.default_photo?.medium_url || null;
+              const st = t.conservation_status?.status?.toUpperCase();
+              if (['LC', 'NT', 'VU', 'EN', 'CR'].includes(st)) iucn = st;
+              if (t.iconic_taxon_name === 'Plantae' || t.iconic_taxon_name === 'Fungi') trophic = 'producer';
+              else if (t.iconic_taxon_name === 'Insecta') trophic = 'pollinator';
+              else if (t.iconic_taxon_name === 'Aves' || t.iconic_taxon_name === 'Mammalia') trophic = 'apex';
+            }
+          }
+          const c2 = new AbortController(); setTimeout(() => c2.abort(), 4000);
+          const r2 = await fetch(`https://api.gbif.org/v1/occurrence/search?scientificName=${encodeURIComponent(sci)}&hasCoordinate=true&limit=10`, { signal: c2.signal });
+          if (r2.ok) {
+            const pt = ((await r2.json()).results || []).find(p => typeof p.decimalLatitude === 'number');
+            if (pt) { lat = pt.decimalLatitude; lon = pt.decimalLongitude; }
+          }
+          fetch(`https://api.globalbioticinteractions.org/taxon/${encodeURIComponent(sci)}/interactsWith?limit=3`).catch(() => {});
+        } catch (_) {}
+        return { nameDe, nameEn, sci, iucn, trophic, photoUrl, lat, lon };
+      }
+
+      return { fallbackSvg, fetchPhoto, searchLiveSpecies };
+    })();
+  </script>
+
+  <!-- =========================================================================
+       MODULE 7: UIController (Dark-Glass-UI, Verbindungs-Erklärer & Events)
+       ========================================================================= -->
+  <script>
+    window.BiosphereApp.UIController = (() => {
+      const I18n = window.BiosphereApp.I18n;
+      const { habitats, habitatMap, species, speciesMap } = window.BiosphereApp.BiosphereData;
+      const Engine = window.BiosphereApp.EcologyEngine;
+      const Globe = window.BiosphereApp.Globe3D;
+      const Tree = window.BiosphereApp.TreeOfLife;
+      const API = window.BiosphereApp.LiveAPI;
+
+      const uiState = {
+        activeView: 'globe',
+        selectedSpeciesId: null,
+        selectedHabitatId: null,
+        selectedLinkId: null,
+        layers: { foodweb: true, symbiosis: true, migration: true, threatened: false },
+        logs: []
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg; t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+      }
+
+      function renderTree() {
+        Tree.render(document.getElementById('tree-stage'), {
+          onHoverSpecies: (id) => {
+            Globe.setFilter({ focusSp: id, focusLinkId: null });
+            if (id) { const sp = speciesMap.get(id); if (sp) Globe.flyTo(sp.lat, sp.lon, 25); }
+          },
+          onSelectSpecies: (id) => selectSpecies(id),
+          onSelectLink: (lid) => openLinkExplainer(lid)
+        });
+      }
+
+      function applyTranslations() {
+        document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = I18n.t(el.dataset.i18n); });
+        document.getElementById('brand-sub').textContent = I18n.t('brand_sub', species.length, habitats.length);
+        document.getElementById('search-input').placeholder = I18n.t('search_placeholder');
+        document.getElementById('live-search-btn').textContent = I18n.t('live_btn');
+        document.getElementById('demo-cascade-label').textContent = I18n.t('demo_btn');
+        document.getElementById('habitat-search-input').placeholder = I18n.t('hab_search_ph');
+        document.getElementById('tree-hint').textContent = I18n.t('tree_hint');
+
+        const filterMap = { all: 'filter_all', ocean: 'filter_ocean', forest: 'filter_forest', pollinator: 'filter_pollinator', polar: 'filter_polar', arid: 'filter_arid' };
+        document.querySelectorAll('.filter-pill').forEach(p => { p.textContent = I18n.t(filterMap[p.dataset.filter]); });
+
+        renderHabitatsPanel();
+        renderCascadeLog();
+        updateTelemetry();
+        if (uiState.activeView === 'tree') renderTree();
+        if (uiState.selectedSpeciesId) refreshSpeciesInspector();
+        else if (uiState.selectedHabitatId) refreshHabitatInspector();
+        if (uiState.selectedLinkId !== null) openLinkExplainer(uiState.selectedLinkId);
+      }
+
+      // Verbindungs-Erklärungs-Karte ("Warum hängt das zusammen?")
+      function openLinkExplainer(linkId) {
+        const link = Engine.links[linkId];
+        if (!link) return;
+        uiState.selectedLinkId = linkId;
+        const s = speciesMap.get(link.source);
+        const t = speciesMap.get(link.target);
+        const exp = Engine.getExplanation(link);
+        const col = link.type === 'foodweb' ? '#FBBF24' : link.type === 'symbiosis' ? '#34D399' : '#B8E946';
+
+        // Globus & Baum auf diese Verbindung fokussieren
+        Globe.setFilter({ focusLinkId: linkId });
+        Globe.flyTo((s.lat + t.lat) / 2, (s.lon + t.lon) / 2, 23);
+        Tree.focusLink(linkId);
+        if (uiState.activeView === 'tree') renderTree();
+
+        document.getElementById('exp-pair').innerHTML = `
+          <button class="exp-sp-btn" data-exp-sp="${s.id}">${I18n.nameOf(s)}</button>
+          <span style="color:${col};font-size:12px;">──▶</span>
+          <span class="conn-badge mono" style="background:${col}22;color:${col};border:1px solid ${col}66">${I18n.t('rel_' + link.type)} · ${Math.round(link.weight * 100)}%</span>
+          <span style="color:${col};font-size:12px;">──▶</span>
+          <button class="exp-sp-btn" data-exp-sp="${t.id}">${I18n.nameOf(t)}</button>
+        `;
+        document.getElementById('exp-mech-text').textContent = exp.mech;
+        document.getElementById('exp-domino-text').textContent = exp.domino;
+
+        // Kausalketten-Stepper
+        const chain = Engine.getCausalChain(link);
+        const chainEl = document.getElementById('exp-chain-nodes');
+        chainEl.innerHTML = chain.map((sid, idx) => {
+          const sp = speciesMap.get(sid);
+          const isAct = sid === s.id || sid === t.id;
+          return `${idx > 0 ? '<span style="color:var(--text-dim);font-size:11px;">→</span>' : ''}<button class="chain-chip ${isAct ? 'active' : ''}" data-chain-sp="${sid}">${I18n.nameOf(sp)}</button>`;
+        }).join('');
+
+        document.querySelectorAll('[data-exp-sp], [data-chain-sp]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sid = btn.dataset.expSp || btn.dataset.chainSp;
+            selectSpecies(sid);
+          });
+        });
+
+        document.getElementById('link-explainer-card').classList.add('open');
+      }
+
+      function renderHabitatsPanel() {
+        const q = (document.getElementById('habitat-search-input').value || '').trim().toLowerCase();
+        const el = document.getElementById('habitats-list');
+        const list = habitats.filter(h => I18n.nameOf(h).toLowerCase().includes(q));
+        el.innerHTML = list.map(h => {
+          const col = h.stability < 35 ? 'var(--coral)' : h.stability < 75 ? 'var(--amber)' : 'var(--emerald)';
+          return `
+            <div class="habitat-card ${h.disabled ? 'disabled' : ''}">
+              <div class="habitat-top">
+                <div>
+                  <div class="habitat-name" data-hab-sel="${h.id}">${I18n.nameOf(h)}</div>
+                  <div class="habitat-meta mono">${h.lat.toFixed(1)}°, ${h.lon.toFixed(1)}°</div>
+                </div>
+                <span class="mono" style="font-weight:700;color:${col}">${h.stability}%</span>
+              </div>
+              <div class="hab-bar-bg"><div class="hab-bar-fill" style="width:${h.stability}%;background:${col}"></div></div>
+              <div class="habitat-actions">
+                <button class="btn-mini" data-hab-sel="${h.id}">${I18n.t('btn_fly')}</button>
+                <button class="btn-mini ${h.disabled ? '' : 'danger'}" data-hab-tog="${h.id}">${h.disabled ? I18n.t('btn_enable') : I18n.t('btn_disable')}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        el.querySelectorAll('[data-hab-sel]').forEach(b => b.addEventListener('click', () => selectHabitat(b.dataset.habSel)));
+        el.querySelectorAll('[data-hab-tog]').forEach(b => b.addEventListener('click', () => toggleHabitat(b.dataset.habTog)));
+      }
+
+      function renderCascadeLog() {
+        const el = document.getElementById('cascade-log-list');
+        if (!uiState.logs.length) {
+          el.innerHTML = `<div class="habitat-card" style="text-align:center;color:var(--text-muted);font-size:12px;padding:22px 14px;">${I18n.t('log_empty')}</div>`;
+          return;
+        }
+        el.innerHTML = uiState.logs.map(entry => {
+          const isEn = I18n.getLang() === 'en';
+          const s1 = isEn ? entry.s1En : entry.s1De;
+          const s2 = entry.topDown.length
+            ? (isEn ? `Trophic release: ${entry.topDown.map(I18n.nameOf).join(', ')} surge to 180% and overgraze base producers.` : `Trophische Freisetzung: ${entry.topDown.map(I18n.nameOf).join(', ')} steigen auf 180 % und überweiden Produzenten.`)
+            : entry.bottomUp.length
+              ? (isEn ? `Bottom-up collapse: ${entry.bottomUp.map(I18n.nameOf).join(', ')} lose their food/symbiont base.` : `Bottom-Up-Kollaps: ${entry.bottomUp.map(I18n.nameOf).join(', ')} verlieren ihre Nahrungs-/Symbiosebasis.`)
+              : (isEn ? 'Regional food-web links dissolve in shockwave.' : 'Regionale Nahrungsnetz-Linien lösen sich in Schockwelle auf.');
+          const s3 = entry.tele.length
+            ? (isEn ? `Global teleconnection: ${entry.tele.map(I18n.nameOf).join(', ')} collapse in distant biomes.` : `Globale Fernwirkung: ${entry.tele.map(I18n.nameOf).join(', ')} brechen in fernen Biomen ein.`)
+            : (isEn ? `Global system stability drops to ${entry.stab}%.` : `Globale System-Stabilität sinkt auf ${entry.stab} %.`);
+
+          return `
+            <div class="log-entry ${entry.type === 'restore' ? 'restore' : ''}">
+              <div class="log-head">
+                <span style="color:${entry.type === 'restore' ? 'var(--emerald)' : 'var(--coral)'}">${entry.type === 'restore' ? I18n.t('log_restore') : I18n.t('log_cascade')}</span>
+                <span class="log-time mono">${entry.time}</span>
+              </div>
+              <ol class="log-steps">
+                <li><strong>${I18n.t('log_s1')}</strong> ${s1}</li>
+                <li><strong>${I18n.t('log_s2')}</strong> ${s2}</li>
+                <li><strong>${I18n.t('log_s3')}</strong> ${s3}</li>
+              </ol>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function updateTelemetry() {
+        const groups = [
+          { key: 'producer', color: '#34D399' },
+          { key: 'pollinator', color: '#B8E946' },
+          { key: 'herbivore', color: '#FBBF24' },
+          { key: 'mesopredator', color: '#2DD4BF' },
+          { key: 'apex', color: '#6EE7B7' }
+        ];
+        const vals = groups.map(g => {
+          const arr = species.filter(s => s.trophic === g.key);
+          const avg = Math.round(arr.reduce((a, s) => a + Math.min(s.stability, 100), 0) / Math.max(1, arr.length));
+          return { ...g, label: I18n.t(`trophic_${g.key}`), avg };
+        });
+        const total = vals.reduce((a, v) => a + v.avg, 0) || 1;
+        const circ = 2 * Math.PI * 30;
+        let offset = 0;
+        document.getElementById('trophic-donut').innerHTML = vals.map(v => {
+          const dash = (v.avg / total) * circ;
+          const seg = `<circle cx="40" cy="40" r="30" fill="none" stroke="${v.color}" stroke-width="9" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" style="transition:all 0.5s"/>`;
+          offset += dash;
+          return seg;
+        }).join('');
+
+        document.getElementById('trophic-legend').innerHTML = vals.map(v => `
+          <div class="trophic-row">
+            <span style="display:flex;align-items:center;gap:4px;color:#CBE0D6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span class="trophic-dot" style="background:${v.color}"></span>${v.label}</span>
+            <span class="mono" style="font-weight:700;color:${v.avg < 60 ? 'var(--coral)' : 'var(--text-main)'}">${v.avg}%</span>
+          </div>
+        `).join('');
+
+        const sortedHabs = [...habitats].sort((a, b) => a.stability - b.stability).slice(0, 9);
+        const barsEl = document.getElementById('biome-bars');
+        barsEl.innerHTML = sortedHabs.map(h => {
+          const col = h.stability < 35 ? '#F87171' : h.stability < 75 ? '#FBBF24' : '#34D399';
+          return `
+            <div class="biome-bar-col" data-b-jump="${h.id}" title="${I18n.nameOf(h)}: ${h.stability}%">
+              <div class="biome-track"><div class="biome-fill" style="height:${Math.max(4, h.stability)}%;background:${col}"></div></div>
+              <span class="biome-short">${I18n.nameOf(h).slice(0, 5)}</span>
+            </div>
+          `;
+        }).join('');
+        barsEl.querySelectorAll('[data-b-jump]').forEach(el => el.addEventListener('click', () => selectHabitat(el.dataset.bJump)));
+
+        const gStab = Engine.getGlobalStability();
+        const ring = document.getElementById('stability-ring');
+        ring.style.strokeDashoffset = 226.2 * (1 - gStab / 100);
+        const ringCol = gStab < 50 ? '#F87171' : gStab < 82 ? '#FBBF24' : '#B8E946';
+        ring.style.stroke = ringCol;
+        const valEl = document.getElementById('global-stability-val');
+        valEl.textContent = `${gStab}%`;
+        valEl.style.color = ringCol;
+        document.getElementById('global-status-text').textContent = I18n.t('global_status', species.filter(s => s.stability > 0).length, species.length, habitats.filter(h => !h.disabled).length, habitats.length);
+      }
+
+      function selectSpecies(id) {
+        const sp = speciesMap.get(id);
+        if (!sp) return;
+        uiState.selectedSpeciesId = id;
+        uiState.selectedHabitatId = null;
+        Globe.flyTo(sp.lat, sp.lon, 21.5);
+        Globe.setFilter({ focusSp: id, focusHab: null, focusLinkId: null });
+        Tree.focusSpecies(id);
+        if (uiState.activeView === 'tree') renderTree();
+        refreshSpeciesInspector();
+        document.getElementById('inspector-card').classList.add('open');
+      }
+
+      function refreshSpeciesInspector() {
+        const sp = speciesMap.get(uiState.selectedSpeciesId);
+        if (!sp) return;
+        const hab = habitatMap.get(sp.habitatId);
+        const img = document.getElementById('insp-img');
+        img.src = API.fallbackSvg(sp.trophic);
+        API.fetchPhoto(sp).then(url => { if (uiState.selectedSpeciesId === sp.id) img.src = url; });
+
+        const iucnEl = document.getElementById('insp-iucn');
+        iucnEl.textContent = `IUCN ${sp.iucn}`;
+        iucnEl.className = `insp-iucn iucn-${sp.iucn} mono`;
+
+        document.getElementById('insp-name').textContent = I18n.nameOf(sp);
+        document.getElementById('insp-sci').textContent = sp.sci;
+
+        const stabEl = document.getElementById('insp-stability');
+        stabEl.textContent = `${Math.round(sp.stability)}%`;
+        const statLbl = document.getElementById('insp-status-label');
+        if (sp.stability === 0) {
+          stabEl.style.color = 'var(--coral)';
+          statLbl.textContent = sp.removed ? I18n.t('status_dead') : I18n.t('status_collapse');
+          statLbl.style.color = 'var(--coral)';
+        } else if (sp.stability > 115) {
+          stabEl.style.color = 'var(--amber)';
+          statLbl.textContent = I18n.t('status_over');
+          statLbl.style.color = 'var(--amber)';
+        } else if (sp.stability < 75) {
+          stabEl.style.color = 'var(--amber)';
+          statLbl.textContent = I18n.t('status_weak');
+          statLbl.style.color = 'var(--amber)';
+        } else {
+          stabEl.style.color = 'var(--lime)';
+          statLbl.textContent = I18n.t('status_ok');
+          statLbl.style.color = 'var(--emerald)';
+        }
+
+        document.getElementById('insp-meta').innerHTML = `<span>${hab ? I18n.nameOf(hab) : ''}</span><span>${I18n.t('trophic_' + sp.trophic)}</span>`;
+
+        // Klickbare Verbindungen: Input & Output
+        const inLinks = Engine.links.filter(l => l.target === sp.id).sort((a, b) => b.weight - a.weight).slice(0, 3);
+        const outLinks = Engine.links.filter(l => l.source === sp.id).sort((a, b) => b.weight - a.weight).slice(0, 3);
+
+        const renderConnRows = (list, isIn) => list.map(l => {
+          const other = speciesMap.get(isIn ? l.source : l.target);
+          const col = l.type === 'foodweb' ? '#FBBF24' : l.type === 'symbiosis' ? '#34D399' : '#B8E946';
+          return `<button class="conn-row-btn" data-open-link="${l.id}">
+            <span>${isIn ? '←' : '→'} ${I18n.nameOf(other)}</span>
+            <span class="conn-badge mono" style="background:${col}20;color:${col}">${I18n.t('rel_' + l.type)} · ${Math.round(l.weight * 100)}%</span>
+          </button>`;
+        }).join('');
+
+        document.getElementById('insp-conns-in-wrap').style.display = inLinks.length ? 'block' : 'none';
+        document.getElementById('insp-conns-out-wrap').style.display = outLinks.length ? 'block' : 'none';
+        document.getElementById('insp-deps-in').innerHTML = renderConnRows(inLinks, true);
+        document.getElementById('insp-deps-out').innerHTML = renderConnRows(outLinks, false);
+
+        document.querySelectorAll('[data-open-link]').forEach(btn => {
+          btn.addEventListener('click', () => openLinkExplainer(Number(btn.dataset.openLink)));
+        });
+
+        const actBtn = document.getElementById('insp-action-btn');
+        if (sp.removed) {
+          actBtn.textContent = I18n.t('btn_restore_sp');
+          actBtn.className = 'insp-action-btn restore';
+          actBtn.onclick = () => {
+            sp.removed = false;
+            triggerSim({ type: 'restore', s1De: `${sp.nameDe} wieder angesiedelt.`, s1En: `${sp.nameEn} restored.` });
+            showToast(I18n.t('toast_restored', I18n.nameOf(sp)));
+          };
+        } else {
+          actBtn.textContent = I18n.t('btn_remove_sp');
+          actBtn.className = 'insp-action-btn remove';
+          actBtn.onclick = () => {
+            sp.removed = true;
+            Globe.spawnShockRing(sp.lat, sp.lon);
+            triggerSim({ type: 'cascade', s1De: `${sp.nameDe} lokal entfernt.`, s1En: `${sp.nameEn} locally removed.` });
+            showToast(I18n.t('toast_removed', I18n.nameOf(sp)));
+          };
+        }
+      }
+
+      function selectHabitat(habId) {
+        const hab = habitatMap.get(habId);
+        if (!hab) return;
+        uiState.selectedHabitatId = habId;
+        uiState.selectedSpeciesId = null;
+        Globe.flyTo(hab.lat, hab.lon, 21.0);
+        Globe.setFilter({ focusHab: habId, focusSp: null, focusLinkId: null });
+        refreshHabitatInspector();
+        document.getElementById('inspector-card').classList.add('open');
+      }
+
+      function refreshHabitatInspector() {
+        const hab = habitatMap.get(uiState.selectedHabitatId);
+        if (!hab) return;
+        document.getElementById('insp-img').src = API.fallbackSvg('producer');
+        const iucnEl = document.getElementById('insp-iucn');
+        iucnEl.textContent = I18n.t('biome_tag').toUpperCase();
+        iucnEl.className = 'insp-iucn iucn-LC mono';
+        document.getElementById('insp-name').textContent = I18n.nameOf(hab);
+        document.getElementById('insp-sci').textContent = `${hab.lat.toFixed(1)}°, ${hab.lon.toFixed(1)}°`;
+        const stabEl = document.getElementById('insp-stability');
+        stabEl.textContent = `${Math.round(hab.stability)}%`;
+        stabEl.style.color = hab.disabled ? 'var(--coral)' : hab.stability < 70 ? 'var(--amber)' : 'var(--lime)';
+        document.getElementById('insp-status-label').textContent = hab.disabled ? I18n.t('hab_disabled') : I18n.t('hab_active');
+        document.getElementById('insp-meta').innerHTML = `<span>10 ${I18n.getLang() === 'en' ? 'Key Species' : 'Schlüsselarten'}</span><span>${I18n.t('biome_tag')}</span>`;
+
+        const members = species.filter(s => s.habitatId === hab.id).slice(0, 5);
+        document.getElementById('insp-conns-in-wrap').style.display = 'block';
+        document.getElementById('insp-conns-out-wrap').style.display = 'none';
+        document.getElementById('insp-deps-in').innerHTML = members.map(m => `<button class="conn-row-btn" data-jump-sp="${m.id}"><span>${I18n.nameOf(m)}</span><span class="conn-badge mono" style="background:rgba(52,211,153,0.16);color:#34D399">${Math.round(m.stability)}%</span></button>`).join('');
+        document.querySelectorAll('[data-jump-sp]').forEach(b => b.addEventListener('click', () => selectSpecies(b.dataset.jumpSp)));
+
+        const actBtn = document.getElementById('insp-action-btn');
+        actBtn.textContent = hab.disabled ? I18n.t('btn_enable_hab') : I18n.t('btn_disable_hab');
+        actBtn.className = `insp-action-btn ${hab.disabled ? 'restore' : 'remove'}`;
+        actBtn.onclick = () => toggleHabitat(hab.id);
+      }
+
+      function toggleHabitat(habId) {
+        const hab = habitatMap.get(habId);
+        if (!hab) return;
+        hab.disabled = !hab.disabled;
+        if (hab.disabled) Globe.spawnShockRing(hab.lat, hab.lon);
+        triggerSim({
+          type: hab.disabled ? 'cascade' : 'restore',
+          s1De: hab.disabled ? `Habitat „${hab.nameDe}“ deaktiviert.` : `Habitat „${hab.nameDe}“ reaktiviert.`,
+          s1En: hab.disabled ? `Habitat "${hab.nameEn}" disabled.` : `Habitat "${hab.nameEn}" reactivated.`
+        });
+      }
+
+      function triggerSim(info) {
+        Engine.runCascade(info, (summary) => {
+          Globe.syncNodeColors();
+          Globe.syncArcAttributes();
+          updateTelemetry();
+          renderHabitatsPanel();
+          if (uiState.activeView === 'tree') renderTree();
+          if (uiState.selectedSpeciesId) refreshSpeciesInspector();
+          else if (uiState.selectedHabitatId) refreshHabitatInspector();
+
+          if (summary) {
+            const now = new Date().toLocaleTimeString(I18n.getLang() === 'en' ? 'en-US' : 'de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            uiState.logs.unshift({
+              type: info.type, s1De: info.s1De, s1En: info.s1En,
+              topDown: summary.topDown, bottomUp: summary.bottomUp, tele: summary.tele,
+              stab: Engine.getGlobalStability(), time: now
+            });
+            const badge = document.getElementById('log-badge');
+            badge.textContent = uiState.logs.length;
+            badge.classList.add('visible');
+            renderCascadeLog();
+          }
+        });
+      }
+
+      function init() {
+        Globe.init(document.getElementById('globe-container'), {
+          onHover: (hit, x, y) => {
+            const tt = document.getElementById('hover-tooltip');
+            if (!hit || uiState.activeView === 'tree') { tt.style.display = 'none'; return; }
+            if (hit.kind === 'species') {
+              const sp = speciesMap.get(hit.id);
+              tt.innerHTML = `<strong>${I18n.nameOf(sp)}</strong><br/><span style="color:var(--emerald);font-style:italic;font-size:11px;">${sp.sci}</span> · <span class="mono" style="color:${sp.stability === 0 ? 'var(--coral)' : sp.stability > 115 ? 'var(--amber)' : 'var(--lime)'}">${Math.round(sp.stability)}%</span>`;
+            } else {
+              const h = habitatMap.get(hit.id);
+              tt.innerHTML = `<strong>${I18n.nameOf(h)}</strong><br/><span class="mono" style="color:${h.disabled ? 'var(--coral)' : 'var(--lime)'}">${h.stability}%</span>`;
+            }
+            tt.style.display = 'block';
+            tt.style.left = `${Math.min(x + 15, window.innerWidth - 260)}px`;
+            tt.style.top = `${Math.max(y - 12, 12)}px`;
+          },
+          onSelectSpecies: selectSpecies,
+          onSelectHabitat: selectHabitat,
+          onStats: ({ activeCount, dissolvedCount, layerCounts }) => {
+            document.getElementById('arc-count-label').textContent = I18n.t('arcs_status', activeCount, dissolvedCount);
+            document.getElementById('cnt-foodweb').textContent = layerCounts.foodweb;
+            document.getElementById('cnt-symbiosis').textContent = layerCounts.symbiosis;
+            document.getElementById('cnt-migration').textContent = layerCounts.migration;
+          }
+        });
+
+        // Sprachschalter
+        document.getElementById('lang-de').addEventListener('click', () => {
+          I18n.setLang('de');
+          document.getElementById('lang-de').classList.add('active');
+          document.getElementById('lang-en').classList.remove('active');
+          applyTranslations();
+        });
+        document.getElementById('lang-en').addEventListener('click', () => {
+          I18n.setLang('en');
+          document.getElementById('lang-en').classList.add('active');
+          document.getElementById('lang-de').classList.remove('active');
+          applyTranslations();
+        });
+
+        // Demo-Kaskade
+        document.getElementById('demo-cascade-btn').addEventListener('click', () => {
+          const otter = speciesMap.get('klp_9');
+          if (!otter) return;
+          selectSpecies('klp_9');
+          if (!otter.removed) {
+            otter.removed = true;
+            Globe.spawnShockRing(otter.lat, otter.lon);
+            triggerSim({ type: 'cascade', s1De: `${otter.nameDe} (Demo-Kaskade) entfernt.`, s1En: `${otter.nameEn} (Demo Cascade) removed.` });
+            showToast(I18n.t('toast_removed', I18n.nameOf(otter)));
+          }
+        });
+
+        // Lebensbaum-Toolbar
+        document.getElementById('tree-zoom-in').addEventListener('click', () => Tree.zoomBy(1.2));
+        document.getElementById('tree-zoom-out').addEventListener('click', () => Tree.zoomBy(0.83));
+        document.getElementById('tree-zoom-fit').addEventListener('click', () => Tree.fit());
+        document.getElementById('tree-expand-all').addEventListener('click', () => { Tree.expandAll(); renderTree(); });
+        document.getElementById('tree-collapse-all').addEventListener('click', () => { Tree.collapseAll(); renderTree(); });
+
+        // Navigation
+        const setView = (v) => {
+          uiState.activeView = v;
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+          document.getElementById('tree-view').classList.toggle('open', v === 'tree');
+          document.getElementById('panel-habitats').classList.toggle('open', v === 'habitats');
+          document.getElementById('panel-log').classList.toggle('open', v === 'log');
+          if (v === 'tree') renderTree();
+        };
+        document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+        document.querySelectorAll('[data-close-panel]').forEach(b => b.addEventListener('click', () => setView('globe')));
+
+        document.getElementById('insp-close').addEventListener('click', () => {
+          document.getElementById('inspector-card').classList.remove('open');
+          uiState.selectedSpeciesId

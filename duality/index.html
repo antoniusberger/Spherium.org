@@ -1,0 +1,3886 @@
+<!DOCTYPE html>
+<html lang="de" data-module="duality">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPHERIUM · DUALITY — Topographie vs. Biodiversität</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/spherium-shell.css" />
+  <script src="../shared/spherium-state.js"></script>
+  <script src="../shared/spherium-bridge.js"></script>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <style>
+/* === [SECTION: CSS & GLASS UI] === */
+:root {
+  --bg-deep: #081115;
+  --bg-radial: #0e1d24;
+  --glass-bg: rgba(11, 19, 24, 0.86);
+  --glass-bg-hover: rgba(16, 28, 35, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-border-strong: rgba(255, 255, 255, 0.22);
+  --glass-highlight: rgba(255, 255, 255, 0.05);
+  --text-primary: #F1F5F6;
+  --text-secondary: rgba(226, 234, 237, 0.72);
+  --text-muted: rgba(192, 208, 214, 0.48);
+  --porcelain: #EAE4D7;
+  --emerald: #10B981;
+  --emerald-deep: #059669;
+  --emerald-glow: rgba(16, 185, 129, 0.32);
+  --coral: #E85D4A;
+  --coral-bright: #EF4444;
+  --coral-glow: rgba(232, 93, 74, 0.34);
+  --radius-pill: 999px;
+  --radius-card: 16px;
+  --radius-sm: 10px;
+  --shadow-panel: 0 18px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-med: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+#bg-topo,
+#globe-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#bg-topo {
+  z-index: 0;
+  pointer-events: none;
+}
+
+#globe-canvas {
+  z-index: 1;
+  cursor: grab;
+  touch-action: none;
+}
+
+#globe-canvas:active {
+  cursor: grabbing;
+}
+
+/* Shared Braun / Rams Dark Glass Surface */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-panel);
+}
+
+.hud-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  padding: 20px 24px;
+}
+
+.hud-layer > * {
+  pointer-events: auto;
+}
+
+/* Top-Left Brand Pill */
+.brand-pill {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  height: 44px;
+  padding: 0 18px 0 12px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  letter-spacing: 0.08em;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.brand-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--porcelain);
+  opacity: 0.92;
+}
+
+.brand-sep {
+  opacity: 0.45;
+  margin: 0 1px;
+}
+
+/* Top-Center Mode & Hotspot Deck */
+.top-deck {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 16px;
+  min-width: 344px;
+  max-width: calc(100vw - 440px);
+  overflow: hidden;
+}
+
+.mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 10px 18px 9px;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.mode-row:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.tactile-switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+  transition: background var(--transition-med), border-color var(--transition-med);
+}
+
+.tactile-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--porcelain);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  transition: transform var(--transition-med), background var(--transition-med);
+}
+
+.mode-row[data-metric="endemism"] .tactile-switch {
+  background: rgba(232, 93, 74, 0.34);
+  border-color: rgba(232, 93, 74, 0.6);
+}
+
+.mode-row[data-metric="endemism"] .tactile-switch::after {
+  transform: translateX(18px);
+  background: #FFD8D1;
+}
+
+.mode-titles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+}
+
+.mode-main-label {
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+}
+
+.mode-sub-label {
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  color: var(--emerald);
+  margin-top: 2px;
+  transition: color var(--transition-fast);
+}
+
+.mode-row[data-metric="endemism"] .mode-sub-label {
+  color: var(--coral);
+}
+
+.hotspot-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 10px 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.hotspot-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+  white-space: nowrap;
+}
+
+.hotspot-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.hotspot-btn.active {
+  color: #FFFFFF;
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.44);
+}
+
+/* Top-Right Controls: Zoom + Language */
+.top-right-controls {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pill-group {
+  height: 44px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+}
+
+.pill-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  height: 32px;
+  min-width: 30px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.pill-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pill-btn:active {
+  transform: scale(0.95);
+}
+
+.pill-divider {
+  width: 1px;
+  height: 15px;
+  background: rgba(255, 255, 255, 0.15);
+  margin: 0 2px;
+}
+
+.lang-btn {
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
+  font-weight: 500;
+  padding: 0 10px;
+}
+
+.lang-btn.active {
+  color: var(--text-primary);
+}
+
+.lang-btn:not(.active) {
+  color: var(--text-muted);
+}
+
+/* Left Control Panel */
+.control-panel {
+  position: absolute;
+  top: 86px;
+  left: 24px;
+  width: 252px;
+  border-radius: var(--radius-card);
+  padding: 15px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.slider-block {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.slider-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-primary);
+}
+
+.slider-value {
+  font-variant-numeric: tabular-nums;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: var(--porcelain);
+}
+
+.rams-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--porcelain) 0%,
+    var(--porcelain) var(--val, 58%),
+    rgba(255, 255, 255, 0.16) var(--val, 58%),
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.rams-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--porcelain);
+  border: 2px solid #0B1318;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.5);
+  transition: transform var(--transition-fast);
+}
+
+.rams-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+
+.rams-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--porcelain);
+  border: 2px solid #0B1318;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.panel-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.09);
+  margin: 0 -2px;
+}
+
+.toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.check-item input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.check-box {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.check-box svg {
+  width: 11px;
+  height: 11px;
+  stroke: #0B1318;
+  stroke-width: 2.6;
+  fill: none;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.check-item input:checked + .check-box {
+  background: var(--porcelain);
+  border-color: var(--porcelain);
+}
+
+.check-item input:checked + .check-box svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.check-item.coral-accent input:checked + .check-box {
+  background: var(--porcelain);
+  border-color: var(--porcelain);
+}
+
+/* Taxon / Organism Subcategory Selector */
+.taxon-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.taxon-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.taxon-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  color: var(--porcelain);
+  opacity: 0.72;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.taxon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.taxon-pill {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 400;
+  padding: 6px 8px;
+  border-radius: 9px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+  text-align: left;
+}
+
+.taxon-pill.span-2 {
+  grid-column: span 2;
+  justify-content: center;
+}
+
+.taxon-pill:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.taxon-pill.active {
+  color: #FFFFFF;
+  font-weight: 500;
+  background: var(--taxon-bg, rgba(16, 185, 129, 0.2));
+  border-color: var(--taxon-border, rgba(16, 185, 129, 0.55));
+}
+
+.taxon-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--dot-color, #10B981);
+  box-shadow: 0 0 6px var(--dot-color, #10B981);
+}
+
+.species-strip {
+  font-size: 10.5px;
+  line-height: 1.38;
+  color: var(--porcelain);
+  opacity: 0.82;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.species-strip strong {
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.data-caption {
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+
+.data-caption strong {
+  display: block;
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.legend-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.legend-gradient {
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(234, 228, 215, 0.35) 0%, #059669 38%, #10B981 66%, #E85D4A 100%);
+}
+
+.legend-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+/* Geo-Relief Studio Bridge CTA Button */
+.bridge-btn {
+  appearance: none;
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(16, 185, 129, 0.42);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.1));
+  color: #ECFDF5;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.bridge-btn:hover {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.32), rgba(5, 150, 105, 0.18));
+  border-color: rgba(52, 211, 153, 0.72);
+  box-shadow: 0 6px 22px rgba(16, 185, 129, 0.2);
+  transform: translateY(-1px);
+}
+
+.bridge-btn:active {
+  transform: translateY(0);
+}
+
+.bridge-arrow {
+  font-size: 14px;
+  line-height: 1;
+  color: #6EE7B7;
+}
+
+/* Bottom-Right Telemetry Card */
+.telemetry-card {
+  position: absolute;
+  right: 24px;
+  bottom: 22px;
+  width: 266px;
+  border-radius: var(--radius-card);
+  padding: 15px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.telemetry-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.telemetry-title {
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+}
+
+.telemetry-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 8px var(--emerald);
+}
+
+.status-dot.pinned {
+  background: var(--coral);
+  box-shadow: 0 0 8px var(--coral);
+}
+
+.telemetry-coords {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--porcelain);
+  opacity: 0.84;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.region-tag {
+  font-family: 'Inter', sans-serif;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.telemetry-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tele-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12.5px;
+}
+
+.tele-label {
+  color: var(--text-secondary);
+}
+
+.tele-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.tele-val.bio-accent {
+  color: #34D399;
+}
+
+.tele-val.end-accent {
+  color: #F48574;
+}
+
+.gbif-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  padding-top: 3px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.gbif-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 76px;
+  border-radius: 9px;
+  background: rgba(4, 10, 14, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+#profile-chart {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.chart-legend {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  right: 7px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.chart-legend span:first-child {
+  color: rgba(234, 228, 215, 0.62);
+}
+
+.chart-legend span:last-child {
+  color: rgba(52, 211, 153, 0.85);
+}
+
+/* Fallback bottom-left back pill (only shown if spherium-nav.js is absent) */
+.fallback-nav {
+  position: absolute;
+  left: 24px;
+  bottom: 22px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  display: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.fallback-nav.visible {
+  display: inline-flex;
+}
+
+.fallback-nav:hover {
+  color: var(--text-primary);
+  border-color: var(--glass-border-strong);
+}
+
+/* Toast Notification for Geo-Relief Studio Handoff */
+.toast-box {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translate(-50%, 18px);
+  z-index: 30;
+  min-width: 310px;
+  max-width: min(460px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border-radius: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-med), transform var(--transition-med);
+}
+
+.toast-box.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+.toast-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.toast-body {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.toast-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toast-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 6px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.toast-btn.primary {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #D1FAE5;
+}
+
+.toast-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Loading Veil */
+.loader-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #081115;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  transition: opacity 480ms ease, visibility 480ms ease;
+}
+
+.loader-veil.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader-ring {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid rgba(234, 228, 215, 0.15);
+  border-top-color: var(--emerald);
+  animation: spin 0.9s linear infinite;
+}
+
+.loader-text {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Responsive Adjustments */
+@media (max-width: 960px) {
+  .top-deck {
+    top: 74px;
+    min-width: 300px;
+    max-width: calc(100vw - 32px);
+  }
+  .control-panel {
+    top: auto;
+    bottom: 20px;
+    left: 16px;
+    width: 224px;
+    padding: 14px;
+    gap: 12px;
+  }
+  .telemetry-card {
+    right: 16px;
+    bottom: 20px;
+    width: 228px;
+    padding: 13px;
+  }
+  .fallback-nav {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .brand-pill {
+    left: 12px;
+    top: 12px;
+    height: 38px;
+    font-size: 12px;
+  }
+  .top-right-controls {
+    right: 12px;
+    top: 12px;
+  }
+  .pill-group {
+    height: 38px;
+  }
+  .top-deck {
+    top: 58px;
+    width: calc(100vw - 24px);
+    min-width: 0;
+  }
+  .control-panel {
+    display: none;
+  }
+  .telemetry-card {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+}
+
+/* SPHERIUM Unified Shell Harmonization */
+.brand-pill,
+.top-right-controls,
+.fallback-nav,
+.hotspot-bar,
+#btn-open-studio {
+  display: none !important;
+}
+.top-deck {
+  top: 100px !important;
+  min-width: 268px !important;
+}
+.control-panel {
+  top: 76px !important;
+  bottom: auto !important;
+  left: 16px !important;
+  max-height: calc(100vh - 152px);
+  overflow-y: auto;
+}
+.telemetry-card {
+  right: 16px !important;
+  bottom: 124px !important;
+}
+  </style>
+</head>
+<body>
+  <canvas id="bg-topo" aria-hidden="true"></canvas>
+  <canvas id="globe-canvas" aria-label="SPHERIUM DUALITY 3D Earth Globe"></canvas>
+
+  <div class="hud-layer">
+    <!-- Top-Left Brand Pill -->
+    <div class="brand-pill glass" role="banner">
+      <svg class="brand-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <circle cx="14" cy="14" r="11.2" stroke="currentColor" stroke-width="1.25" opacity="0.9"/>
+        <ellipse cx="14" cy="14" rx="5.5" ry="11.2" stroke="currentColor" stroke-width="1" opacity="0.62"/>
+        <path d="M3.2 11.2C7.4 12.6 20.6 12.6 24.8 11.2" stroke="currentColor" stroke-width="1" opacity="0.58"/>
+        <path d="M3.4 17.1C7.6 15.8 20.4 15.8 24.6 17.1" stroke="currentColor" stroke-width="1" opacity="0.58"/>
+        <path d="M8.8 5.2C11.4 8.2 13.8 10.6 18.6 9.6C21.2 9.1 22.8 11.6 21.8 14.5C20.4 18.5 15.1 19.6 12.6 22.8" stroke="#10B981" stroke-width="1.35" stroke-linecap="round"/>
+        <circle cx="18.6" cy="9.7" r="1.5" fill="#E85D4A"/>
+      </svg>
+      <span>SPHERIUM<span class="brand-sep">·</span>DUALITY</span>
+    </div>
+
+    <!-- Top-Center Mode Switch & Hotspot Bar -->
+    <div class="top-deck glass" role="navigation" aria-label="Modus und Hotspots">
+      <div class="mode-row" id="mode-toggle" data-metric="richness" role="switch" aria-checked="false" tabindex="0">
+        <div class="tactile-switch" aria-hidden="true"></div>
+        <div class="mode-titles">
+          <span class="mode-main-label" data-i18n="modeTitle">Topographie vs. Biodiversität</span>
+          <span class="mode-sub-label" id="mode-sub-label">Artenreichtum (Species Richness)</span>
+        </div>
+      </div>
+      <div class="hotspot-bar" id="hotspot-bar">
+        <button class="hotspot-btn" data-hotspot="amazon" data-i18n="hsAmazon">Amazonas</button>
+        <button class="hotspot-btn" data-hotspot="andes" data-i18n="hsAndes">Anden</button>
+        <button class="hotspot-btn" data-hotspot="madagascar" data-i18n="hsMadagascar">Madagaskar</button>
+        <button class="hotspot-btn" data-hotspot="himalaya" data-i18n="hsHimalaya">Himalaya</button>
+        <button class="hotspot-btn" data-hotspot="coral" data-i18n="hsCoral">Korallendreieck</button>
+      </div>
+    </div>
+
+    <!-- Top-Right Zoom & Language Pills -->
+    <div class="top-right-controls">
+      <div class="pill-group glass" aria-label="Zoom">
+        <button class="pill-btn" id="btn-zoom-in" title="Zoom +" aria-label="Zoom In">+</button>
+        <span class="pill-divider" aria-hidden="true"></span>
+        <button class="pill-btn" id="btn-zoom-out" title="Zoom −" aria-label="Zoom Out">−</button>
+      </div>
+      <div class="pill-group glass" aria-label="Sprache">
+        <button class="pill-btn lang-btn active" id="btn-lang-de" data-lang="de">DE</button>
+        <span class="pill-divider" aria-hidden="true"></span>
+        <button class="pill-btn lang-btn" id="btn-lang-en" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <!-- Left Control Panel -->
+    <aside class="control-panel glass" aria-label="Steuerung">
+      <div class="slider-block">
+        <div class="slider-header">
+          <span data-i18n="overlayLabel">Überlagerung:</span>
+          <span class="slider-value" id="overlay-value">58%</span>
+        </div>
+        <input
+          type="range"
+          id="overlay-slider"
+          class="rams-slider"
+          min="0"
+          max="100"
+          step="1"
+          value="58"
+          aria-label="Überlagerung"
+        />
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <div class="toggle-list">
+        <label class="check-item">
+          <input type="checkbox" id="chk-clay" checked />
+          <span class="check-box" aria-hidden="true">
+            <svg viewBox="0 0 12 12"><polyline points="2.2 6.3 4.8 8.9 9.8 3.3"/></svg>
+          </span>
+          <span data-i18n="clayToggle">Reales Relief (Clay)</span>
+        </label>
+
+        <label class="check-item coral-accent">
+          <input type="checkbox" id="chk-divergence" checked />
+          <span class="check-box" aria-hidden="true">
+            <svg viewBox="0 0 12 12"><polyline points="2.2 6.3 4.8 8.9 9.8 3.3"/></svg>
+          </span>
+          <span data-i18n="divToggle">Bio-Divergenz (Glühend)</span>
+        </label>
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <div class="taxon-section" role="group" aria-label="Lebewesen-Kategorie">
+        <div class="taxon-header">
+          <span data-i18n="taxonHead">Artengruppe</span>
+          <span class="taxon-badge" id="taxon-latin">Biota</span>
+        </div>
+        <div class="taxon-grid" id="taxon-grid">
+          <button class="taxon-pill span-2 active" data-taxon="all" type="button" style="--dot-color:#10B981;--taxon-bg:rgba(16,185,129,0.20);--taxon-border:rgba(16,185,129,0.55)">
+            <span class="taxon-dot"></span>
+            <span data-i18n="taxAll">Alle Arten</span>
+          </button>
+          <button class="taxon-pill" data-taxon="birds" type="button" style="--dot-color:#38BDF8;--taxon-bg:rgba(56,189,248,0.20);--taxon-border:rgba(56,189,248,0.55)">
+            <span class="taxon-dot"></span>
+            <span data-i18n="taxBirds">Vögel</span>
+          </button>
+          <button class="taxon-pill" data-taxon="mammals" type="button" style="--dot-color:#F59E0B;--taxon-bg:rgba(245,158,11,0.20);--taxon-border:rgba(245,158,11,0.55)">
+            <span class="taxon-dot"></span>
+            <span data-i18n="taxMammals">Säugetiere</span>
+          </button>
+          <button class="taxon-pill" data-taxon="herps" type="button" style="--dot-color:#84CC16;--taxon-bg:rgba(132,204,22,0.20);--taxon-border:rgba(132,204,22,0.55)">
+            <span class="taxon-dot"></span>
+            <span data-i18n="taxHerps">Rept. &amp; Amph.</span>
+          </button>
+          <button class="taxon-pill" data-taxon="marine" type="button" style="--dot-color:#2DD4BF;--taxon-bg:rgba(45,212,191,0.20);--taxon-border:rgba(45,212,191,0.55)">
+            <span class="taxon-dot"></span>
+            <span data-i18n="taxMarine">Meer &amp; Riffe</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="legend-bar" aria-hidden="true">
+        <div class="legend-gradient" id="legend-gradient"></div>
+        <div class="legend-labels">
+          <span data-i18n="legClay">Relief</span>
+          <span data-i18n="legBio" id="legend-mid">Artenvielfalt</span>
+          <span data-i18n="legEnd">Endemismus</span>
+        </div>
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <div class="data-caption">
+        <strong data-i18n="dataHead">Globale Datenbasis</strong>
+        <span data-i18n="dataBody">&gt; 3 Mrd. Artnachweise (GBIF / IUCN-Raster)</span>
+      </div>
+
+      <button class="bridge-btn" id="btn-open-studio" type="button">
+        <span data-i18n="bridgeCta">In Geo-Relief Studio öffnen</span>
+        <span class="bridge-arrow" aria-hidden="true">↗</span>
+      </button>
+    </aside>
+
+    <!-- Bottom-Right Telemetry Card -->
+    <section class="telemetry-card glass" aria-label="Telemetrie">
+      <div class="telemetry-header">
+        <span class="telemetry-title" data-i18n="teleTitle">Telemetrie</span>
+        <span class="telemetry-status">
+          <span class="status-dot" id="tele-dot"></span>
+          <span id="tele-mode-badge">Live</span>
+        </span>
+      </div>
+
+      <div class="telemetry-coords">
+        <span id="tele-coords">12.50° S · 74.50° W</span>
+        <span class="region-tag" id="tele-region">Anden</span>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="tele-row">
+          <span class="tele-label" data-i18n="teleElev">Geländehöhe:</span>
+          <span class="tele-val" id="tele-elev">2.140 m</span>
+        </div>
+        <div class="tele-row">
+          <span class="tele-label" id="tele-bio-label" data-i18n="teleBio">Bio-Dichte:</span>
+          <span class="tele-val bio-accent" id="tele-bio">94 %</span>
+        </div>
+        <div class="tele-row">
+          <span class="tele-label" data-i18n="teleEnd">Endemismus-Index:</span>
+          <span class="tele-val end-accent" id="tele-end">89 / 100</span>
+        </div>
+      </div>
+
+      <div class="species-strip" id="species-strip">
+        <strong data-i18n="speciesHead">Fokus</strong>
+        <span id="tele-species">Kolibris · Andenkondor · Tangaren</span>
+      </div>
+
+      <div class="gbif-strip">
+        <span id="gbif-label">GBIF-Nachweise (1°):</span>
+        <span class="gbif-val" id="gbif-count">~184.200</span>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="chart-legend">
+          <span data-i18n="chartElev">Terrain</span>
+          <span data-i18n="chartBio">Biodiversität</span>
+        </div>
+        <canvas id="profile-chart"></canvas>
+      </div>
+    </section>
+
+    <!-- Standalone Fallback Back Pill (hidden when spherium-nav.js loads) -->
+    <a class="fallback-nav glass" id="fallback-nav" href="./index.html" aria-label="Zurück">
+      <span>←</span>
+      <span data-i18n="backLabel">ZURÜCK</span>
+    </a>
+  </div>
+
+  <!-- Geo-Relief Studio Handoff Toast -->
+  <div class="toast-box glass" id="handoff-toast" role="status" aria-live="polite">
+    <div class="toast-title" id="toast-title">Geo-Relief Studio Übergabe bereit</div>
+    <div class="toast-body" id="toast-body"></div>
+    <div class="toast-actions">
+      <button class="toast-btn primary" id="toast-copy-btn" type="button">Daten &amp; Link kopieren</button>
+      <button class="toast-btn" id="toast-open-btn" type="button">Trotzdem öffnen ↗</button>
+      <button class="toast-btn" id="toast-close-btn" type="button">✕</button>
+    </div>
+  </div>
+
+  <!-- Initial Synthesis Loader -->
+  <div class="loader-veil" id="loader-veil">
+    <div class="loader-ring"></div>
+    <div class="loader-text">SPHERIUM · DUALITY</div>
+  </div>
+
+  <script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// === [SECTION: GEO & BIODIVERSITY DATA ENGINE] ===
+const GRID_W = 1280;
+const GRID_H = 640;
+const MAX_ELEV_M = 8848;
+const MAX_DEPTH_M = 5800;
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smoothstep = (e0, e1, x) => {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+// Deterministic 3D value noise on unit sphere (zero polar/antimeridian seams)
+function hash3(ix, iy, iz) {
+  let h = (ix * 374761393 + iy * 668265263 + iz * 2147483647) | 0;
+  h = ((h ^ (h >> 13)) * 1274126177) | 0;
+  return ((h ^ (h >> 16)) >>> 0) / 4294967295;
+}
+
+function noise3(x, y, z) {
+  const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+  const fx = x - ix, fy = y - iy, fz = z - iz;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uy = fy * fy * (3 - 2 * fy);
+  const uz = fz * fz * (3 - 2 * fz);
+
+  const n000 = hash3(ix, iy, iz),         n100 = hash3(ix + 1, iy, iz);
+  const n010 = hash3(ix, iy + 1, iz),     n110 = hash3(ix + 1, iy + 1, iz);
+  const n001 = hash3(ix, iy, iz + 1),     n101 = hash3(ix + 1, iy, iz + 1);
+  const n011 = hash3(ix, iy + 1, iz + 1), n111 = hash3(ix + 1, iy + 1, iz + 1);
+
+  const nx00 = lerp(n000, n100, ux);
+  const nx10 = lerp(n010, n110, ux);
+  const nx01 = lerp(n001, n101, ux);
+  const nx11 = lerp(n011, n111, ux);
+  const nxy0 = lerp(nx00, nx10, uy);
+  const nxy1 = lerp(nx01, nx11, uy);
+  return lerp(nxy0, nxy1, uz);
+}
+
+function fbm3(x, y, z, octaves = 4) {
+  let sum = 0, amp = 0.5, freq = 1.0, norm = 0;
+  for (let i = 0; i < octaves; i++) {
+    sum += amp * noise3(x * freq, y * freq, z * freq);
+    norm += amp;
+    freq *= 2.08;
+    amp *= 0.5;
+  }
+  return sum / norm;
+}
+
+function ridged3(x, y, z, octaves = 3) {
+  let sum = 0, amp = 0.5, freq = 1.0, norm = 0;
+  for (let i = 0; i < octaves; i++) {
+    const n = 1.0 - Math.abs(noise3(x * freq, y * freq, z * freq) * 2.0 - 1.0);
+    sum += amp * n * n;
+    norm += amp;
+    freq *= 2.15;
+    amp *= 0.5;
+  }
+  return sum / norm;
+}
+
+// Simplified accurate global landmass polygons [lon, lat]
+const LAND_POLYGONS = [
+  // South America
+  [[-81,4],[-77,9],[-72,11],[-62,10],[-50,1],[-35,-6],[-38,-14],[-41,-22],[-48,-27],[-53,-34],[-58,-38],[-65,-42],[-67,-50],[-69,-55],[-74,-52],[-73,-42],[-71,-30],[-71,-18],[-77,-12],[-81,-5]],
+  // North & Central America
+  [[-168,66],[-162,70],[-140,70],[-124,69],[-108,68],[-94,69],[-82,66],[-78,61],[-86,58],[-94,58],[-90,52],[-79,51],[-64,60],[-56,52],[-60,46],[-67,44],[-71,41],[-76,35],[-81,31],[-80,25],[-83,29],[-90,29],[-97,26],[-96,19],[-87,21],[-88,16],[-83,15],[-83,10],[-78,8],[-84,9],[-88,13],[-94,16],[-105,20],[-110,24],[-114,31],[-117,32],[-122,37],[-124,43],[-124,49],[-131,54],[-138,59],[-148,61],[-156,58],[-163,56],[-166,60]],
+  // Greenland
+  [[-44,60],[-34,66],[-22,71],[-18,77],[-22,82],[-42,83],[-64,81],[-72,77],[-60,74],[-53,68],[-50,62]],
+  // Baffin / Canadian Arctic
+  [[-82,73],[-68,70],[-64,64],[-72,62],[-78,66],[-84,70]],
+  // Cuba & Hispaniola
+  [[-85,22],[-78,22],[-74,20],[-81,20]],
+  [[-74,19],[-68,18],[-69,20],[-73,20]],
+  // Africa
+  [[-17,15],[-16,22],[-10,31],[-5,36],[3,37],[11,37],[11,33],[15,32],[25,31],[33,31],[35,24],[40,16],[43,12],[51,12],[49,5],[41,-2],[40,-11],[36,-18],[35,-24],[31,-30],[25,-34],[18,-34],[15,-27],[12,-17],[13,-9],[9,-1],[9,4],[2,6],[-8,5],[-14,10]],
+  // Madagascar
+  [[49,-12],[50,-16],[47,-25],[44,-25],[44,-20],[46,-15]],
+  // Europe + Eurasia (Mainland)
+  [[-9,37],[-9,43],[-2,44],[-4,48],[2,51],[8,54],[10,58],[16,56],[21,55],[24,60],[21,65],[28,70],[40,68],[50,69],[62,70],[74,73],[95,76],[115,74],[138,72],[165,69],[178,66],[168,61],[161,59],[160,52],[154,52],[142,54],[140,46],[134,43],[129,40],[129,35],[126,35],[125,39],[121,40],[122,36],[120,31],[121,25],[114,22],[108,21],[109,13],[104,10],[100,13],[102,7],[104,2],[101,2],[98,9],[96,16],[90,22],[85,20],[80,12],[77,8],[73,18],[70,23],[66,25],[57,26],[51,29],[48,30],[52,24],[59,22],[53,16],[44,13],[39,22],[35,29],[36,36],[27,37],[26,41],[23,37],[20,40],[14,45],[18,40],[15,38],[10,44],[4,43],[-1,38],[-5,36]],
+  // Scandinavia
+  [[5,60],[6,63],[12,67],[19,70],[29,71],[28,67],[22,64],[18,59],[13,56],[10,58]],
+  // UK & Ireland
+  [[-6,50],[-3,54],[-6,58],[-2,58],[1,53],[1,51]],
+  [[-10,52],[-6,52],[-6,55],[-9,55]],
+  // Iceland
+  [[-24,64],[-14,64],[-14,66],[-22,66]],
+  // Sri Lanka
+  [[79.5,9.5],[81.8,7.8],[80.5,5.9],[79.7,7.5]],
+  // Sumatra
+  [[95,5.5],[99,3.5],[104,-2],[105.5,-5.8],[103,-4.5],[98,1]],
+  // Java
+  [[105.5,-6.2],[114.4,-7.6],[114.2,-8.6],[106,-7.4]],
+  // Borneo
+  [[109,1.5],[115,5.5],[118.5,6.5],[118.5,1],[116,-3.5],[111,-3.2],[109,-1]],
+  // Sulawesi
+  [[119,1.5],[125,1.6],[123,-1],[122.5,-4.8],[119.5,-5.2],[119,-1.5]],
+  // Philippines
+  [[120,18.5],[122.5,18],[124,13],[126.5,7.5],[124,6],[121,11],[120,14.5]],
+  // New Guinea
+  [[131,-1],[136,-2],[141,-2.6],[147,-6.5],[150.5,-10],[145,-8],[139,-8],[134,-4.2]],
+  // Japan
+  [[130,31],[136,34],[141,36],[141,41],[145,44],[141,45],[139,40],[135,35],[130,33]],
+  // Taiwan
+  [[120.2,22],[121.8,25.2],[121.6,22.8]],
+  // Australia
+  [[114,-22],[122,-18],[129,-14],[136,-12],[142,-11],[146,-17],[153,-26],[151,-34],[147,-38],[140,-37],[134,-33],[126,-32],[115,-34],[113,-27]],
+  // Tasmania
+  [[144.5,-40.8],[148.3,-41],[147,-43.4],[145.2,-42.5]],
+  // New Zealand
+  [[173,-35],[178,-38],[175,-41.5],[173.5,-40]],
+  [[173,-41],[174,-43],[168,-46.5],[166.5,-45],[170,-42.5]],
+  // Antarctica
+  [[-180,-74],[-130,-73],[-90,-72],[-62,-64],[-56,-65],[-45,-76],[-10,-71],[25,-70],[60,-68],[95,-66],[135,-67],[168,-71],[180,-74],[180,-90],[-180,-90]]
+];
+
+// Point-in-polygon ray test
+function pointInPoly(lon, lat, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], yi = poly[i][1];
+    const xj = poly[j][0], yj = poly[j][1];
+    const intersect = ((yi > lat) !== (yj > lat)) &&
+      (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-9) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+// Minimum distance from point (lon, lat) to a polyline in degrees (with cos(lat) lon scaling)
+function distToPolyline(lon, lat, pts) {
+  const cosLat = Math.max(0.25, Math.cos(lat * Math.PI / 180));
+  let minD2 = 1e9;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const ax = pts[i][0], ay = pts[i][1];
+    const bx = pts[i + 1][0], by = pts[i + 1][1];
+    const dx = (bx - ax) * cosLat;
+    const dy = by - ay;
+    const px = (lon - ax) * cosLat;
+    const py = lat - ay;
+    const len2 = dx * dx + dy * dy + 1e-6;
+    const t = clamp((px * dx + py * dy) / len2, 0, 1);
+    const rx = px - dx * t;
+    const ry = py - dy * t;
+    const d2 = rx * rx + ry * ry;
+    if (d2 < minD2) minD2 = d2;
+  }
+  return Math.sqrt(minD2);
+}
+
+// Mountain ridge splines: [points, peakMeters, halfWidthDeg]
+const MOUNTAIN_CHAINS = [
+  // Andes (long continuous spine with Altiplano & high peaks)
+  { pts: [[-76,7],[-78,-1],[-76,-10],[-70,-16],[-68,-22],[-70,-32],[-72,-43],[-73,-52]], peak: 6750, width: 3.1 },
+  // Himalaya + Karakoram + Hindu Kush
+  { pts: [[69,36],[75,35.5],[80,30.5],[86,28.0],[92,28.2],[98,29.0],[102,31.5]], peak: 8800, width: 3.6 },
+  // Kunlun & Tian Shan
+  { pts: [[75,39],[84,36.5],[95,36],[102,37]], peak: 5800, width: 3.5 },
+  { pts: [[71,41],[79,42.5],[88,43.2]], peak: 5200, width: 2.8 },
+  // Alps & Carpathians & Pyrenees
+  { pts: [[6,45],[9.5,46.6],[14.5,47.0]], peak: 4400, width: 2.0 },
+  { pts: [[-1.5,42.7],[2.5,42.5]], peak: 3100, width: 1.5 },
+  { pts: [[20,49],[25,47],[25,45.5]], peak: 2500, width: 1.8 },
+  // Caucasus & Zagros & Elburz & Atlas
+  { pts: [[40,43.5],[47,41.5]], peak: 5100, width: 2.0 },
+  { pts: [[44,36],[50,32],[56,28]], peak: 3900, width: 2.8 },
+  { pts: [[-8,31],[-3,33],[4,35.5]], peak: 3600, width: 2.1 },
+  // Rocky Mountains & Sierra Nevada & Sierra Madre
+  { pts: [[-151,63],[-135,59],[-122,53],[-114,48],[-109,42],[-106,37],[-107,31],[-103,24],[-98,19]], peak: 4600, width: 4.5 },
+  { pts: [[-121,41],[-119,36.5]], peak: 3900, width: 2.0 },
+  // East African Rift & Ethiopian Highlands & Drakensberg
+  { pts: [[38,12],[39,8],[36,1],[35,-4],[34,-11]], peak: 4300, width: 3.4 },
+  { pts: [[29,-29],[27,-31]], peak: 3100, width: 2.2 },
+  // Madagascar Central Spine
+  { pts: [[48.8,-14],[47.4,-19],[46.6,-23.5]], peak: 2550, width: 1.6 },
+  // Sunda Arc (Sumatra Barisan, Java volcanoes, Borneo Kinabalu, New Guinea)
+  { pts: [[96,4.5],[100.5,-0.5],[104.5,-5.2],[110,-7.5],[114,-8.2]], peak: 3250, width: 1.8 },
+  { pts: [[116.5,5.9],[115,2.5]], peak: 3700, width: 1.9 },
+  { pts: [[136,-3.8],[142,-5.2],[147,-7.8]], peak: 4650, width: 2.1 },
+  // Western Ghats & Scandinavia & Japan & New Zealand Southern Alps
+  { pts: [[73.8,19],[75.5,13],[77.2,9]], peak: 2450, width: 1.6 },
+  { pts: [[7,60.5],[12,65],[18,68.5]], peak: 2250, width: 2.4 },
+  { pts: [[137.5,36.2],[140.5,39.5]], peak: 3100, width: 1.5 },
+  { pts: [[172,-42.5],[168.5,-45]], peak: 3400, width: 1.4 }
+];
+
+// Broad plateaus & domes: [lon, lat, radiusLon, radiusLat, elevMeters]
+const PLATEAUS = [
+  [88, 33, 12.0, 5.2, 4650],    // Tibetan Plateau
+  [-68.5, -18, 3.8, 5.5, 3850], // Andean Altiplano
+  [38.5, 9.5, 4.2, 4.0, 2400],  // Ethiopian Highlands
+  [25, -26, 7.5, 6.5, 1350],    // Southern African Plateau
+  [5, 23, 5.5, 4.5, 1450],      // Hoggar / Saharan Massif
+  [17, 21, 4.5, 3.5, 1850],     // Tibesti
+  [-110, 38, 7.5, 6.5, 1950],   // Colorado / Great Basin
+  [-42, 72, 13.0, 8.5, 2950],   // Greenland Ice Dome
+  [50, -82, 85.0, 8.0, 3100],   // East Antarctic Dome
+  [78, 17, 4.5, 5.0, 850]       // Deccan Plateau
+];
+
+// Arid / Desert belts suppressing biodiversity: [lon, lat, rx, ry, strength]
+const ARID_ZONES = [
+  [12, 23, 27, 9.5, 0.96],      // Sahara
+  [46, 23, 11, 7.5, 0.94],      // Arabian Desert
+  [62, 40, 12, 6.5, 0.82],      // Kyzylkum / Karakum
+  [92, 42, 16, 6.0, 0.88],      // Taklamakan & Gobi
+  [133, -25, 14, 7.5, 0.88],    // Central Australia Outback
+  [-70, -23, 3.2, 7.0, 0.86],   // Atacama
+  [15.5, -24, 4.0, 7.0, 0.82],  // Namib / Kalahari
+  [-111, 32, 7.5, 5.5, 0.72]    // Sonora / Mojave
+];
+
+// Global Biodiversity & Endemism Hotspots: [lon, lat, rx, ry, richnessBoost, endemismBoost]
+const BIO_HOTSPOTS = [
+  [-63, -4, 15.0, 9.0, 0.98, 0.84],   // Amazon Basin (massive lowland richness)
+  [-76, -2, 6.0, 12.0, 0.95, 0.96],   // Tropical Andes & Chocó cloud forests
+  [-84, 11, 6.5, 5.5, 0.90, 0.86],    // Mesoamerica
+  [-44, -18, 5.5, 8.0, 0.84, 0.88],   // Brazilian Atlantic Forest
+  [21, 0, 11.5, 6.8, 0.90, 0.72],     // Congo Basin
+  [-6, 7, 9.0, 3.8, 0.82, 0.78],      // Guinean Forests of West Africa
+  [47.5, -18.5, 3.4, 6.5, 0.92, 0.99],// Madagascar (extreme endemism)
+  [35, -3, 5.5, 7.5, 0.78, 0.84],     // Eastern Afromontane / Rift
+  [20, -33.5, 4.5, 2.5, 0.74, 0.94],  // Cape Floristic Region
+  [75.8, 12.5, 3.2, 6.2, 0.88, 0.91], // Western Ghats & Sri Lanka
+  [91, 26.5, 9.0, 4.0, 0.92, 0.88],   // Eastern Himalaya & Indo-Burma foothills
+  [101, 14, 7.5, 8.0, 0.86, 0.80],    // Indochina / Sundaland
+  [114, 0, 11.0, 8.0, 0.96, 0.95],    // Borneo / Sumatra / Java (Sunda Arc)
+  [123, 8, 6.5, 8.5, 0.92, 0.94],     // Philippines / Wallacea
+  [141, -5, 9.5, 5.0, 0.94, 0.96],    // New Guinea / Coral Triangle
+  [146, -18, 4.0, 7.0, 0.76, 0.82],   // Queensland Wet Tropics
+  [172, -42, 4.5, 5.5, 0.60, 0.90],   // New Zealand
+  [-75, 20, 8.0, 3.5, 0.76, 0.89],    // Caribbean Islands
+  [44, 42, 6.0, 3.2, 0.68, 0.82],     // Caucasus
+  [14, 41, 16.0, 4.5, 0.64, 0.76],    // Mediterranean Basin
+  [137, 36, 5.5, 5.5, 0.68, 0.74],    // Japan Temperate Biodiversity
+  [-122, 40, 4.0, 6.5, 0.62, 0.74]    // California Floristic Province
+];
+
+// Global Marine Biodiversity & Endemism Hotspots: [lon, lat, rx, ry, richnessBoost, endemismBoost]
+const MARINE_HOTSPOTS = [
+  [124, -1.5, 19.0, 11.5, 0.98, 0.96], // Coral Triangle (Indonesia, Philippines, New Guinea, Solomons)
+  [148, -17.5, 8.5, 8.0, 0.92, 0.90],  // Great Barrier Reef & Coral Sea
+  [-74, 17.5, 13.5, 7.5, 0.86, 0.88],  // Caribbean Sea, Mesoamerican Reef & Bahamas
+  [38.5, 20.0, 4.5, 8.5, 0.80, 0.95],  // Red Sea & Gulf of Aden (extreme marine endemism)
+  [44.5, -16.0, 9.5, 11.5, 0.86, 0.88],// Western Indian Ocean / Mozambique Channel / Madagascar Reefs
+  [72.5, 1.5, 9.5, 9.0, 0.82, 0.82],   // Maldives, Chagos & Lakshadweep Atolls
+  [-91, -0.5, 7.5, 6.0, 0.84, 0.96],   // Galápagos Archipelago (iconic marine endemism)
+  [-77, -14.0, 6.5, 14.5, 0.82, 0.78], // Humboldt Upwelling Current (Peru / Chile)
+  [12, -23.0, 6.5, 11.5, 0.78, 0.82],  // Benguela Upwelling Current (SW Africa)
+  [21, -36.5, 9.5, 5.0, 0.76, 0.90],   // Agulhas Convergence / South African Marine Hotspot
+  [-157, 20.5, 11.5, 6.0, 0.72, 0.94], // Hawaiian Archipelago & Seamounts
+  [-175, -16.5, 18.0, 9.5, 0.78, 0.86],// Polynesia, Fiji, Tonga & New Caledonia
+  [131, 27.5, 11.0, 9.5, 0.84, 0.82],  // Kuroshio Current, Ryukyu Reefs & East China Sea
+  [113, 12.5, 8.5, 8.5, 0.84, 0.76],   // South China Sea Reefs
+  [-116, 27.0, 7.5, 9.5, 0.76, 0.84],  // California Current & Sea of Cortez
+  [-62, 34.0, 17.0, 8.5, 0.68, 0.70],  // Gulf Stream & Sargasso Sea
+  [-23, 33.5, 11.0, 9.5, 0.64, 0.76],  // Azores, Madeira & Canary Seamounts
+  [15, 36.5, 16.5, 4.5, 0.68, 0.80],   // Mediterranean Marine Biodiversity
+  [172, -39.5, 11.0, 8.5, 0.66, 0.88], // New Zealand & Tasman Sea / Chatham Rise
+  [-58, -46.0, 9.5, 10.0, 0.64, 0.72], // Patagonian Shelf & Falkland Current
+  [0, 62.0, 18.0, 7.0, 0.56, 0.58]     // North Atlantic / Norwegian Sea Shelf
+];
+
+// Mid-Ocean Ridges & Seamount Chains (Bathymetry + Hydrothermal Deep-Sea Biodiversity)
+const OCEAN_RIDGES = [
+  // Mid-Atlantic Ridge (Iceland -> Azores -> Equatorial Fracture -> South Atlantic)
+  { pts: [[-20,64],[-30,52],[-29,39],[-40,26],[-45,12],[-30,0],[-14,-12],[-14,-28],[-10,-45]], rise: 2450, width: 4.8, bio: 0.42 },
+  // East Pacific Rise
+  { pts: [[-105,20],[-104,6],[-108,-8],[-113,-24],[-115,-40],[-138,-56]], rise: 2250, width: 5.2, bio: 0.38 },
+  // Southwest & Central & Southeast Indian Ridge
+  { pts: [[18,-52],[42,-42],[64,-28],[66,-12],[57,4]], rise: 2200, width: 4.6, bio: 0.40 },
+  { pts: [[64,-28],[84,-38],[115,-48],[148,-54]], rise: 2100, width: 4.8, bio: 0.36 },
+  // Hawaii-Emperor & Pacific Seamount Arcs (split cleanly at the ±180° antimeridian)
+  { pts: [[-155,19],[-170,26],[-180,30]], rise: 2600, width: 3.4, bio: 0.52 },
+  { pts: [[180,30],[172,34],[168,46]], rise: 2600, width: 3.4, bio: 0.52 },
+  // Ninety East Ridge (Indian Ocean)
+  { pts: [[89,8],[89,-10],[88,-28]], rise: 1950, width: 3.0, bio: 0.34 }
+];
+
+// Named geographic reference tags (terrestrial & marine) for telemetry display
+const NAMED_REGIONS = [
+  { lat: -3.4, lon: -62.2, r: 15, de: 'Amazonas-Becken', en: 'Amazon Basin' },
+  { lat: -12.5, lon: -74.5, r: 9, de: 'Zentralanden', en: 'Central Andes' },
+  { lat: 2.0, lon: -76.0, r: 8, de: 'Nordanden · Chocó', en: 'Northern Andes' },
+  { lat: -19.0, lon: 46.8, r: 6.5, de: 'Madagaskar', en: 'Madagascar' },
+  { lat: 28.2, lon: 85.5, r: 10, de: 'Himalaya-Flanke', en: 'Himalayan Flank' },
+  { lat: 33.5, lon: 88.0, r: 11, de: 'Tibetisches Hochland', en: 'Tibetan Plateau' },
+  { lat: 0.5, lon: 21.0, r: 12, de: 'Kongobecken', en: 'Congo Basin' },
+  { lat: 23.0, lon: 12.0, r: 18, de: 'Sahara', en: 'Sahara' },
+  { lat: 46.5, lon: 9.8, r: 6, de: 'Alpen', en: 'Alps' },
+  { lat: -1.5, lon: 124.0, r: 16, de: 'Korallendreieck', en: 'Coral Triangle' },
+  { lat: -17.5, lon: 148.0, r: 9, de: 'Great Barrier Reef', en: 'Great Barrier Reef' },
+  { lat: 17.5, lon: -74.0, r: 11, de: 'Karibisches Riff', en: 'Caribbean Reefs' },
+  { lat: 20.0, lon: 38.5, r: 6, de: 'Rotes Meer', en: 'Red Sea' },
+  { lat: -0.5, lon: -91.0, r: 7, de: 'Galápagos-Archipel', en: 'Galápagos Archipelago' },
+  { lat: -15.0, lon: -77.5, r: 9, de: 'Humboldtstrom', en: 'Humboldt Current' },
+  { lat: 20.5, lon: -157.0, r: 9, de: 'Hawaii-Archipel', en: 'Hawaiian Archipelago' },
+  { lat: 32.0, lon: -38.0, r: 14, de: 'Mittelatlantischer Rücken', en: 'Mid-Atlantic Ridge' },
+  { lat: -16.0, lon: -110.0, r: 14, de: 'Ostpazifischer Rücken', en: 'East Pacific Rise' },
+  { lat: 12.0, lon: 76.0, r: 7, de: 'Westghats', en: 'Western Ghats' },
+  { lat: 1.0, lon: 36.5, r: 9, de: 'Ostafrikanisches Rift', en: 'East African Rift' },
+  { lat: -33.5, lon: 20.0, r: 6, de: 'Kap-Florenreich', en: 'Cape Floristic' },
+  { lat: 42.0, lon: -110.0, r: 14, de: 'Rocky Mountains', en: 'Rocky Mountains' },
+  { lat: 72.0, lon: -42.0, r: 12, de: 'Grönland', en: 'Greenland' },
+  { lat: -25.0, lon: 133.0, r: 14, de: 'Australien', en: 'Australia' },
+  { lat: -80.0, lon: 20.0, r: 18, de: 'Antarktis', en: 'Antarctica' }
+];
+
+function gaussian2D(lon, lat, cx, cy, rx, ry) {
+  let dl = lon - cx;
+  if (dl > 180) dl -= 360;
+  if (dl < -180) dl += 360;
+  const dlat = lat - cy;
+  const q = (dl * dl) / (rx * rx) + (dlat * dlat) / (ry * ry);
+  return Math.exp(-q);
+}
+
+// Precompute bounding boxes for ultra-fast 1024x512 synthesis
+const LAND_BBOX = LAND_POLYGONS.map((poly) => {
+  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  for (let i = 0; i < poly.length; i++) {
+    if (poly[i][0] < minX) minX = poly[i][0];
+    if (poly[i][0] > maxX) maxX = poly[i][0];
+    if (poly[i][1] < minY) minY = poly[i][1];
+    if (poly[i][1] > maxY) maxY = poly[i][1];
+  }
+  return { poly, minX, maxX, minY, maxY };
+});
+
+function computePolylineBBox(list, padMult = 3.2) {
+  return list.map((item) => {
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    for (let i = 0; i < item.pts.length; i++) {
+      if (item.pts[i][0] < minX) minX = item.pts[i][0];
+      if (item.pts[i][0] > maxX) maxX = item.pts[i][0];
+      if (item.pts[i][1] < minY) minY = item.pts[i][1];
+      if (item.pts[i][1] > maxY) maxY = item.pts[i][1];
+    }
+    const pad = item.width * padMult;
+    return { ...item, minX: minX - pad * 1.6, maxX: maxX + pad * 1.6, minY: minY - pad, maxY: maxY + pad };
+  });
+}
+
+const MOUNT_BBOX = computePolylineBBox(MOUNTAIN_CHAINS, 3.0);
+const RIDGE_BBOX = computePolylineBBox(OCEAN_RIDGES, 3.0);
+
+// Taxon-Specific Biogeographic Hotspots: [lon, lat, rx, ry, boost]
+// 1. BIRDS (Aves) — Tropical Andes / Colombia (#1 worldwide), Amazon, East Africa, E. Himalaya, New Guinea, Madagascar, NZ & Seabird corridors
+const BIRD_HOTSPOTS = [
+  [-75.5, 1.5, 7.5, 13.0, 0.99],   // Colombia / Ecuador / Peru Tropical Andes (>1,900 bird species!)
+  [-62.0, -4.5, 15.0, 9.0, 0.96],  // Amazon Basin (Macaws, Toucans, Antbirds, Harpy Eagle)
+  [-44.0, -18.5, 6.0, 8.5, 0.90],  // Brazilian Atlantic Forest (Tanagers, Cotingas)
+  [-84.0, 10.5, 7.5, 6.0, 0.93],   // Costa Rica / Panama Mesoamerican Flyway (Quetzal, Hummingbirds)
+  [35.5, -1.5, 7.5, 10.0, 0.94],   // East African Rift / Kenya / Tanzania / Albertine Rift (>1,100 species)
+  [21.5, 0.5, 11.0, 6.5, 0.86],    // Congo Rainforest (Turacos, African Grey Parrot)
+  [47.5, -18.8, 3.6, 6.8, 0.92],   // Madagascar (Vangas, Ground-Rollers, Couas)
+  [92.0, 26.8, 10.5, 4.5, 0.95],   // Eastern Himalaya & Yunnan (Pheasants, Laughingthrushes, Sunbirds)
+  [102.0, 14.0, 9.0, 9.0, 0.88],   // Indochina & Sundaland (Hornbills, Broadbills)
+  [115.0, 1.0, 8.5, 6.5, 0.90],    // Borneo / Sumatra
+  [140.5, -5.2, 10.0, 5.5, 0.97],  // New Guinea (Birds-of-Paradise, Cassowaries, Bowerbirds!)
+  [147.0, -21.0, 8.0, 11.5, 0.84], // Eastern Australia (Cockatoos, Parrots, Lyrebirds)
+  [172.0, -42.5, 5.0, 6.0, 0.85],  // New Zealand (Kiwi, Kakapo, Kea, Albatross colonies)
+  [76.0, 12.0, 4.0, 6.5, 0.84],    // Western Ghats & Sri Lanka
+  [12.0, 45.0, 16.0, 7.0, 0.62],   // European / Mediterranean Flyway
+  [-92.0, 35.0, 18.0, 9.0, 0.66],  // North American Mississippi & Coastal Flyway
+  // Seabird pelagic corridors (Albatrosses, Penguins, Puffins, Boobies!)
+  [-91.0, -0.5, 7.0, 5.5, 0.86],   // Galápagos Seabirds (Blue-footed Boobies, Penguins, Frigatebirds)
+  [-77.0, -16.0, 6.5, 14.0, 0.82], // Humboldt Seabird Upwelling (Guanay Cormorants, Peruvian Boobies)
+  [-18.0, 64.5, 14.0, 6.0, 0.72],  // Iceland / North Atlantic Cliffs (Puffins, Gannets, Murres)
+  [-38.0, -54.0, 28.0, 7.0, 0.84], // South Georgia / Southern Ocean Albatross & Penguin Belt
+  [168.0, -50.0, 24.0, 7.5, 0.82]  // Subantarctic Islands (Wandering & Royal Albatrosses)
+];
+
+// 2. MAMMALS (Mammalia) — East African Savanna, Congo, Amazon, Sundaland, Madagascar Lemurs, Marine Mammals
+const MAMMAL_HOTSPOTS = [
+  [35.0, -2.5, 9.0, 11.0, 0.98],   // East African Rift / Serengeti / Albertine (highest megafauna density!)
+  [21.0, 0.0, 12.0, 7.2, 0.95],    // Congo Basin (Gorillas, Bonobos, Okapi, Forest Elephants)
+  [-63.0, -4.5, 15.0, 9.5, 0.96],  // Amazon Basin (Bats, Monkeys, Jaguar, Giant Otter)
+  [-75.5, -3.0, 6.5, 12.0, 0.91],  // Tropical Andes (Spectacled Bear, Mountain Tapir)
+  [114.0, 1.0, 10.5, 7.5, 0.94],   // Borneo / Sumatra (Orangutan, Clouded Leopard, Sun Bear)
+  [47.5, -18.8, 3.6, 6.5, 0.93],   // Madagascar (100% endemic Lemurs & Fossa)
+  [88.0, 25.5, 12.0, 6.0, 0.90],   // Eastern Himalaya / India / Indochina (Tiger, Elephant, Red Panda)
+  [76.0, 12.5, 4.5, 6.5, 0.84],    // Western Ghats
+  [-86.0, 12.0, 8.0, 6.5, 0.86],   // Mesoamerica
+  [26.0, -24.0, 9.0, 8.5, 0.82],   // Southern African Savanna (Kruger / Okavango)
+  [145.0, -24.0, 10.0, 10.0, 0.74],// Eastern Australia Marsupials (Koala, Kangaroos, Platypus)
+  // Marine Mammals (Whales, Dolphins, Pinnipeds)
+  [-168.0, 56.0, 22.0, 8.0, 0.82], // Bering Sea / North Pacific Whales & Sea Otters
+  [-116.0, 28.0, 9.0, 11.0, 0.84], // California / Baja Gray & Blue Whale Corridor
+  [-28.0, 39.0, 14.0, 8.5, 0.76],  // Azores / North Atlantic Sperm & Fin Whales
+  [-62.0, -56.0, 26.0, 8.0, 0.82]  // Antarctic Peninsula Krill & Humpback/Blue Whale Feeding Grounds
+];
+
+// 3. REPTILES & AMPHIBIANS (Herpetofauna) — Amazon/Chocó Frogs, Australia Reptiles, Madagascar Chameleons
+const HERP_HOTSPOTS = [
+  [-74.5, -2.5, 9.5, 11.0, 0.99],  // Western Amazon / Ecuador / Chocó (world #1 amphibian & poison-dart frog peak!)
+  [-60.0, -4.5, 14.0, 8.5, 0.94],  // Central Amazon (Anacondas, Caimans, Tree Frogs)
+  [-44.0, -19.0, 6.0, 8.0, 0.91],  // Atlantic Forest Amphibians
+  [-84.0, 11.0, 7.5, 6.0, 0.92],   // Mesoamerica (Red-eyed Tree Frogs, Pit Vipers)
+  [47.5, -18.8, 3.8, 6.8, 0.97],   // Madagascar (Chameleons, Leaf-tailed Geckos, Mantella Frogs!)
+  [134.0, -23.0, 16.0, 11.0, 0.94],// Australia (world #1 reptile richness — thrives even in arid Outback!)
+  [114.0, 0.5, 11.0, 7.5, 0.93],   // Borneo / Sumatra / Sunda (Flying Dragons, Pythons)
+  [141.0, -5.0, 9.5, 5.5, 0.91],   // New Guinea Frogs & Monitors
+  [76.0, 12.0, 3.8, 6.5, 0.92],    // Western Ghats (Purple Frog, Bush Frogs)
+  [22.0, 0.0, 11.0, 7.0, 0.84],    // Congo & West Africa
+  [-75.0, 20.0, 9.0, 4.5, 0.88],   // Caribbean Anoles & Coquí Frogs
+  [22.0, -30.0, 10.0, 7.5, 0.78],  // Southern Africa Reptiles
+  [15.0, 40.0, 16.0, 5.5, 0.70]    // Mediterranean Lizards, Tortoises & Salamanders
+];
+
+// Regional indicator species shown in Telemetry per taxon
+const REGION_SPECIES = {
+  'Amazonas-Becken':       { all: ['Aras · Jaguar · Pfeilgiftfrosch', 'Macaws · Jaguar · Dart Frogs'], birds: ['Scharlachara · Harpyie · Tukan', 'Scarlet Macaw · Harpy Eagle · Toucan'], mammals: ['Jaguar · Riesenotter · Kapuziner', 'Jaguar · Giant Otter · Capuchin'], herps: ['Pfeilgiftfrosch · Anakonda · Kaiman', 'Poison Dart Frog · Anaconda · Caiman'], marine: ['Flussdelfin (Boto) · Süßwasserrochen', 'Amazon River Dolphin · Freshwater Rays'] },
+  'Zentralanden':          { all: ['Andenkondor · Brillenbär · Kolibris', 'Andean Condor · Spectacled Bear · Hummingbirds'], birds: ['Schwertkolibri · Andenkondor · Tangaren', 'Sword-billed Hummingbird · Condor · Tanagers'], mammals: ['Brillenbär · Bergtapir · Vikunja', 'Spectacled Bear · Mountain Tapir · Vicuña'], herps: ['Anden-Glasfrösche · Berg-Anolis', 'Andean Glass Frogs · Mountain Anoles'], marine: ['Humboldt-Pinguin · Seelöwe', 'Humboldt Penguin · Sea Lion'] },
+  'Nordanden · Chocó':     { all: ['Kolibris · Brillenbär · Glasfrösche', 'Hummingbirds · Spectacled Bear · Glass Frogs'], birds: ['>1.900 Vogelarten · Andenfelsenhahn · Quetzal', '>1,900 Bird Species · Cock-of-the-Rock · Quetzal'], mammals: ['Brillenbär · Wollaffe · Ozelot', 'Spectacled Bear · Woolly Monkey · Ocelot'], herps: ['Goldener Pfeilgiftfrosch · Glasfrösche', 'Golden Poison Frog · Glass Frogs'], marine: ['Buckelwal-Kinderstube · Hammerhai', 'Humpback Nursery · Hammerhead'] },
+  'Madagaskar':            { all: ['Katta-Lemur · Pantherchamäleon · Vangas', 'Ring-tailed Lemur · Chameleon · Vangas'], birds: ['Sichelvanga · Erdracken · Seidenkuckuck', 'Sickle-billed Vanga · Ground-Rollers · Couas'], mammals: ['Katta · Indri · Fossa (100% endemisch)', 'Ring-tailed Lemur · Indri · Fossa (100% endemic)'], herps: ['Pantherchamäleon · Blattschwanzgecko · Mantella', 'Panther Chameleon · Leaf-tailed Gecko · Mantella'], marine: ['Quastenflosser · Korallenriffe · Buckelwal', 'Coelacanth · Coral Reefs · Humpback Whale'] },
+  'Himalaya-Flanke':       { all: ['Schneeleopard · Roter Panda · Glanzfasan', 'Snow Leopard · Red Panda · Monal'], birds: ['Himalaja-Glanzfasan · Satyrtragopan · Bartgeier', 'Himalayan Monal · Satyr Tragopan · Bearded Vulture'], mammals: ['Roter Panda · Schneeleopard · Takin', 'Red Panda · Snow Leopard · Takin'], herps: ['Himalaya-Grubenotter · Berg-Kröten', 'Himalayan Pit Viper · Mountain Toads'], marine: ['Hochgebirgs-Endemiten (terrestrisch)', 'High-Mountain Endemics (terrestrial)'] },
+  'Korallendreieck':       { all: ['Paradiesvögel · Steinkorallen · Mantarochen', 'Birds-of-Paradise · Stony Corals · Mantas'], birds: ['Paradiesvögel · Nashornvogel · Kronentaube', 'Birds-of-Paradise · Hornbill · Crowned Pigeon'], mammals: ['Dugong · Zwergpottwal · Baumkänguru', 'Dugong · Pygmy Sperm Whale · Tree Kangaroo'], herps: ['Komodowaran · Seeschlangen · Meeresschildkröte', 'Komodo Dragon · Sea Snakes · Sea Turtles'], marine: ['>600 Korallenarten · >2.000 Rifffische · Walhai', '>600 Coral Species · >2,000 Reef Fish · Whale Shark'] },
+  'Great Barrier Reef':    { all: ['Grüne Meeresschildkröte · Clownfisch · Dugong', 'Green Sea Turtle · Clownfish · Dugong'], birds: ['Fregattvogel · Noddiseeschwalbe · Seeadler', 'Frigatebird · Black Noddy · Sea Eagle'], mammals: ['Dugong · Zwergwal · Buckelwal', 'Dugong · Minke Whale · Humpback Whale'], herps: ['Oliv-Seeschlange · Suppenschildkröte', 'Olive Sea Snake · Green Turtle'], marine: ['Acropora-Korallen · Riesenmuschel · Mantarochen', 'Acropora Corals · Giant Clam · Manta Ray'] },
+  'Galápagos-Archipel':    { all: ['Meerechse · Blaufußtölpel · Riesenschildkröte', 'Marine Iguana · Blue-footed Booby · Tortoise'], birds: ['Darwinfinken · Blaufußtölpel · Galápagos-Pinguin', 'Darwin’s Finches · Blue-footed Booby · Penguin'], mammals: ['Galápagos-Seelöwe · Seebär · Orca', 'Galápagos Sea Lion · Fur Seal · Orca'], herps: ['Meerechse · Galápagos-Riesenschildkröte', 'Marine Iguana · Giant Tortoise'], marine: ['Hammerhai-Schulen · Walhai · Endemische Fische', 'Hammerhead Schools · Whale Shark · Endemic Fish'] },
+  'Ostafrikanisches Rift': { all: ['Löwe · Gorilla · Kronenkranich', 'Lion · Gorilla · Crowned Crane'], birds: ['Schuhschnabel · Flamingos · Kronenkranich', 'Shoebill · Flamingos · Crowned Crane'], mammals: ['Afrik. Elefant · Berggorilla · Gepard', 'African Elephant · Mountain Gorilla · Cheetah'], herps: ['Dreihornchamäleon · Schwarze Mamba', 'Jackson’s Chameleon · Black Mamba'], marine: ['Buntbarsche (Rift-Seen, >1.000 Arten)', 'Rift Lake Cichlids (>1,000 species)'] },
+  'Kongobecken':           { all: ['Flachlandgorilla · Okapi · Graupapagei', 'Lowland Gorilla · Okapi · Grey Parrot'], birds: ['Graupapagei · Kongopfau · Riesenturako', 'African Grey Parrot · Congo Peafowl · Turaco'], mammals: ['Bonobo · Westl. Gorilla · Okapi · Waldelefant', 'Bonobo · Western Gorilla · Okapi · Forest Elephant'], herps: ['Goliathfrosch · Gabunviper · Zwergkrokodil', 'Goliath Frog · Gaboon Viper · Dwarf Crocodile'], marine: ['Kongo-Flussfische · Seekuh', 'Congo River Fish · West African Manatee'] },
+  'Australien':            { all: ['Känguru · Dornenteufel · Gelbhaubenkakadu', 'Kangaroo · Thorny Devil · Cockatoo'], birds: ['Gelbhaubenkakadu · Kookaburra · Prachtstaffelschwanz', 'Sulphur-crested Cockatoo · Kookaburra · Fairywren'], mammals: ['Koala · Rotes Riesenkänguru · Schnabeltier', 'Koala · Red Kangaroo · Platypus'], herps: ['Dornenteufel · Kragenechse · Inlandtaipan (#1 weltweit)', 'Thorny Devil · Frilled Lizard · Taipan (#1 globally)'], marine: ['Fetzenfisch · Weißer Hai · Riffkorallen', 'Leafy Seadragon · Great White · Reef Corals'] },
+  'Karibisches Riff':      { all: ['Hirschhornkoralle · Seekuh · Todi', 'Staghorn Coral · Manatee · Tody'], birds: ['Bienenelfe · Jamaika-Todi · Fregattvogel', 'Bee Hummingbird · Tody · Frigatebird'], mammals: ['Karibik-Manati · Buckelwal · Fledermäuse', 'West Indian Manatee · Humpback · Bats'], herps: ['Anolis-Echsen · Coquí-Frosch · Nashornleguan', 'Anole Lizards · Coquí Frog · Rhinoceros Iguana'], marine: ['Hirschhornkoralle · Ammenhai · Karettschildkröte', 'Staghorn Coral · Nurse Shark · Hawksbill Turtle'] },
+  'Rotes Meer':            { all: ['Endemische Rifffische · Dugong · Fischadler', 'Endemic Reef Fish · Dugong · Osprey'], birds: ['Weißaugenmöwe · Fischadler · Zugvogel-Engpass', 'White-eyed Gull · Osprey · Migration Bottleneck'], mammals: ['Dugong · Spinnerdelfin · Nubischer Steinbock', 'Dugong · Spinner Dolphin · Nubian Ibex'], herps: ['Karettschildkröte · Wüstengecko', 'Hawksbill Turtle · Desert Gecko'], marine: ['Wärmeresistente Korallen · >15% endemische Fische', 'Heat-tolerant Corals · >15% Endemic Fish'] },
+  'Alpen':                 { all: ['Steinbock · Bartgeier · Alpensalamander', 'Ibex · Bearded Vulture · Alpine Salamander'], birds: ['Bartgeier · Steinadler · Mauerläufer', 'Bearded Vulture · Golden Eagle · Wallcreeper'], mammals: ['Alpensteinbock · Gämse · Murmeltier', 'Alpine Ibex · Chamois · Marmot'], herps: ['Alpensalamander · Kreuzotter · Bergmolch', 'Alpine Salamander · Adder · Alpine Newt'], marine: ['Gletscherbäche & Gebirgsseen', 'Glacial Streams & Alpine Lakes'] }
+};
+
+// Synthesize high-resolution 1280x640 float32 terrestrial + bathymetric + multi-taxon biodiversity raster
+function buildEarthData() {
+  const count = GRID_W * GRID_H;
+  const geoRGBA  = new Float32Array(count * 4); // R: sqrtLandElev, G: landMask, B: richness, A: endemism (32-bit float!)
+  const divRGBA  = new Float32Array(count * 4); // R: divergence, G: aridity(land)/bathyNorm(ocean), B: bioRelief, A: 1.0
+  const taxaRGBA = new Float32Array(count * 4); // R: birds, G: mammals, B: herps, A: marine
+
+  const rawLand    = new Float32Array(count);
+  const rawElev    = new Float32Array(count);
+  const rawBathy   = new Float32Array(count);
+  const rawRich    = new Float32Array(count);
+  const rawEnd     = new Float32Array(count);
+  const rawDiv     = new Float32Array(count);
+  const rawArid    = new Float32Array(count);
+  const rawBirds   = new Float32Array(count);
+  const rawMammals = new Float32Array(count);
+  const rawHerps   = new Float32Array(count);
+  const rawMarine  = new Float32Array(count);
+
+  // Pass 1: Landmask rasterization with fine fractal coastline detail
+  for (let row = 0; row < GRID_H; row++) {
+    const lat = (row / (GRID_H - 1)) * 180 - 90;
+    const latRad = lat * Math.PI / 180;
+    const cosLat = Math.cos(latRad);
+    const sinLat = Math.sin(latRad);
+
+    for (let col = 0; col < GRID_W; col++) {
+      const idx = row * GRID_W + col;
+      const lon = (col / GRID_W) * 360 - 180;
+      const lonRad = lon * Math.PI / 180;
+
+      const sx = cosLat * Math.cos(lonRad);
+      const sy = sinLat;
+      const sz = cosLat * Math.sin(lonRad);
+
+      const coastWarpLon = (fbm3(sx * 4.4 + 4.1, sy * 4.4, sz * 4.4, 3) - 0.5) * 3.1;
+      const coastWarpLat = (fbm3(sx * 4.4, sy * 4.4 + 7.3, sz * 4.4, 3) - 0.5) * 2.4;
+      const wLon = lon + coastWarpLon;
+      const wLat = clamp(lat + coastWarpLat, -89.5, 89.5);
+
+      let isLand = 0;
+      for (let p = 0; p < LAND_BBOX.length; p++) {
+        const b = LAND_BBOX[p];
+        if (wLat < b.minY || wLat > b.maxY || wLon < b.minX || wLon > b.maxX) continue;
+        if (pointInPoly(wLon, wLat, b.poly)) {
+          isLand = 1;
+          break;
+        }
+      }
+      rawLand[idx] = isLand;
+    }
+  }
+
+  // Pass 1b: Fast separable blur of rawLand to compute continental shelf proximity (for bathymetry + coastal marine bio)
+  const shelfTmp = new Float32Array(count);
+  const shelfMask = new Float32Array(count);
+  const shelfR = 11;
+  for (let row = 0; row < GRID_H; row++) {
+    const base = row * GRID_W;
+    let acc = 0;
+    for (let k = -shelfR; k <= shelfR; k++) acc += rawLand[base + ((k + GRID_W) % GRID_W)];
+    const inv = 1 / (shelfR * 2 + 1);
+    for (let col = 0; col < GRID_W; col++) {
+      shelfTmp[base + col] = acc * inv;
+      const outC = (col - shelfR + GRID_W) % GRID_W;
+      const inC  = (col + shelfR + 1) % GRID_W;
+      acc += rawLand[base + inC] - rawLand[base + outC];
+    }
+  }
+  const shelfRV = 6;
+  for (let col = 0; col < GRID_W; col++) {
+    let acc = 0;
+    for (let k = -shelfRV; k <= shelfRV; k++) acc += shelfTmp[clamp(k, 0, GRID_H - 1) * GRID_W + col];
+    const inv = 1 / (shelfRV * 2 + 1);
+    for (let row = 0; row < GRID_H; row++) {
+      shelfMask[row * GRID_W + col] = acc * inv;
+      const outR = clamp(row - shelfRV, 0, GRID_H - 1);
+      const inR  = clamp(row + shelfRV + 1, 0, GRID_H - 1);
+      acc += shelfTmp[inR * GRID_W + col] - shelfTmp[outR * GRID_W + col];
+    }
+  }
+
+  // Pass 2: Evaluate detailed terrestrial topography, ocean bathymetry, terrestrial & marine biodiversity
+  for (let row = 0; row < GRID_H; row++) {
+    const lat = (row / (GRID_H - 1)) * 180 - 90;
+    const latRad = lat * Math.PI / 180;
+    const cosLat = Math.cos(latRad);
+    const sinLat = Math.sin(latRad);
+    const absLat = Math.abs(lat);
+    const latRichBase = Math.pow(Math.max(0, Math.cos(latRad * 1.12)), 1.5);
+    const polarCutoff = 1.0 - smoothstep(58, 76, absLat);
+    const marineLatFactor = 0.28 + 0.72 * Math.pow(Math.max(0, Math.cos(latRad * 1.04)), 1.15);
+
+    for (let col = 0; col < GRID_W; col++) {
+      const idx = row * GRID_W + col;
+      const lon = (col / GRID_W) * 360 - 180;
+      const lonRad = lon * Math.PI / 180;
+
+      const sx = cosLat * Math.cos(lonRad);
+      const sy = sinLat;
+      const sz = cosLat * Math.sin(lonRad);
+
+      const isLand = rawLand[idx];
+      const microNoise = fbm3(sx * 12.0 + 1.2, sy * 12.0 + 2.4, sz * 12.0, 4);
+      const ridgeNoise = ridged3(sx * 15.0 + 5.7, sy * 15.0, sz * 15.0 + 3.1, 3);
+
+      let elev = 0;
+      let bathyNorm = 0.25;
+      let richness = 0;
+      let endemism = 0;
+      let aridity = 0;
+
+      if (isLand > 0.5) {
+        elev = 110 + microNoise * 490;
+
+        for (let m = 0; m < MOUNT_BBOX.length; m++) {
+          const ch = MOUNT_BBOX[m];
+          if (lat < ch.minY || lat > ch.maxY || lon < ch.minX || lon > ch.maxX) continue;
+          const d = distToPolyline(lon, lat, ch.pts);
+          if (d < ch.width * 3.0) {
+            const falloff = Math.exp(-(d * d) / (ch.width * ch.width));
+            const peakDetail = 0.58 + 0.64 * ridgeNoise;
+            elev = Math.max(elev, elev * 0.35 + ch.peak * falloff * peakDetail);
+          }
+        }
+
+        for (let k = 0; k < PLATEAUS.length; k++) {
+          const pl = PLATEAUS[k];
+          const g = gaussian2D(lon, lat, pl[0], pl[1], pl[2], pl[3]);
+          if (g > 0.04) {
+            const pElev = pl[4] * smoothstep(0.05, 0.72, g) * (0.85 + 0.26 * microNoise);
+            elev = Math.max(elev, pElev);
+          }
+        }
+
+        const amazonFlat = gaussian2D(lon, lat, -61.5, -3.5, 11.5, 6.2);
+        if (amazonFlat > 0.15) {
+          elev = lerp(elev, 85 + microNoise * 145, smoothstep(0.15, 0.75, amazonFlat));
+        }
+        const congoFlat = gaussian2D(lon, lat, 20.5, 0.0, 7.0, 5.2);
+        if (congoFlat > 0.2) {
+          elev = lerp(elev, 340 + microNoise * 190, smoothstep(0.2, 0.78, congoFlat));
+        }
+        elev = clamp(elev, 10, MAX_ELEV_M);
+
+        for (let a = 0; a < ARID_ZONES.length; a++) {
+          const az = ARID_ZONES[a];
+          aridity = Math.max(aridity, az[4] * gaussian2D(lon, lat, az[0], az[1], az[2], az[3]));
+        }
+        aridity = clamp(aridity * (0.86 + 0.28 * microNoise), 0, 1);
+
+        richness = (0.16 + 0.54 * latRichBase) * polarCutoff * (1.0 - aridity * 0.92);
+        endemism = (0.10 + 0.28 * latRichBase) * polarCutoff * (1.0 - aridity * 0.85);
+
+        for (let h = 0; h < BIO_HOTSPOTS.length; h++) {
+          const hs = BIO_HOTSPOTS[h];
+          const g = gaussian2D(lon, lat, hs[0], hs[1], hs[2], hs[3]);
+          if (g > 0.02) {
+            richness = Math.max(richness, hs[4] * Math.pow(g, 0.62) * (1.0 - aridity * 0.65));
+            endemism = Math.max(endemism, hs[5] * Math.pow(g, 0.68) * (1.0 - aridity * 0.55));
+          }
+        }
+
+        const flankBell = Math.exp(-Math.pow((elev - 1900) / 1050, 2));
+        const tropicalFactor = 1.0 - smoothstep(26, 48, absLat);
+        richness += flankBell * 0.24 * tropicalFactor * (1.0 - aridity * 0.85);
+        endemism += flankBell * 0.28 * (0.45 + 0.55 * tropicalFactor) * (1.0 - aridity * 0.8);
+
+        const nivalDrop = 1.0 - smoothstep(3750, 5850, elev);
+        richness *= nivalDrop;
+        endemism *= (0.12 + 0.88 * nivalDrop);
+
+        const patch = 0.80 + 0.36 * fbm3(sx * 16.0 + 9.2, sy * 16.0, sz * 16.0 + 4.4, 3);
+        richness = clamp(richness * patch, 0, 1);
+        endemism = clamp(endemism * (0.84 + 0.30 * ridgeNoise), 0, 1);
+      } else {
+        // OCEAN BATHYMETRY & MARINE BIODIVERSITY / ENDEMISM
+        const shelf = smoothstep(0.02, 0.62, shelfMask[idx]);
+        let depthM = lerp(-4750, -320, shelf) + (microNoise - 0.5) * 950;
+        let ridgeBio = 0;
+
+        // Mid-ocean ridges & seamount chains
+        for (let r = 0; r < RIDGE_BBOX.length; r++) {
+          const rd = RIDGE_BBOX[r];
+          if (lat < rd.minY || lat > rd.maxY || lon < rd.minX || lon > rd.maxX) continue;
+          const d = distToPolyline(lon, lat, rd.pts);
+          if (d < rd.width * 3.0) {
+            const falloff = Math.exp(-(d * d) / (rd.width * rd.width));
+            const ridgeProfile = falloff * (0.55 + 0.65 * ridgeNoise);
+            depthM += rd.rise * ridgeProfile;
+            ridgeBio = Math.max(ridgeBio, rd.bio * falloff * (0.72 + 0.42 * ridgeNoise));
+          }
+        }
+
+        elev = clamp(depthM, -MAX_DEPTH_M, -45);
+        bathyNorm = clamp((elev + MAX_DEPTH_M) / MAX_DEPTH_M, 0, 1);
+
+        // Baseline coastal shelf & pelagic productivity
+        const marinePatch = 0.78 + 0.42 * fbm3(sx * 14.0 + 3.3, sy * 14.0 + 1.9, sz * 14.0, 3);
+        const shelfBio = shelf * (0.34 + 0.46 * marineLatFactor) * (1.0 - smoothstep(66, 82, absLat));
+        const southernFront = Math.exp(-Math.pow((lat + 54) / 7.5, 2)) * 0.44;
+        const equatorialCurrent = Math.exp(-Math.pow(lat / 10.0, 2)) * 0.24 * (0.5 + 0.5 * ridgeNoise);
+
+        richness = Math.max(shelfBio, ridgeBio * 0.92, southernFront, equatorialCurrent);
+        endemism = Math.max(shelfBio * 0.58, ridgeBio * 1.06, southernFront * 0.72);
+
+        // 18 Marine Biodiversity & Reef Hotspots (Coral Triangle, GBR, Caribbean, Red Sea, Galápagos, etc.)
+        for (let mh = 0; mh < MARINE_HOTSPOTS.length; mh++) {
+          const hs = MARINE_HOTSPOTS[mh];
+          const g = gaussian2D(lon, lat, hs[0], hs[1], hs[2], hs[3]);
+          if (g > 0.025) {
+            const shape = Math.pow(g, 0.66);
+            richness = Math.max(richness, hs[4] * shape);
+            endemism = Math.max(endemism, hs[5] * Math.pow(g, 0.72));
+          }
+        }
+
+        richness = clamp(richness * marinePatch, 0, 1);
+        endemism = clamp(endemism * (0.82 + 0.34 * ridgeNoise), 0, 1);
+      }
+
+      rawElev[idx] = elev;
+      rawBathy[idx] = bathyNorm;
+      rawArid[idx] = aridity;
+      rawRich[idx] = richness;
+      rawEnd[idx] = endemism;
+
+      // Compute Taxon-Specific Layers (Birds, Mammals, Herps, Marine)
+      let birds = 0, mammals = 0, herps = 0, marine = 0;
+
+      if (isLand > 0.5) {
+        const nivalDrop = 1.0 - smoothstep(3750, 5850, elev);
+        const birdElevBoost = Math.exp(-Math.pow((elev - 1650) / 1150, 2)) * 0.28 * (1.0 - aridity * 0.8);
+        birds   = richness * 0.62 + birdElevBoost;
+        mammals = richness * 0.58 * (1.0 - smoothstep(4200, 6100, elev));
+        // Reptiles thrive in warm arid zones too (e.g. Australia, SW US, Sahara fringes), amphibians peak in wet tropics
+        const warmFactor = 1.0 - smoothstep(30, 56, absLat);
+        herps   = richness * 0.65 * warmFactor + aridity * 0.24 * warmFactor * (1.0 - smoothstep(2400, 4200, elev));
+        marine  = 0.0;
+
+        for (let i = 0; i < BIRD_HOTSPOTS.length; i++) {
+          const h = BIRD_HOTSPOTS[i];
+          const g = gaussian2D(lon, lat, h[0], h[1], h[2], h[3]);
+          if (g > 0.03) birds = Math.max(birds, h[4] * Math.pow(g, 0.66) * (1.0 - aridity * 0.55) * nivalDrop);
+        }
+        for (let i = 0; i < MAMMAL_HOTSPOTS.length; i++) {
+          const h = MAMMAL_HOTSPOTS[i];
+          const g = gaussian2D(lon, lat, h[0], h[1], h[2], h[3]);
+          if (g > 0.03) mammals = Math.max(mammals, h[4] * Math.pow(g, 0.68) * (1.0 - aridity * 0.52) * nivalDrop);
+        }
+        for (let i = 0; i < HERP_HOTSPOTS.length; i++) {
+          const h = HERP_HOTSPOTS[i];
+          const g = gaussian2D(lon, lat, h[0], h[1], h[2], h[3]);
+          if (g > 0.03) herps = Math.max(herps, h[4] * Math.pow(g, 0.66) * (1.0 - smoothstep(3000, 4800, elev)));
+        }
+
+        birds   = clamp(birds * (0.86 + 0.28 * ridgeNoise), 0, 1);
+        mammals = clamp(mammals * (0.86 + 0.26 * microNoise), 0, 1);
+        herps   = clamp(herps * (0.85 + 0.30 * ridgeNoise), 0, 1);
+      } else {
+        marine = richness;
+        // Pelagic seabirds (albatrosses, penguins, puffins, boobies) & marine mammals (whales, dolphins, seals)
+        birds   = richness * 0.26;
+        mammals = richness * 0.24;
+        herps   = richness * 0.14 * (1.0 - smoothstep(26, 40, absLat)); // sea turtles & sea snakes in tropics
+
+        for (let i = 16; i < BIRD_HOTSPOTS.length; i++) {
+          const h = BIRD_HOTSPOTS[i];
+          const g = gaussian2D(lon, lat, h[0], h[1], h[2], h[3]);
+          if (g > 0.03) birds = Math.max(birds, h[4] * Math.pow(g, 0.72));
+        }
+        for (let i = 11; i < MAMMAL_HOTSPOTS.length; i++) {
+          const h = MAMMAL_HOTSPOTS[i];
+          const g = gaussian2D(lon, lat, h[0], h[1], h[2], h[3]);
+          if (g > 0.03) mammals = Math.max(mammals, h[4] * Math.pow(g, 0.72));
+        }
+
+        birds   = clamp(birds * (0.84 + 0.30 * microNoise), 0, 1);
+        mammals = clamp(mammals * (0.84 + 0.30 * microNoise), 0, 1);
+        herps   = clamp(herps, 0, 0.55);
+      }
+
+      rawBirds[idx]   = birds;
+      rawMammals[idx] = mammals;
+      rawHerps[idx]   = herps;
+      rawMarine[idx]  = marine;
+
+      // Bio-Topographic Divergence (includes marine reef/upwelling surprises over flat abyssal/shelf floors!)
+      const posElevNorm = Math.max(0, elev) / MAX_ELEV_M;
+      const flatBioMismatch = richness * (1.0 - smoothstep(0.03, 0.26, posElevNorm));
+      const endemismSurprise = Math.pow(endemism, 1.42) * (0.48 + 0.52 * (1.0 - smoothstep(0.28, 0.62, posElevNorm)));
+      rawDiv[idx] = clamp(Math.max(flatBioMismatch * 0.92, endemismSurprise * 1.08), 0, 1);
+    }
+  }
+
+  // Pass 3: 2-pass Gaussian smoothing for zero-staircase coastlines & float32 precision packing
+  function blur3x3(src, dst) {
+    for (let row = 0; row < GRID_H; row++) {
+      const r0 = Math.max(0, row - 1);
+      const r2 = Math.min(GRID_H - 1, row + 1);
+      const rowOff = row * GRID_W, r0Off = r0 * GRID_W, r2Off = r2 * GRID_W;
+      for (let col = 0; col < GRID_W; col++) {
+        const c0 = (col - 1 + GRID_W) % GRID_W;
+        const c2 = (col + 1) % GRID_W;
+        dst[rowOff + col] = (
+          src[r0Off + c0] + src[r0Off + col] * 2 + src[r0Off + c2] +
+          src[rowOff + c0] * 2 + src[rowOff + col] * 4 + src[rowOff + c2] * 2 +
+          src[r2Off + c0] + src[r2Off + col] * 2 + src[r2Off + c2]
+        ) * 0.0625;
+      }
+    }
+  }
+
+  const tmpBuf     = new Float32Array(count);
+  const smoothLand = new Float32Array(count);
+  const smoothElev = new Float32Array(count);
+  const smoothBioH = new Float32Array(count);
+
+  blur3x3(rawLand, tmpBuf);
+  blur3x3(tmpBuf, smoothLand);
+
+  blur3x3(rawElev, tmpBuf);
+  blur3x3(tmpBuf, smoothElev);
+
+  for (let i = 0; i < count; i++) tmpBuf[i] = Math.max(rawRich[i], rawEnd[i] * 0.96);
+  blur3x3(tmpBuf, smoothBioH);
+
+  for (let idx = 0; idx < count; idx++) {
+    const landElevNorm = Math.max(0, smoothElev[idx]) / MAX_ELEV_M;
+    const sqrtElev = Math.sqrt(clamp(landElevNorm, 0, 1));
+    const p4 = idx * 4;
+    geoRGBA[p4]     = sqrtElev;
+    geoRGBA[p4 + 1] = clamp(smoothLand[idx], 0, 1);
+    geoRGBA[p4 + 2] = clamp(rawRich[idx], 0, 1);
+    geoRGBA[p4 + 3] = clamp(rawEnd[idx], 0, 1);
+
+    divRGBA[p4]     = clamp(rawDiv[idx], 0, 1);
+    const gChannel  = rawLand[idx] > 0.5 ? rawArid[idx] : rawBathy[idx];
+    divRGBA[p4 + 1] = clamp(gChannel, 0, 1);
+    divRGBA[p4 + 2] = clamp(smoothBioH[idx], 0, 1);
+    divRGBA[p4 + 3] = 1.0;
+
+    taxaRGBA[p4]     = clamp(rawBirds[idx], 0, 1);
+    taxaRGBA[p4 + 1] = clamp(rawMammals[idx], 0, 1);
+    taxaRGBA[p4 + 2] = clamp(rawHerps[idx], 0, 1);
+    taxaRGBA[p4 + 3] = clamp(rawMarine[idx], 0, 1);
+  }
+
+  function sampleAt(lat, lon) {
+    const cLat = clamp(lat, -89.9, 89.9);
+    let nLon = ((lon + 180) % 360 + 360) % 360;
+    const fx = (nLon / 360) * GRID_W;
+    const fy = ((cLat + 90) / 180) * (GRID_H - 1);
+
+    const x0 = Math.floor(fx) % GRID_W;
+    const x1 = (x0 + 1) % GRID_W;
+    const y0 = clamp(Math.floor(fy), 0, GRID_H - 1);
+    const y1 = clamp(y0 + 1, 0, GRID_H - 1);
+    const tx = fx - Math.floor(fx);
+    const ty = fy - y0;
+
+    const bilerp = (arr) => {
+      const v00 = arr[y0 * GRID_W + x0];
+      const v10 = arr[y0 * GRID_W + x1];
+      const v01 = arr[y1 * GRID_W + x0];
+      const v11 = arr[y1 * GRID_W + x1];
+      return lerp(lerp(v00, v10, tx), lerp(v01, v11, tx), ty);
+    };
+
+    const land = bilerp(smoothLand);
+    const elevM = Math.round(bilerp(smoothElev));
+    const bathy = bilerp(rawBathy);
+    const richness = bilerp(rawRich);
+    const endemism = bilerp(rawEnd);
+    const divergence = bilerp(rawDiv);
+    const birds = bilerp(rawBirds);
+    const mammals = bilerp(rawMammals);
+    const herps = bilerp(rawHerps);
+    const marine = bilerp(rawMarine);
+    return { land, elevM, bathy, richness, endemism, divergence, birds, mammals, herps, marine };
+  }
+
+  function findRegionName(lat, lon, lang) {
+    let best = null, bestD = 1e9;
+    for (let i = 0; i < NAMED_REGIONS.length; i++) {
+      const rg = NAMED_REGIONS[i];
+      let dl = lon - rg.lon;
+      if (dl > 180) dl -= 360;
+      if (dl < -180) dl += 360;
+      const d = Math.hypot(dl * Math.cos(lat * Math.PI / 180), lat - rg.lat);
+      if (d < rg.r && d < bestD) {
+        bestD = d;
+        best = rg;
+      }
+    }
+    if (best) return lang === 'en' ? best.en : best.de;
+    const s = sampleAt(lat, lon);
+    if (s.land < 0.35) {
+      if (lon > -70 && lon < 20) return lang === 'en' ? 'Atlantic Ocean' : 'Atlantischer Ozean';
+      if (lon >= 20 && lon < 120 && lat < 30) return lang === 'en' ? 'Indian Ocean' : 'Indischer Ozean';
+      if (lat < -58) return lang === 'en' ? 'Southern Ocean' : 'Südlicher Ozean';
+      return lang === 'en' ? 'Pacific Ocean' : 'Pazifischer Ozean';
+    }
+    return lang === 'en' ? 'Continental Zone' : 'Kontinentalzone';
+  }
+
+  function findIndicatorSpecies(lat, lon, taxon, lang) {
+    const deRegion = findRegionName(lat, lon, 'de');
+    const entry = REGION_SPECIES[deRegion];
+    const langIdx = lang === 'en' ? 1 : 0;
+    if (entry && entry[taxon]) return entry[taxon][langIdx];
+    const s = sampleAt(lat, lon);
+    const isOcean = s.land < 0.35;
+    if (taxon === 'birds') {
+      if (isOcean) return lang === 'en' ? 'Albatrosses · Petrels · Shearwaters' : 'Albatrosse · Sturmvögel · Tölpel';
+      return lang === 'en' ? 'Regional Songbirds · Raptors · Migratory Birds' : 'Singvögel · Greifvögel · Zugvögel';
+    }
+    if (taxon === 'mammals') {
+      if (isOcean) return lang === 'en' ? 'Baleen Whales · Dolphins · Beaked Whales' : 'Bartenwale · Delfine · Schnabelwale';
+      return lang === 'en' ? 'Bats · Rodents · Regional Carnivores' : 'Fledermäuse · Nagetiere · Raubtiere';
+    }
+    if (taxon === 'herps') {
+      if (isOcean) return lang === 'en' ? 'Sea Turtles · Pelagic Sea Snakes' : 'Meeresschildkröten · Seeschlangen';
+      return lang === 'en' ? 'Tree Frogs · Lizards · Regional Snakes' : 'Laubfrösche · Echsen · Schlangen';
+    }
+    if (taxon === 'marine') {
+      if (isOcean) return lang === 'en' ? 'Pelagic Fish · Reef Corals · Plankton' : 'Pelagische Fische · Korallen · Plankton';
+      return lang === 'en' ? 'Inland / Terrestrial Zone' : 'Binnenland / Terrestrische Zone';
+    }
+    return isOcean
+      ? (lang === 'en' ? 'Marine Shelf & Pelagic Ecosystems' : 'Marine Schelf- & Pelagial-Ökosysteme')
+      : (lang === 'en' ? 'Multi-Taxon Terrestrial Biome' : 'Terrestrisches Gesamt-Biom');
+  }
+
+  return { geoRGBA, divRGBA, taxaRGBA, sampleAt, findRegionName, findIndicatorSpecies };
+}
+
+// Render delicate topographic contour lines onto the #bg-topo canvas
+function renderTopographicBackdrop() {
+  const canvas = document.getElementById('bg-topo');
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  canvas.width = Math.floor(w * dpr);
+  canvas.height = Math.floor(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const grad = ctx.createRadialGradient(w * 0.5, h * 0.48, Math.min(w, h) * 0.06, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+  grad.addColorStop(0, '#0f2028');
+  grad.addColorStop(0.45, '#091419');
+  grad.addColorStop(1, '#060d11');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  const step = 14;
+  const cols = Math.ceil(w / step) + 2;
+  const rows = Math.ceil(h / step) + 2;
+  const field = new Float32Array(cols * rows);
+
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const nx = (x * step) / 290;
+      const ny = (y * step) / 290;
+      const v =
+        0.52 * fbm3(nx, ny, 1.35, 3) +
+        0.30 * Math.sin(nx * 1.35 + Math.cos(ny * 1.1)) * 0.5 +
+        0.18 * Math.cos(ny * 1.5 - nx * 0.85) * 0.5;
+      field[y * cols + x] = v;
+    }
+  }
+
+  const levels = 15;
+  ctx.lineCap = 'round';
+
+  for (let lv = 0; lv < levels; lv++) {
+    const threshold = 0.08 + (lv / levels) * 0.72;
+    const isMajor = lv % 3 === 0;
+    ctx.strokeStyle = isMajor ? 'rgba(195, 222, 232, 0.078)' : 'rgba(180, 210, 220, 0.038)';
+    ctx.lineWidth = isMajor ? 1.05 : 0.72;
+    ctx.beginPath();
+
+    for (let y = 0; y < rows - 1; y++) {
+      for (let x = 0; x < cols - 1; x++) {
+        const tl = field[y * cols + x];
+        const tr = field[y * cols + x + 1];
+        const br = field[(y + 1) * cols + x + 1];
+        const bl = field[(y + 1) * cols + x];
+
+        let code = 0;
+        if (tl > threshold) code |= 8;
+        if (tr > threshold) code |= 4;
+        if (br > threshold) code |= 2;
+        if (bl > threshold) code |= 1;
+        if (code === 0 || code === 15) continue;
+
+        const px = x * step, py = y * step;
+        const interp = (a, b) => clamp((threshold - a) / ((b - a) || 1e-6), 0, 1);
+
+        const top    = [px + interp(tl, tr) * step, py];
+        const right  = [px + step, py + interp(tr, br) * step];
+        const bottom = [px + interp(bl, br) * step, py + step];
+        const left   = [px, py + interp(tl, bl) * step];
+
+        const seg = (p1, p2) => {
+          ctx.moveTo(p1[0], p1[1]);
+          ctx.lineTo(p2[0], p2[1]);
+        };
+
+        switch (code) {
+          case 1: case 14: seg(left, bottom); break;
+          case 2: case 13: seg(bottom, right); break;
+          case 3: case 12: seg(left, right); break;
+          case 4: case 11: seg(top, right); break;
+          case 5: seg(left, top); seg(bottom, right); break;
+          case 6: case 9: seg(top, bottom); break;
+          case 7: case 8: seg(left, top); break;
+          case 10: seg(left, bottom); seg(top, right); break;
+        }
+      }
+    }
+    ctx.stroke();
+  }
+}
+
+// === [SECTION: THREE.JS DUAL-SHELL GLOBE] ===
+const EARTH = buildEarthData();
+
+const canvas = document.getElementById('globe-canvas');
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  alpha: true,
+  powerPreference: 'high-performance'
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.04;
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 30);
+
+function latLonToVec3(lat, lon, radius = 1.0) {
+  const phi = ((lon + 180) / 360) * Math.PI * 2;
+  const theta = ((90 - lat) / 180) * Math.PI;
+  return new THREE.Vector3(
+    -radius * Math.cos(phi) * Math.sin(theta),
+     radius * Math.cos(theta),
+     radius * Math.sin(phi) * Math.sin(theta)
+  );
+}
+
+function vec3ToLatLon(vec) {
+  const n = vec.clone().normalize();
+  const lat = Math.asin(clamp(n.y, -1, 1)) * 180 / Math.PI;
+  let phi = Math.atan2(n.z, -n.x);
+  if (phi < 0) phi += Math.PI * 2;
+  const lon = (phi / (Math.PI * 2)) * 360 - 180;
+  return { lat, lon };
+}
+
+const DUALITY_DEFAULT_DIST = Math.sqrt(1 + 1 / Math.pow(0.78 * Math.tan((36 * Math.PI) / 360), 2));
+const DUALITY_MIN_DIST = 1.48;
+const DUALITY_MAX_DIST = 5.4;
+
+const INIT_VIEW = window.SpheriumState ? window.SpheriumState.getInitialView({ module: 'duality' }) : { lat: 12, lon: -26, zoom: 2.8 };
+const INIT_DIST = window.SpheriumState
+  ? window.SpheriumState.zoomToDistance(INIT_VIEW.zoom, DUALITY_MIN_DIST, DUALITY_MAX_DIST, DUALITY_DEFAULT_DIST)
+  : DUALITY_DEFAULT_DIST;
+const INIT_CAM = latLonToVec3(INIT_VIEW.lat, INIT_VIEW.lon, INIT_DIST);
+camera.position.copy(INIT_CAM);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.rotateSpeed = 0.62;
+controls.zoomSpeed = 0.88;
+controls.minDistance = DUALITY_MIN_DIST;
+controls.maxDistance = DUALITY_MAX_DIST;
+controls.autoRotate = !INIT_VIEW.fromUrl;
+controls.autoRotateSpeed = 0.24;
+
+// Use 32-bit Float textures when linear float filtering is supported (eliminates 8-bit staircase banding completely!)
+const supportsFloatLinear = Boolean(
+  renderer.extensions.get('OES_texture_float_linear') ||
+  (renderer.capabilities.isWebGL2 && renderer.extensions.get('OES_texture_float_linear'))
+);
+
+function createPrecisionTexture(floatData) {
+  let tex;
+  if (supportsFloatLinear) {
+    tex = new THREE.DataTexture(floatData, GRID_W, GRID_H, THREE.RGBAFormat, THREE.FloatType);
+  } else {
+    const u8 = new Uint8Array(floatData.length);
+    for (let i = 0; i < floatData.length; i++) u8[i] = Math.round(clamp(floatData[i], 0, 1) * 255);
+    tex = new THREE.DataTexture(u8, GRID_W, GRID_H, THREE.RGBAFormat, THREE.UnsignedByteType);
+  }
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.flipY = false;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+const geoTex  = createPrecisionTexture(EARTH.geoRGBA);
+const divTex  = createPrecisionTexture(EARTH.divRGBA);
+const taxaTex = createPrecisionTexture(EARTH.taxaRGBA);
+
+// Placeholder 1x1 textures until 2K real satellite SRTM topography & coastlines finish streaming
+const dummyTex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, THREE.RGBAFormat);
+dummyTex.needsUpdate = true;
+
+const uniforms = {
+  uGeoTex:        { value: geoTex },
+  uDivTex:        { value: divTex },
+  uTaxaTex:       { value: taxaTex },
+  uHdTopoTex:     { value: dummyTex },
+  uHdWaterTex:    { value: dummyTex },
+  uHdBlend:       { value: 0.0 },
+  uHdTexSize:     { value: new THREE.Vector2(2048, 1024) },
+  uTexSize:       { value: new THREE.Vector2(GRID_W, GRID_H) },
+  uTexelSize:     { value: new THREE.Vector2(1 / GRID_W, 1 / GRID_H) },
+  uOverlay:       { value: 0.58 },
+  uClayScale:     { value: 1.0 },
+  uModeBlend:     { value: 0.0 },
+  uDivGlow:       { value: 1.0 },
+  uTaxonWeights:  { value: new THREE.Vector4(0, 0, 0, 0) }, // R:birds, G:mammals, B:herps, A:marine
+  uTaxonActive:   { value: 0.0 },
+  uTaxonDeep:     { value: new THREE.Color(0x03543F) },
+  uTaxonLush:     { value: new THREE.Color(0x10B981) },
+  uTaxonRim:      { value: new THREE.Color(0x3DDFA7) },
+  uTime:          { value: 0.0 }
+};
+
+// Museum-grade ultra-high-resolution dual-shell sphere geometry (640 × 320 = ~205k vertices per shell)
+const globeGeo = new THREE.SphereGeometry(1.0, 640, 320);
+
+const GLSL_NOISE_LIB = /* glsl */ `
+  // Exact 4-Tap Hardware Cubic B-Spline Sampling (all weights strictly positive -> zero ringing or pixel blocks!)
+  vec4 texBicubic(sampler2D tex, vec2 uv, vec2 texSize) {
+    vec2 invSize = 1.0 / texSize;
+    vec2 p = uv * texSize - 0.5;
+    vec2 f = fract(p);
+    vec2 i = floor(p);
+
+    vec2 omf = 1.0 - f;
+    vec2 f2 = f * f;
+    vec2 f3 = f2 * f;
+
+    vec2 w0 = (omf * omf * omf) / 6.0;
+    vec2 w1 = (3.0 * f3 - 6.0 * f2 + 4.0) / 6.0;
+    vec2 w2 = (-3.0 * f3 + 3.0 * f2 + 3.0 * f + 1.0) / 6.0;
+    vec2 w3 = f3 / 6.0;
+
+    vec2 g0 = w0 + w1;
+    vec2 g1 = w2 + w3;
+
+    vec2 t0 = (i - 0.5 + w1 / g0) * invSize;
+    vec2 t1 = (i + 1.5 + w3 / g1) * invSize;
+
+    vec4 c00 = texture2D(tex, vec2(t0.x, clamp(t0.y, 0.0005, 0.9995)));
+    vec4 c10 = texture2D(tex, vec2(t1.x, clamp(t0.y, 0.0005, 0.9995)));
+    vec4 c01 = texture2D(tex, vec2(t0.x, clamp(t1.y, 0.0005, 0.9995)));
+    vec4 c11 = texture2D(tex, vec2(t1.x, clamp(t1.y, 0.0005, 0.9995)));
+
+    return mix(mix(c00, c10, g1.x), mix(c01, c11, g1.x), g1.y);
+  }
+
+  float hash31(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.yzx + 33.33);
+    return fract((p.x + p.y) * p.z);
+  }
+
+  // C2-continuous Quintic 3D Noise
+  float vNoise3(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
+    float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
+    float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
+    float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
+    float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
+    float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
+    float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
+    float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
+    return mix(
+      mix(mix(n000, n100, u.x), mix(n010, n110, u.x), u.y),
+      mix(mix(n001, n101, u.x), mix(n011, n111, u.x), u.y),
+      u.z
+    );
+  }
+
+  // Domain-warped organic ridge erosion (natural mountain crests, zero grainy pixel noise)
+  float ridgedDetail(vec3 p) {
+    vec3 warp = vec3(
+      vNoise3(p * 0.65 + vec3(1.7, 9.2, 3.4)),
+      vNoise3(p * 0.65 + vec3(8.3, 2.8, 5.1)),
+      vNoise3(p * 0.65 + vec3(4.1, 6.5, 1.9))
+    ) - 0.5;
+    vec3 q = p + warp * 0.65;
+    float a = 1.0 - abs(vNoise3(q) * 2.0 - 1.0);
+    float b = 1.0 - abs(vNoise3(q * 2.05 + 4.7) * 2.0 - 1.0);
+    return a * a * 0.68 + b * b * 0.32;
+  }
+`;
+
+const clayVertexShader = /* glsl */ `
+  uniform sampler2D uGeoTex;
+  uniform sampler2D uDivTex;
+  uniform sampler2D uHdTopoTex;
+  uniform sampler2D uHdWaterTex;
+  uniform float uHdBlend;
+  uniform vec2 uHdTexSize;
+  uniform vec2 uTexSize;
+  uniform float uClayScale;
+
+  varying vec2 vUv;
+  varying vec3 vNormalWorld;
+  varying vec3 vWorldPos;
+  varying vec3 vSpherePos;
+  varying float vElev;
+  varying float vLand;
+
+  ${GLSL_NOISE_LIB}
+
+  void sampleTerrain(vec2 uv, out float elev, out float land, out float bathy) {
+    vec4 g = texBicubic(uGeoTex, uv, uTexSize);
+    vec4 d = texBicubic(uDivTex, uv, uTexSize);
+    float pElev = g.r * g.r;
+    float pLand = smoothstep(0.28, 0.68, g.g);
+    bathy = d.g;
+
+    if (uHdBlend > 0.001) {
+      float w = texBicubic(uHdWaterTex, uv, uHdTexSize).r;
+      float hLand = smoothstep(0.32, 0.68, 1.0 - w);
+      float topo = texBicubic(uHdTopoTex, uv, uHdTexSize).r;
+      float hElev = pow(clamp((topo - 0.04) / 0.90, 0.0, 1.0), 1.38) * hLand;
+      land = mix(pLand, hLand, uHdBlend);
+      elev = mix(pElev, hElev, uHdBlend);
+    } else {
+      land = pLand;
+      elev = pElev;
+    }
+  }
+
+  void main() {
+    vUv = uv;
+    vSpherePos = normalize(position);
+
+    float elev, land, bathy;
+    sampleTerrain(uv, elev, land, bathy);
+    vElev = elev;
+    vLand = land;
+
+    float oceanH = (bathy - 0.35) * 0.011;
+    float landH  = 0.0145 + elev * 0.106;
+    float h = uClayScale * mix(oceanH, landH, land);
+
+    vec3 displaced = position + normal * h;
+    vec4 worldPos = modelMatrix * vec4(displaced, 1.0);
+    vWorldPos = worldPos.xyz;
+    vNormalWorld = normalize(mat3(modelMatrix) * normal);
+
+    gl_Position = projectionMatrix * viewMatrix * worldPos;
+  }
+`;
+
+const clayFragmentShader = /* glsl */ `
+  uniform sampler2D uGeoTex;
+  uniform sampler2D uDivTex;
+  uniform sampler2D uHdTopoTex;
+  uniform sampler2D uHdWaterTex;
+  uniform float uHdBlend;
+  uniform vec2 uHdTexSize;
+  uniform vec2 uTexSize;
+  uniform vec2 uTexelSize;
+  uniform float uClayScale;
+  uniform float uOverlay;
+
+  varying vec2 vUv;
+  varying vec3 vNormalWorld;
+  varying vec3 vWorldPos;
+  varying vec3 vSpherePos;
+  varying float vElev;
+  varying float vLand;
+
+  ${GLSL_NOISE_LIB}
+
+  float clayField(vec2 uv) {
+    vec4 g = texBicubic(uGeoTex, uv, uTexSize);
+    vec4 d = texBicubic(uDivTex, uv, uTexSize);
+    float e = g.r * g.r;
+    float l = smoothstep(0.28, 0.68, g.g);
+
+    if (uHdBlend > 0.001) {
+      float w = texBicubic(uHdWaterTex, uv, uHdTexSize).r;
+      float hLand = smoothstep(0.32, 0.68, 1.0 - w);
+      float topo = texBicubic(uHdTopoTex, uv, uHdTexSize).r;
+      float hElev = pow(clamp((topo - 0.04) / 0.90, 0.0, 1.0), 1.35) * hLand;
+      l = mix(l, hLand, uHdBlend);
+      e = mix(e, hElev, uHdBlend);
+    }
+
+    float oceanH = (d.g - 0.35) * 0.0125;
+    float landH  = 0.0165 + e * 0.125;
+    return uClayScale * mix(oceanH, landH, l);
+  }
+
+  void main() {
+    vec4 geo = texBicubic(uGeoTex, vUv, uTexSize);
+    vec4 div = texBicubic(uDivTex, vUv, uTexSize);
+    float elev = geo.r * geo.r;
+    float land = smoothstep(0.26, 0.68, geo.g);
+    float rawLandSignal = geo.g;
+
+    if (uHdBlend > 0.001) {
+      float w = texBicubic(uHdWaterTex, vUv, uHdTexSize).r;
+      float hLand = smoothstep(0.32, 0.68, 1.0 - w);
+      float topo = texBicubic(uHdTopoTex, vUv, uHdTexSize).r;
+      float hElev = pow(clamp((topo - 0.04) / 0.90, 0.0, 1.0), 1.35) * hLand;
+      land = mix(land, hLand, uHdBlend);
+      elev = mix(elev, hElev, uHdBlend);
+      rawLandSignal = mix(rawLandSignal, 1.0 - w, uHdBlend);
+    }
+
+    float arid = div.g * land;
+
+    // Ultra-crisp HD finite-difference relief normals (uses 2048x1024 step when HD SRTM is active!)
+    vec2 activeStep = mix(uTexelSize * 1.15, (1.0 / uHdTexSize) * 1.05, uHdBlend);
+    float du = activeStep.x;
+    float dv = activeStep.y;
+    float hC = clayField(vUv);
+    float hR = clayField(vec2(vUv.x + du, vUv.y));
+    float hL = clayField(vec2(vUv.x - du, vUv.y));
+    float hU = clayField(vec2(vUv.x, min(0.9995, vUv.y + dv)));
+    float hD = clayField(vec2(vUv.x, max(0.0005, vUv.y - dv)));
+
+    // Subtle organic 3D ridge micro-relief (gentle when HD SRTM is active so real valleys shine!)
+    vec3 sp = normalize(vSpherePos);
+    float eps = 0.0024;
+    float procDetailScale = mix(1.0, 0.35, uHdBlend);
+    float detailWeight = uClayScale * procDetailScale * mix(0.0014 * smoothstep(0.32, 0.85, div.g), 0.0024 + elev * 0.009, land);
+    float mC = ridgedDetail(sp * 24.0);
+    float mX = ridgedDetail((sp + vec3(eps, 0.0, 0.0)) * 24.0) - mC;
+    float mY = ridgedDetail((sp + vec3(0.0, eps, 0.0)) * 24.0) - mC;
+    float mZ = ridgedDetail((sp + vec3(0.0, 0.0, eps)) * 24.0) - mC;
+    vec3 microGrad = vec3(mX, mY, mZ) * (detailWeight / eps);
+
+    float gradGain = mix(56.0, 74.0, uHdBlend);
+    float dHdu = (hR - hL) * gradGain;
+    float dHdv = (hU - hD) * gradGain;
+
+    vec3 Nbase = normalize(vNormalWorld);
+    vec3 upRef = abs(Nbase.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+    vec3 T = normalize(cross(upRef, Nbase));
+    vec3 B = normalize(cross(Nbase, T));
+    vec3 microTan = microGrad - Nbase * dot(microGrad, Nbase);
+    vec3 N = normalize(Nbase - T * dHdu - B * dHdv - microTan * 0.65);
+
+    // Local cavity / contact ambient occlusion
+    float lap = (hR + hL + hU + hD) * 0.25 - hC;
+    float ao = clamp(1.0 - max(lap, 0.0) * 34.0 * uClayScale, 0.70, 1.0);
+    float coastEdge = smoothstep(0.18, 0.50, rawLandSignal) * (1.0 - smoothstep(0.50, 0.82, rawLandSignal));
+    ao *= (1.0 - coastEdge * 0.14 * uClayScale);
+
+    // Warm matte biscuit porcelain palette (subtle bathymetry tone in ocean + warm alabaster peaks)
+    vec3 abyssClay  = vec3(0.848, 0.818, 0.766);
+    vec3 shelfClay  = vec3(0.908, 0.876, 0.818);
+    vec3 oceanClay  = mix(abyssClay, shelfClay, smoothstep(0.15, 0.88, div.g));
+    vec3 landClay   = vec3(0.932, 0.904, 0.852);
+    vec3 desertClay = vec3(0.878, 0.838, 0.774);
+    vec3 peakClay   = vec3(0.980, 0.970, 0.952);
+
+    vec3 albedo = mix(oceanClay, landClay, land);
+    albedo = mix(albedo, desertClay, arid * 0.52);
+    albedo = mix(albedo, peakClay, smoothstep(0.30, 0.76, elev) * land);
+
+    // Subtle emerald/aqua ambient bounce beneath dense biodiversity shell (both land & sea)
+    float bioBounce = geo.b * uOverlay * (1.0 - smoothstep(0.45, 0.72, elev) * land);
+    vec3 bounceTint = mix(vec3(0.74, 0.93, 0.92), vec3(0.76, 0.96, 0.86), land);
+    albedo = mix(albedo, albedo * bounceTint, bioBounce * 0.34);
+
+    vec3 V = normalize(cameraPosition - vWorldPos);
+    vec3 Lkey  = normalize(vec3(-0.62, 0.68, 0.82));
+    vec3 Lfill = normalize(vec3(0.84, -0.28, 0.42));
+    vec3 Lrim  = normalize(vec3(0.18, 0.82, -0.84));
+
+    float wrap = 0.22;
+    float diffKey = clamp((dot(N, Lkey) + wrap) / (1.0 + wrap), 0.0, 1.0);
+    diffKey = pow(diffKey, 0.92);
+    float diffFill = max(dot(N, Lfill), 0.0);
+    float diffRim = max(dot(N, Lrim), 0.0);
+
+    vec3 H = normalize(Lkey + V);
+    float spec = pow(max(dot(N, H), 0.0), 11.0) * 0.065;
+
+    float fresnel = pow(1.0 - max(dot(Nbase, V), 0.0), 3.2);
+    vec3 lightSum =
+      vec3(1.02, 0.99, 0.94) * diffKey * 0.92 +
+      vec3(0.56, 0.67, 0.72) * diffFill * 0.26 +
+      vec3(0.74, 0.82, 0.86) * diffRim * 0.20 +
+      vec3(0.24, 0.23, 0.21);
+
+    vec3 color = albedo * lightSum * ao + vec3(1.0, 0.98, 0.94) * spec;
+    color += vec3(0.18, 0.24, 0.26) * fresnel * 0.30;
+
+    float hemi = clamp(dot(Nbase, Lkey) * 0.5 + 0.5, 0.0, 1.0);
+    color *= mix(0.68, 1.04, hemi);
+
+    gl_FragColor = vec4(color, 1.0);
+  }
+`;
+
+const clayMaterial = new THREE.ShaderMaterial({
+  uniforms,
+  vertexShader: clayVertexShader,
+  fragmentShader: clayFragmentShader
+});
+
+const clayMesh = new THREE.Mesh(globeGeo, clayMaterial);
+clayMesh.renderOrder = 1;
+scene.add(clayMesh);
+
+const bioVertexShader = /* glsl */ `
+  uniform sampler2D uGeoTex;
+  uniform sampler2D uDivTex;
+  uniform sampler2D uTaxaTex;
+  uniform sampler2D uHdTopoTex;
+  uniform sampler2D uHdWaterTex;
+  uniform float uHdBlend;
+  uniform vec2 uHdTexSize;
+  uniform vec2 uTexSize;
+  uniform float uOverlay;
+  uniform float uClayScale;
+  uniform float uModeBlend;
+  uniform vec4 uTaxonWeights;
+  uniform float uTaxonActive;
+
+  varying vec2 vUv;
+  varying vec3 vNormalWorld;
+  varying vec3 vWorldPos;
+  varying vec3 vSpherePos;
+  varying float vBioVal;
+  varying float vThickness;
+  varying float vLand;
+
+  ${GLSL_NOISE_LIB}
+
+  void main() {
+    vUv = uv;
+    vec3 sp = normalize(position);
+    vSpherePos = sp;
+
+    vec4 geo  = texBicubic(uGeoTex, uv, uTexSize);
+    vec4 div  = texBicubic(uDivTex, uv, uTexSize);
+    vec4 taxa = texBicubic(uTaxaTex, uv, uTexSize);
+
+    float elev = geo.r * geo.r;
+    float land = smoothstep(0.28, 0.68, geo.g);
+
+    if (uHdBlend > 0.001) {
+      float w = texBicubic(uHdWaterTex, uv, uHdTexSize).r;
+      float hLand = smoothstep(0.32, 0.68, 1.0 - w);
+      float topo = texBicubic(uHdTopoTex, uv, uHdTexSize).r;
+      float hElev = pow(clamp((topo - 0.04) / 0.90, 0.0, 1.0), 1.38) * hLand;
+      land = mix(land, hLand, uHdBlend);
+      elev = mix(elev, hElev, uHdBlend);
+    }
+    vLand = land;
+
+    float allMetric   = mix(geo.b, geo.a, uModeBlend);
+    float taxonVal    = dot(taxa, uTaxonWeights);
+    float taxonMetric = mix(taxonVal, taxonVal * (0.45 + 0.68 * geo.a), uModeBlend);
+    float bioMetric   = mix(allMetric, taxonMetric, uTaxonActive);
+    float bioVolume   = mix(max(allMetric, div.b * 0.76), bioMetric, uTaxonActive);
+
+    // Smooth macro-scale organic modulation at vertex level
+    float macroMod = 0.94 + 0.11 * ridgedDetail(sp * 9.5 + vec3(2.3, 1.1, 3.7));
+    float sculptedBio = bioVolume * macroMod;
+
+    // Inner clay height at this point (terrestrial or bathymetric)
+    float oceanClayH = (div.g - 0.35) * 0.011;
+    float landClayH  = 0.0145 + elev * 0.106;
+    float clayH = uClayScale * mix(oceanClayH, landClayH, land);
+
+    // Base tracking height: follows seafloor bathymetry in oceans and mid-elevation flanks on land
+    float baseTrack = uClayScale * mix(oceanClayH + 0.002, 0.0145 + min(elev, 0.42) * 0.094, land);
+    float liftAmp = mix(0.068, 0.080, land);
+    float bioLift = uOverlay * pow(max(0.0, sculptedBio), 1.10) * liftAmp;
+    float radialOffset = 0.0030 * smoothstep(0.06, 0.24, bioMetric);
+
+    float targetH = baseTrack + bioLift + radialOffset;
+
+    vBioVal = bioMetric;
+    vThickness = max(0.0, targetH - clayH);
+
+    vec3 displaced = position + normal * targetH;
+    vec4 worldPos = modelMatrix * vec4(displaced, 1.0);
+    vWorldPos = worldPos.xyz;
+    vNormalWorld = normalize(mat3(modelMatrix) * normal);
+
+    gl_Position = projectionMatrix * viewMatrix * worldPos;
+  }
+`;
+
+const bioFragmentShader = /* glsl */ `
+  uniform sampler2D uGeoTex;
+  uniform sampler2D uDivTex;
+  uniform sampler2D uTaxaTex;
+  uniform sampler2D uHdTopoTex;
+  uniform sampler2D uHdWaterTex;
+  uniform float uHdBlend;
+  uniform vec2 uHdTexSize;
+  uniform vec2 uTexSize;
+  uniform vec2 uTexelSize;
+  uniform float uOverlay;
+  uniform float uModeBlend;
+  uniform float uDivGlow;
+  uniform vec4 uTaxonWeights;
+  uniform float uTaxonActive;
+  uniform vec3 uTaxonDeep;
+  uniform vec3 uTaxonLush;
+  uniform vec3 uTaxonRim;
+  uniform float uTime;
+
+  varying vec2 vUv;
+  varying vec3 vNormalWorld;
+  varying vec3 vWorldPos;
+  varying vec3 vSpherePos;
+  varying float vBioVal;
+  varying float vThickness;
+  varying float vLand;
+
+  ${GLSL_NOISE_LIB}
+
+  float sampleBioField(vec2 uv) {
+    vec4 g = texBicubic(uGeoTex, uv, uTexSize);
+    vec4 t = texBicubic(uTaxaTex, uv, uTexSize);
+    float allM = mix(g.b, g.a, uModeBlend);
+    float taxV = dot(t, uTaxonWeights);
+    float taxM = mix(taxV, taxV * (0.45 + 0.68 * g.a), uModeBlend);
+    return mix(allM, taxM, uTaxonActive);
+  }
+
+  void main() {
+    if (uOverlay < 0.005) discard;
+
+    vec4 geo  = texBicubic(uGeoTex, vUv, uTexSize);
+    vec4 div  = texBicubic(uDivTex, vUv, uTexSize);
+
+    float elev = geo.r * geo.r;
+    float land = smoothstep(0.24, 0.68, geo.g);
+
+    if (uHdBlend > 0.001) {
+      float w = texBicubic(uHdWaterTex, vUv, uHdTexSize).r;
+      float hLand = smoothstep(0.32, 0.68, 1.0 - w);
+      float topo = texBicubic(uHdTopoTex, vUv, uHdTexSize).r;
+      float hElev = pow(clamp((topo - 0.04) / 0.90, 0.0, 1.0), 1.38) * hLand;
+      land = mix(land, hLand, uHdBlend);
+      elev = mix(elev, hElev, uHdBlend);
+    }
+
+    float endemism = geo.a;
+    float divergence = div.r;
+    float bioVal = sampleBioField(vUv);
+
+    // Clean cutoff only over ultra-barren zones or inactive regions
+    float presence = smoothstep(0.09, 0.30, bioVal);
+    if (presence < 0.01) discard;
+
+    // Ultra-smooth bicubic bio relief normals + crisp per-pixel 3D organic micro-ridges
+    float du = uTexelSize.x * 1.15;
+    float dv = uTexelSize.y * 1.15;
+    float bR = sampleBioField(vec2(vUv.x + du, vUv.y));
+    float bL = sampleBioField(vec2(vUv.x - du, vUv.y));
+    float bU = sampleBioField(vec2(vUv.x, min(0.9995, vUv.y + dv)));
+    float bD = sampleBioField(vec2(vUv.x, max(0.0005, vUv.y - dv)));
+
+    vec3 sp = normalize(vSpherePos);
+    float eps = 0.0026;
+    float mC = ridgedDetail(sp * 26.0 + vec3(2.3, 1.1, 3.7));
+    float mX = ridgedDetail((sp + vec3(eps, 0.0, 0.0)) * 26.0 + vec3(2.3, 1.1, 3.7)) - mC;
+    float mY = ridgedDetail((sp + vec3(0.0, eps, 0.0)) * 26.0 + vec3(2.3, 1.1, 3.7)) - mC;
+    float mZ = ridgedDetail((sp + vec3(0.0, 0.0, eps)) * 26.0 + vec3(2.3, 1.1, 3.7)) - mC;
+    vec3 microGrad = vec3(mX, mY, mZ) * (0.0034 * uOverlay * bioVal / eps);
+
+    vec3 Nbase = normalize(vNormalWorld);
+    vec3 upRef = abs(Nbase.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+    vec3 T = normalize(cross(upRef, Nbase));
+    vec3 B = normalize(cross(Nbase, T));
+    vec3 microTan = microGrad - Nbase * dot(microGrad, Nbase);
+    vec3 N = normalize(Nbase - T * (bR - bL) * 5.8 * uOverlay - B * (bU - bD) * 5.8 * uOverlay - microTan * 0.58);
+
+    vec3 V = normalize(cameraPosition - vWorldPos);
+    vec3 Lkey = normalize(vec3(-0.62, 0.68, 0.82));
+    vec3 Lrim = normalize(vec3(0.30, 0.72, -0.78));
+
+    float diff = clamp((dot(N, Lkey) + 0.32) / 1.32, 0.0, 1.0);
+    vec3 H = normalize(Lkey + V);
+    float spec = pow(max(dot(N, H), 0.0), 38.0);
+    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.35);
+
+    // Default dual-biome palette (Emerald land / Aqua ocean) smoothly blends into active Taxon palette!
+    vec3 deepEmerald   = vec3(0.012, 0.330, 0.240);
+    vec3 lushEmerald   = vec3(0.063, 0.725, 0.506);
+    vec3 mintRim       = vec3(0.240, 0.875, 0.655);
+
+    vec3 deepAqua      = vec3(0.025, 0.345, 0.395);
+    vec3 lushAqua      = vec3(0.075, 0.695, 0.655);
+    vec3 cyanRim       = vec3(0.280, 0.890, 0.835);
+
+    vec3 coralTip      = vec3(0.910, 0.365, 0.290);
+    vec3 coralHot      = vec3(0.985, 0.445, 0.350);
+
+    vec3 allDeep = mix(deepAqua, deepEmerald, land);
+    vec3 allLush = mix(lushAqua, lushEmerald, land);
+    vec3 allRim  = mix(cyanRim, mintRim, land);
+
+    vec3 deepBase = mix(allDeep, uTaxonDeep, uTaxonActive);
+    vec3 lushBase = mix(allLush, uTaxonLush, uTaxonActive);
+    vec3 rimBase  = mix(allRim,  uTaxonRim,  uTaxonActive);
+
+    float density = smoothstep(0.16, 0.92, bioVal);
+    vec3 bioColor = mix(lushBase, deepBase, density * 0.55);
+    bioColor = mix(bioColor, rimBase, pow(diff, 1.6) * 0.28 + fresnel * 0.36);
+
+    // Coral-red extreme endemism & hotspot crests (scaled by active taxon intensity)
+    float taxonPeakDriver = smoothstep(0.68, 0.95, bioVal * (0.65 + 0.45 * endemism));
+    float allCoralDriver = mix(
+      smoothstep(0.66, 0.95, max(endemism, divergence * 0.94)),
+      smoothstep(0.44, 0.88, endemism),
+      uModeBlend
+    );
+    float coralDriver = mix(allCoralDriver, max(taxonPeakDriver, allCoralDriver * bioVal), uTaxonActive);
+    float pulse = 0.92 + 0.08 * sin(uTime * 1.8 + vWorldPos.x * 6.0 + vWorldPos.y * 5.0);
+    float coralAmt = coralDriver * (0.34 + 0.66 * uDivGlow);
+    float crestMask = clamp(0.44 + fresnel * 0.95 + smoothstep(0.014, 0.052, vThickness) * 0.48, 0.0, 1.0);
+    bioColor = mix(bioColor, coralTip, coralAmt * crestMask * 0.88);
+
+    vec3 lit = bioColor * (0.48 + 0.76 * diff);
+    lit += rimBase * spec * 0.38 * (1.0 - coralAmt * 0.6);
+    lit += coralHot * spec * 0.44 * coralAmt;
+    lit += mix(rimBase, coralHot, coralAmt) * fresnel * (0.44 + 0.34 * uDivGlow * coralAmt) * pulse;
+    lit += rimBase * max(dot(N, Lrim), 0.0) * 0.26;
+    lit += coralHot * (coralAmt * uDivGlow * 0.28 * pulse);
+
+    float marineAlphaMod = mix(0.86, 1.0, land);
+    float alpha = presence * uOverlay * marineAlphaMod * (0.62 + 0.34 * density + 0.28 * fresnel);
+    alpha *= (1.0 - smoothstep(0.56, 0.78, elev) * land);
+    alpha = clamp(alpha, 0.0, 0.93);
+
+    gl_FragColor = vec4(lit, alpha);
+  }
+`;
+
+const bioMaterial = new THREE.ShaderMaterial({
+  uniforms,
+  vertexShader: bioVertexShader,
+  fragmentShader: bioFragmentShader,
+  transparent: true,
+  depthWrite: false,
+  depthTest: true
+});
+
+const bioMesh = new THREE.Mesh(globeGeo, bioMaterial);
+bioMesh.renderOrder = 2;
+scene.add(bioMesh);
+
+const haloGeo = new THREE.SphereGeometry(1.13, 64, 64);
+const haloMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uOverlay: uniforms.uOverlay,
+    uModeBlend: uniforms.uModeBlend
+  },
+  vertexShader: /* glsl */ `
+    varying vec3 vNormalW;
+    varying vec3 vViewDir;
+    void main() {
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vNormalW = normalize(mat3(modelMatrix) * normal);
+      vViewDir = normalize(cameraPosition - wp.xyz);
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform float uOverlay;
+    uniform float uModeBlend;
+    varying vec3 vNormalW;
+    varying vec3 vViewDir;
+    void main() {
+      float rim = pow(clamp(0.62 - dot(vNormalW, vViewDir), 0.0, 1.0), 3.6);
+      vec3 cBase = mix(vec3(0.08, 0.56, 0.42), vec3(0.75, 0.32, 0.26), uModeBlend * 0.45);
+      vec3 col = mix(vec3(0.45, 0.54, 0.58), cBase, 0.35 + 0.55 * uOverlay);
+      gl_FragColor = vec4(col, rim * 0.42);
+    }
+  `,
+  side: THREE.BackSide,
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending
+});
+const haloMesh = new THREE.Mesh(haloGeo, haloMat);
+scene.add(haloMesh);
+
+const reticleGroup = new THREE.Group();
+const outerRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.022, 0.0275, 40),
+  new THREE.MeshBasicMaterial({ color: 0xEAE4D7, side: THREE.DoubleSide, transparent: true, opacity: 0.92, depthTest: false })
+);
+const innerDot = new THREE.Mesh(
+  new THREE.CircleGeometry(0.006, 20),
+  new THREE.MeshBasicMaterial({ color: 0x10B981, side: THREE.DoubleSide, transparent: true, opacity: 0.96, depthTest: false })
+);
+const pulseRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.032, 0.0355, 40),
+  new THREE.MeshBasicMaterial({ color: 0x10B981, side: THREE.DoubleSide, transparent: true, opacity: 0.42, depthTest: false })
+);
+reticleGroup.add(outerRing, innerDot, pulseRing);
+reticleGroup.renderOrder = 10;
+scene.add(reticleGroup);
+
+function placeReticle(lat, lon, pinned) {
+  const sample = EARTH.sampleAt(lat, lon);
+  const isLand = sample.land > 0.4;
+  const posElevNorm = Math.max(0, sample.elevM) / MAX_ELEV_M;
+  const oceanClayH = (sample.bathy - 0.35) * 0.012;
+  const landClayH  = 0.0145 + posElevNorm * 0.104;
+  const clayR = 1.0 + uniforms.uClayScale.value * (isLand ? landClayH : oceanClayH);
+
+  const bioVal = lerp(sample.richness, sample.endemism, uniforms.uModeBlend.value);
+  const baseTrack = uniforms.uClayScale.value * (isLand ? (0.0145 + Math.min(posElevNorm, 0.42) * 0.092) : (oceanClayH + 0.002));
+  const bioR = 1.0 + baseTrack + uniforms.uOverlay.value * Math.pow(bioVal, 1.12) * (isLand ? 0.078 : 0.068);
+
+  const r = Math.max(clayR, bioR) + 0.013;
+  const pos = latLonToVec3(lat, lon, r);
+  reticleGroup.position.copy(pos);
+  reticleGroup.lookAt(pos.clone().multiplyScalar(2.0));
+
+  const accent = pinned ? 0xE85D4A : (isLand ? 0x10B981 : 0x2DD4BF);
+  innerDot.material.color.setHex(accent);
+  pulseRing.material.color.setHex(accent);
+}
+
+// === [SECTION: INTERACTION, TELEMETRY & BRIDGE] ===
+const TAXON_CONFIG = {
+  all: {
+    latin: 'Biota',
+    gbifKey: null,
+    weights: new THREE.Vector4(0, 0, 0, 0),
+    active: 0.0,
+    deep: new THREE.Color(0x03543F),
+    lush: new THREE.Color(0x10B981),
+    rim:  new THREE.Color(0x3DDFA7),
+    hex:  '#34D399',
+    rgbaTop: 'rgba(16, 185, 129, 0.48)',
+    rgbaBot: 'rgba(16, 185, 129, 0.04)',
+    legendGrad: 'linear-gradient(90deg, rgba(234,228,215,0.35) 0%, #059669 38%, #10B981 66%, #E85D4A 100%)'
+  },
+  birds: {
+    latin: 'Aves · Birding',
+    gbifKey: 212,
+    weights: new THREE.Vector4(1, 0, 0, 0),
+    active: 1.0,
+    deep: new THREE.Color(0x075985),
+    lush: new THREE.Color(0x38BDF8),
+    rim:  new THREE.Color(0xFBBF24),
+    hex:  '#38BDF8',
+    rgbaTop: 'rgba(56, 189, 248, 0.48)',
+    rgbaBot: 'rgba(56, 189, 248, 0.04)',
+    legendGrad: 'linear-gradient(90deg, rgba(234,228,215,0.35) 0%, #0284C7 38%, #38BDF8 66%, #F59E0B 86%, #E85D4A 100%)'
+  },
+  mammals: {
+    latin: 'Mammalia',
+    gbifKey: 359,
+    weights: new THREE.Vector4(0, 1, 0, 0),
+    active: 1.0,
+    deep: new THREE.Color(0x78350F),
+    lush: new THREE.Color(0xD97706),
+    rim:  new THREE.Color(0xFCD34D),
+    hex:  '#F59E0B',
+    rgbaTop: 'rgba(245, 158, 11, 0.48)',
+    rgbaBot: 'rgba(245, 158, 11, 0.04)',
+    legendGrad: 'linear-gradient(90deg, rgba(234,228,215,0.35) 0%, #B45309 38%, #F59E0B 68%, #E85D4A 100%)'
+  },
+  herps: {
+    latin: 'Herpetofauna',
+    gbifKey: 131,
+    weights: new THREE.Vector4(0, 0, 1, 0),
+    active: 1.0,
+    deep: new THREE.Color(0x365314),
+    lush: new THREE.Color(0x84CC16),
+    rim:  new THREE.Color(0xBEF264),
+    hex:  '#A3E635',
+    rgbaTop: 'rgba(132, 204, 22, 0.48)',
+    rgbaBot: 'rgba(132, 204, 22, 0.04)',
+    legendGrad: 'linear-gradient(90deg, rgba(234,228,215,0.35) 0%, #4D7C0F 38%, #84CC16 68%, #E85D4A 100%)'
+  },
+  marine: {
+    latin: 'Marine Biota',
+    gbifKey: 1,
+    weights: new THREE.Vector4(0, 0, 0, 1),
+    active: 1.0,
+    deep: new THREE.Color(0x115E59),
+    lush: new THREE.Color(0x14B8A6),
+    rim:  new THREE.Color(0x5EEAD4),
+    hex:  '#2DD4BF',
+    rgbaTop: 'rgba(45, 212, 191, 0.48)',
+    rgbaBot: 'rgba(45, 212, 191, 0.04)',
+    legendGrad: 'linear-gradient(90deg, rgba(234,228,215,0.35) 0%, #0F766E 38%, #2DD4BF 68%, #E85D4A 100%)'
+  }
+};
+
+const I18N = {
+  de: {
+    modeTitle: 'Topographie vs. Biodiversität',
+    subRichness: 'Artenreichtum (Species Richness)',
+    subEndemism: 'Endemismus-Seltenheit (Rarity)',
+    hsAmazon: 'Amazonas',
+    hsAndes: 'Anden',
+    hsMadagascar: 'Madagaskar',
+    hsHimalaya: 'Himalaya',
+    hsCoral: 'Korallendreieck',
+    overlayLabel: 'Überlagerung:',
+    clayToggle: 'Reales Relief (Clay)',
+    divToggle: 'Bio-Divergenz (Glühend)',
+    taxonHead: 'Artengruppe',
+    taxAll: 'Alle Arten',
+    taxBirds: 'Vögel',
+    taxMammals: 'Säugetiere',
+    taxHerps: 'Rept. & Amph.',
+    taxMarine: 'Meer & Riffe',
+    legClay: 'Relief',
+    legBio: 'Artenvielfalt',
+    legEnd: 'Endemismus',
+    dataHead: 'Globale Datenbasis',
+    dataBody: '> 3 Mrd. Artnachweise (GBIF / IUCN-Raster)',
+    bridgeCta: 'In Geo-Relief Studio öffnen',
+    teleTitle: 'Telemetrie',
+    teleElev: 'Höhe / Tiefe:',
+    teleBio: 'Bio-Dichte:',
+    teleBioBirds: 'Vogel-Dichte:',
+    teleBioMammals: 'Säuger-Dichte:',
+    teleBioHerps: 'Rept./Amph.-Dichte:',
+    teleBioMarine: 'Meeres-Dichte:',
+    teleEnd: 'Endemismus-Index:',
+    speciesHead: 'Fokus',
+    chartElev: 'Topografie',
+    chartBio: 'Biodiversität',
+    backLabel: 'ZURÜCK',
+    statusLive: 'Live',
+    statusPin: 'Fixiert',
+    gbifLocal: 'GBIF-Raster (1°):',
+    gbifLive: 'GBIF Live (1°):',
+    gbifLoading: 'GBIF Abfrage…',
+    toastTitle: 'Übergabe an Geo-Relief Studio gespeichert',
+    toastBodyMissing: 'Das Übergabe-Paket (Koordinaten, Ausschnitt & Bio-Gewichtung) wurde in localStorage hinterlegt. geo-relief-studio.html ist in diesem Ordner noch nicht verknüpft.',
+    toastCopy: 'Daten & Link kopieren',
+    toastCopied: 'Kopiert ✓',
+    toastOpen: 'Trotzdem öffnen ↗'
+  },
+  en: {
+    modeTitle: 'Topography vs. Biodiversity',
+    subRichness: 'Species Richness Density',
+    subEndemism: 'Endemism Rarity Index',
+    hsAmazon: 'Amazon',
+    hsAndes: 'Andes',
+    hsMadagascar: 'Madagascar',
+    hsHimalaya: 'Himalaya',
+    hsCoral: 'Coral Triangle',
+    overlayLabel: 'Overlay:',
+    clayToggle: 'Real Relief (Clay)',
+    divToggle: 'Bio-Divergence (Glow)',
+    taxonHead: 'Taxon Group',
+    taxAll: 'All Species',
+    taxBirds: 'Birds',
+    taxMammals: 'Mammals',
+    taxHerps: 'Rept. & Amph.',
+    taxMarine: 'Marine & Reefs',
+    legClay: 'Relief',
+    legBio: 'Richness',
+    legEnd: 'Endemism',
+    dataHead: 'Global Data Basis',
+    dataBody: '> 3B Species Occurrences (GBIF / IUCN Grid)',
+    bridgeCta: 'Open in Geo-Relief Studio',
+    teleTitle: 'Telemetry',
+    teleElev: 'Elev / Depth:',
+    teleBio: 'Bio-Density:',
+    teleBioBirds: 'Bird Density:',
+    teleBioMammals: 'Mammal Density:',
+    teleBioHerps: 'Herp Density:',
+    teleBioMarine: 'Marine Density:',
+    teleEnd: 'Endemism Index:',
+    speciesHead: 'Focus',
+    chartElev: 'Topography',
+    chartBio: 'Biodiversity',
+    backLabel: 'BACK',
+    statusLive: 'Live',
+    statusPin: 'Pinned',
+    gbifLocal: 'GBIF Grid (1°):',
+    gbifLive: 'GBIF Live (1°):',
+    gbifLoading: 'Querying GBIF…',
+    toastTitle: 'Geo-Relief Studio Handoff Saved',
+    toastBodyMissing: 'The handoff payload (coordinates, span & biodiversity weight) has been stored in localStorage. geo-relief-studio.html is not linked in this directory yet.',
+    toastCopy: 'Copy Data & Link',
+    toastCopied: 'Copied ✓',
+    toastOpen: 'Open Anyway ↗'
+  }
+};
+
+const HOTSPOTS = {
+  amazon:     { lat: -3.4,  lon: -62.2, dist: 2.35 },
+  andes:      { lat: -12.5, lon: -74.5, dist: 2.25 },
+  madagascar: { lat: -19.0, lon: 46.8,  dist: 2.20 },
+  himalaya:   { lat: 28.2,  lon: 85.5,  dist: 2.25 },
+  coral:      { lat: -1.5,  lon: 126.0, dist: 2.32 }
+};
+
+const state = {
+  lang: (localStorage.getItem('spherium-lang') === 'en') ? 'en' : 'de',
+  metric: 'richness',
+  taxon: 'all',
+  overlay: 58,
+  clayEnabled: true,
+  divergenceGlow: true,
+  targetClay: 1.0,
+  targetModeBlend: 0.0,
+  targetDivGlow: 1.0,
+  targetHdBlend: 0.0,
+  targetTaxonActive: 0.0,
+  targetTaxonWeights: new THREE.Vector4(0, 0, 0, 0),
+  activeHotspot: null,
+  pinned: false,
+  focusLat: -12.5,
+  focusLon: -74.5,
+  lastSample: null,
+  gbifAbort: null,
+  gbifCache: new Map(),
+  flyAnim: null
+};
+
+const elModeToggle   = document.getElementById('mode-toggle');
+const elModeSub      = document.getElementById('mode-sub-label');
+const elHotspotBtns  = Array.from(document.querySelectorAll('.hotspot-btn'));
+const elTaxonBtns    = Array.from(document.querySelectorAll('.taxon-pill'));
+const elTaxonLatin   = document.getElementById('taxon-latin');
+const elLegendGrad   = document.getElementById('legend-gradient');
+const elSlider       = document.getElementById('overlay-slider');
+const elOverlayVal   = document.getElementById('overlay-value');
+const elChkClay      = document.getElementById('chk-clay');
+const elChkDiv       = document.getElementById('chk-divergence');
+const elBtnZoomIn    = document.getElementById('btn-zoom-in');
+const elBtnZoomOut   = document.getElementById('btn-zoom-out');
+const elLangDe       = document.getElementById('btn-lang-de');
+const elLangEn       = document.getElementById('btn-lang-en');
+const elOpenStudio   = document.getElementById('btn-open-studio');
+
+const elTeleDot      = document.getElementById('tele-dot');
+const elTeleBadge    = document.getElementById('tele-mode-badge');
+const elTeleCoords   = document.getElementById('tele-coords');
+const elTeleRegion   = document.getElementById('tele-region');
+const elTeleElev     = document.getElementById('tele-elev');
+const elTeleBioLabel = document.getElementById('tele-bio-label');
+const elTeleBio      = document.getElementById('tele-bio');
+const elTeleEnd      = document.getElementById('tele-end');
+const elTeleSpecies  = document.getElementById('tele-species');
+const elGbifLabel    = document.getElementById('gbif-label');
+const elGbifCount    = document.getElementById('gbif-count');
+const elChartCanvas  = document.getElementById('profile-chart');
+
+const elToast        = document.getElementById('handoff-toast');
+const elToastTitle   = document.getElementById('toast-title');
+const elToastBody    = document.getElementById('toast-body');
+const elToastCopy    = document.getElementById('toast-copy-btn');
+const elToastOpen    = document.getElementById('toast-open-btn');
+const elToastClose   = document.getElementById('toast-close-btn');
+
+function formatNumber(n) {
+  return Math.round(n).toLocaleString(state.lang === 'de' ? 'de-DE' : 'en-US');
+}
+
+function formatCoords(lat, lon) {
+  const ns = lat >= 0 ? 'N' : 'S';
+  const ew = lon >= 0 ? 'E' : 'W';
+  return `${Math.abs(lat).toFixed(2)}° ${ns} · ${Math.abs(lon).toFixed(2)}° ${ew}`;
+}
+
+function applyLanguage(lang) {
+  state.lang = lang === 'en' ? 'en' : 'de';
+  localStorage.setItem('spherium-lang', state.lang);
+  document.documentElement.lang = state.lang;
+
+  const dict = I18N[state.lang];
+  document.querySelectorAll('[data-i18n]').forEach((node) => {
+    const key = node.getAttribute('data-i18n');
+    if (dict[key]) node.textContent = dict[key];
+  });
+
+  elLangDe.classList.toggle('active', state.lang === 'de');
+  elLangEn.classList.toggle('active', state.lang === 'en');
+  elModeSub.textContent = state.metric === 'richness' ? dict.subRichness : dict.subEndemism;
+  elTeleBadge.textContent = state.pinned ? dict.statusPin : dict.statusLive;
+  updateTelemetry(state.focusLat, state.focusLon, false);
+}
+
+function getActiveTaxonVal(sample, taxon = state.taxon) {
+  if (taxon === 'birds')   return sample.birds;
+  if (taxon === 'mammals') return sample.mammals;
+  if (taxon === 'herps')   return sample.herps;
+  if (taxon === 'marine')  return sample.marine;
+  return sample.richness;
+}
+
+function drawProfileChart(lat, lon) {
+  const rect = elChartCanvas.parentElement.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(180, Math.floor(rect.width));
+  const h = Math.max(64, Math.floor(rect.height));
+
+  if (elChartCanvas.width !== Math.floor(w * dpr) || elChartCanvas.height !== Math.floor(h * dpr)) {
+    elChartCanvas.width = Math.floor(w * dpr);
+    elChartCanvas.height = Math.floor(h * dpr);
+  }
+
+  const ctx = elChartCanvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const samples = 64;
+  const span = 44;
+  const elevPts = new Float32Array(samples);
+  const bioPts  = new Float32Array(samples);
+  let minElev = 0;
+  let maxElev = 1800;
+
+  for (let i = 0; i < samples; i++) {
+    const t = i / (samples - 1);
+    const sLon = lon + (t - 0.5) * 2 * span;
+    const s = EARTH.sampleAt(lat, sLon);
+    elevPts[i] = s.elevM;
+    const tVal = getActiveTaxonVal(s);
+    bioPts[i]  = state.metric === 'richness' ? tVal : (state.taxon === 'all' ? s.endemism : tVal * (0.45 + 0.68 * s.endemism));
+    if (s.elevM < minElev) minElev = s.elevM;
+    if (s.elevM > maxElev) maxElev = s.elevM;
+  }
+
+  const padTop = 18;
+  const padBot = 5;
+  const plotH = h - padTop - padBot;
+  const elevRange = Math.max(1200, (maxElev - minElev) * 1.08);
+
+  const xAt = (i) => (i / (samples - 1)) * w;
+  const yElev = (v) => padTop + plotH * (1 - clamp((v - minElev) / elevRange, 0, 1));
+  const yBio  = (v) => padTop + plotH * (1 - clamp(v, 0, 1));
+
+  if (minElev < -200) {
+    const yZero = yElev(0);
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(180, 215, 225, 0.18)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, yZero);
+    ctx.lineTo(w, yZero);
+    ctx.stroke();
+    ctx.restore();
+  } else {
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, padTop + plotH * 0.5);
+    ctx.lineTo(w, padTop + plotH * 0.5);
+    ctx.stroke();
+  }
+
+  const elevGrad = ctx.createLinearGradient(0, padTop, 0, h);
+  elevGrad.addColorStop(0, 'rgba(234, 228, 215, 0.52)');
+  elevGrad.addColorStop(1, 'rgba(234, 228, 215, 0.06)');
+
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  for (let i = 0; i < samples; i++) {
+    ctx.lineTo(xAt(i), yElev(elevPts[i]));
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fillStyle = elevGrad;
+  ctx.fill();
+
+  ctx.beginPath();
+  for (let i = 0; i < samples; i++) {
+    const x = xAt(i), y = yElev(elevPts[i]);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = 'rgba(234, 228, 215, 0.85)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  const isEndemism = state.metric === 'endemism';
+  const tCfg = TAXON_CONFIG[state.taxon];
+  const bioGrad = ctx.createLinearGradient(0, padTop, 0, h);
+  bioGrad.addColorStop(0, isEndemism ? 'rgba(232, 93, 74, 0.46)' : tCfg.rgbaTop);
+  bioGrad.addColorStop(1, isEndemism ? 'rgba(232, 93, 74, 0.04)' : tCfg.rgbaBot);
+
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  for (let i = 0; i < samples; i++) {
+    ctx.lineTo(xAt(i), yBio(bioPts[i]));
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fillStyle = bioGrad;
+  ctx.fill();
+
+  ctx.beginPath();
+  for (let i = 0; i < samples; i++) {
+    const x = xAt(i), y = yBio(bioPts[i]);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = isEndemism ? '#F47664' : tCfg.hex;
+  ctx.lineWidth = 1.65;
+  ctx.stroke();
+
+  const midIdx = Math.floor(samples / 2);
+  const cx = xAt(midIdx);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx, padTop - 4);
+  ctx.lineTo(cx, h);
+  ctx.stroke();
+
+  ctx.fillStyle = '#EAE4D7';
+  ctx.beginPath();
+  ctx.arc(cx, yElev(elevPts[midIdx]), 2.6, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = isEndemism ? '#EF4444' : tCfg.hex;
+  ctx.beginPath();
+  ctx.arc(cx, yBio(bioPts[midIdx]), 3.0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function estimateLocalGbif(sample) {
+  const val = getActiveTaxonVal(sample);
+  const scale = state.taxon === 'birds' ? 145000 : state.taxon === 'mammals' ? 32000 : state.taxon === 'herps' ? 24000 : state.taxon === 'marine' ? 48000 : 245000;
+  const density = Math.pow(val, 1.8) * (0.45 + 0.55 * sample.land);
+  const base = 120 + density * scale + sample.endemism * (scale * 0.12);
+  return Math.round(base);
+}
+
+async function queryGbifOccurrences(lat, lon, fallbackSample) {
+  const dict = I18N[state.lang];
+  const tCfg = TAXON_CONFIG[state.taxon];
+  const key = `${state.taxon}:${lat.toFixed(1)},${lon.toFixed(1)}`;
+
+  if (state.gbifCache.has(key)) {
+    const cached = state.gbifCache.get(key);
+    elGbifLabel.textContent = cached.live ? dict.gbifLive : dict.gbifLocal;
+    elGbifCount.textContent = cached.live ? formatNumber(cached.count) : `~${formatNumber(cached.count)}`;
+    return;
+  }
+
+  if (state.gbifAbort) state.gbifAbort.abort();
+  const controller = new AbortController();
+  state.gbifAbort = controller;
+
+  const timer = setTimeout(() => controller.abort(), 5000);
+  elGbifLabel.textContent = dict.gbifLoading;
+
+  const latMin = clamp(lat - 0.5, -89.9, 89.9).toFixed(2);
+  const latMax = clamp(lat + 0.5, -89.9, 89.9).toFixed(2);
+  const lonMin = clamp(lon - 0.5, -179.9, 179.9).toFixed(2);
+  const lonMax = clamp(lon + 0.5, -179.9, 179.9).toFixed(2);
+  const taxonParam = tCfg.gbifKey ? `&taxonKey=${tCfg.gbifKey}` : '';
+  const url = `https://api.gbif.org/v1/occurrence/search?decimalLatitude=${latMin},${latMax}&decimalLongitude=${lonMin},${lonMax}${taxonParam}&limit=0`;
+
+  try {
+    const res = await fetch(url, { signal: controller.signal, mode: 'cors' });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (typeof data.count === 'number') {
+      state.gbifCache.set(key, { count: data.count, live: true });
+      elGbifLabel.textContent = I18N[state.lang].gbifLive;
+      elGbifCount.textContent = formatNumber(data.count);
+      return;
+    }
+    throw new Error('Malformed GBIF response');
+  } catch (err) {
+    clearTimeout(timer);
+    if (err.name === 'AbortError' && state.gbifAbort !== controller) return;
+    const est = estimateLocalGbif(fallbackSample);
+    state.gbifCache.set(key, { count: est, live: false });
+    elGbifLabel.textContent = I18N[state.lang].gbifLocal;
+    elGbifCount.textContent = `~${formatNumber(est)}`;
+  }
+}
+
+function updateTelemetry(lat, lon, fetchLiveGbif = false) {
+  state.focusLat = lat;
+  state.focusLon = lon;
+  const s = EARTH.sampleAt(lat, lon);
+  state.lastSample = s;
+
+  const dict = I18N[state.lang];
+  const tCfg = TAXON_CONFIG[state.taxon];
+  const bioVal = getActiveTaxonVal(s);
+  const bioPct = Math.round(bioVal * 100);
+  const endIdx = Math.round(s.endemism * 100);
+
+  const labelMap = {
+    all: dict.teleBio,
+    birds: dict.teleBioBirds,
+    mammals: dict.teleBioMammals,
+    herps: dict.teleBioHerps,
+    marine: dict.teleBioMarine
+  };
+
+  elTeleCoords.textContent   = formatCoords(lat, lon);
+  elTeleRegion.textContent   = EARTH.findRegionName(lat, lon, state.lang);
+  elTeleElev.textContent     = `${formatNumber(s.elevM)} m`;
+  elTeleBioLabel.textContent = labelMap[state.taxon] || dict.teleBio;
+  elTeleBio.textContent      = `${bioPct} %`;
+  elTeleBio.style.color      = tCfg.hex;
+  elTeleEnd.textContent      = `${endIdx} / 100`;
+  elTeleSpecies.textContent  = EARTH.findIndicatorSpecies(lat, lon, state.taxon, state.lang);
+
+  elTeleDot.classList.toggle('pinned', state.pinned);
+  elTeleBadge.textContent = state.pinned ? dict.statusPin : dict.statusLive;
+
+  if (fetchLiveGbif) {
+    queryGbifOccurrences(lat, lon, s);
+  } else {
+    const est = estimateLocalGbif(s);
+    elGbifLabel.textContent = dict.gbifLocal;
+    elGbifCount.textContent = `~${formatNumber(est)}`;
+  }
+
+  placeReticle(lat, lon, state.pinned);
+  drawProfileChart(lat, lon);
+}
+
+function flyToHotspot(key) {
+  const hs = HOTSPOTS[key];
+  if (!hs) return;
+
+  controls.autoRotate = false;
+  state.activeHotspot = key;
+  state.pinned = true;
+
+  elHotspotBtns.forEach((b) => b.classList.toggle('active', b.dataset.hotspot === key));
+
+  const startDir = camera.position.clone().normalize();
+  const startDist = camera.position.length();
+  const endDir = latLonToVec3(hs.lat, hs.lon, 1.0).normalize();
+  const endDist = hs.dist;
+
+  state.flyAnim = {
+    startTime: performance.now(),
+    duration: 1150,
+    startQuat: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), startDir),
+    endQuat: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), endDir),
+    startDist,
+    endDist
+  };
+
+  updateTelemetry(hs.lat, hs.lon, true);
+}
+
+function zoomCameraBy(factor) {
+  controls.autoRotate = false;
+  state.flyAnim = null;
+  const dist = clamp(camera.position.length() * factor, controls.minDistance, controls.maxDistance);
+  camera.position.setLength(dist);
+  controls.update();
+}
+
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+const pickSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1.03);
+let downPos = { x: 0, y: 0 };
+let isDragging = false;
+let lastHoverTs = 0;
+
+function pickGlobeLatLon(clientX, clientY) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointerNDC, camera);
+
+  const hit = new THREE.Vector3();
+  if (raycaster.ray.intersectSphere(pickSphere, hit)) {
+    return vec3ToLatLon(hit);
+  }
+  return null;
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  downPos = { x: e.clientX, y: e.clientY };
+  isDragging = true;
+  controls.autoRotate = false;
+  state.flyAnim = null;
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (isDragging || state.pinned) return;
+  const now = performance.now();
+  if (now - lastHoverTs < 34) return;
+  lastHoverTs = now;
+
+  const loc = pickGlobeLatLon(e.clientX, e.clientY);
+  if (loc) {
+    updateTelemetry(loc.lat, loc.lon, false);
+  }
+});
+
+window.addEventListener('pointerup', (e) => {
+  if (!isDragging) return;
+  isDragging = false;
+  const moveDist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+  if (moveDist < 6) {
+    const loc = pickGlobeLatLon(e.clientX, e.clientY);
+    if (loc) {
+      state.pinned = true;
+      state.activeHotspot = null;
+      elHotspotBtns.forEach((b) => b.classList.remove('active'));
+      updateTelemetry(loc.lat, loc.lon, true);
+    } else if (state.pinned) {
+      state.pinned = false;
+      updateTelemetry(state.focusLat, state.focusLon, false);
+    }
+  }
+});
+
+function toggleBioMetric() {
+  state.metric = state.metric === 'richness' ? 'endemism' : 'richness';
+  state.targetModeBlend = state.metric === 'endemism' ? 1.0 : 0.0;
+  elModeToggle.dataset.metric = state.metric;
+  elModeToggle.setAttribute('aria-checked', String(state.metric === 'endemism'));
+  elModeSub.textContent = state.metric === 'richness'
+    ? I18N[state.lang].subRichness
+    : I18N[state.lang].subEndemism;
+  drawProfileChart(state.focusLat, state.focusLon);
+}
+
+elModeToggle.addEventListener('click', toggleBioMetric);
+elModeToggle.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    toggleBioMetric();
+  }
+});
+
+function setTaxon(taxonKey) {
+  const cfg = TAXON_CONFIG[taxonKey];
+  if (!cfg) return;
+  state.taxon = taxonKey;
+  state.targetTaxonActive = cfg.active;
+  state.targetTaxonWeights.copy(cfg.weights);
+
+  elTaxonBtns.forEach((b) => b.classList.toggle('active', b.dataset.taxon === taxonKey));
+  elTaxonLatin.textContent = cfg.latin;
+  elLegendGrad.style.background = cfg.legendGrad;
+
+  updateTelemetry(state.focusLat, state.focusLon, state.pinned);
+}
+
+elTaxonBtns.forEach((btn) => {
+  btn.addEventListener('click', () => setTaxon(btn.dataset.taxon));
+});
+
+elHotspotBtns.forEach((btn) => {
+  btn.addEventListener('click', () => flyToHotspot(btn.dataset.hotspot));
+});
+
+function updateSliderTrack(val) {
+  elSlider.style.setProperty('--val', `${val}%`);
+  elOverlayVal.textContent = `${val}%`;
+}
+updateSliderTrack(state.overlay);
+
+elSlider.addEventListener('input', (e) => {
+  state.overlay = Number(e.target.value);
+  uniforms.uOverlay.value = state.overlay / 100;
+  updateSliderTrack(state.overlay);
+  placeReticle(state.focusLat, state.focusLon, state.pinned);
+});
+
+elChkClay.addEventListener('change', (e) => {
+  state.clayEnabled = e.target.checked;
+  state.targetClay = state.clayEnabled ? 1.0 : 0.0;
+});
+
+elChkDiv.addEventListener('change', (e) => {
+  state.divergenceGlow = e.target.checked;
+  state.targetDivGlow = state.divergenceGlow ? 1.0 : 0.0;
+});
+
+elBtnZoomIn.addEventListener('click', () => zoomCameraBy(0.82));
+elBtnZoomOut.addEventListener('click', () => zoomCameraBy(1.22));
+elLangDe.addEventListener('click', () => applyLanguage('de'));
+elLangEn.addEventListener('click', () => applyLanguage('en'));
+
+let lastHandoffUrl = '';
+let lastHandoffPayload = null;
+let toastTimer = null;
+
+function showHandoffToast(targetUrl) {
+  const dict = I18N[state.lang];
+  elToastTitle.textContent = dict.toastTitle;
+  elToastBody.textContent  = `${dict.toastBodyMissing} (${formatCoords(state.focusLat, state.focusLon)})`;
+  elToastCopy.textContent  = dict.toastCopy;
+  elToastOpen.textContent  = dict.toastOpen;
+  elToast.classList.add('visible');
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => elToast.classList.remove('visible'), 9500);
+  lastHandoffUrl = targetUrl;
+}
+
+function flyToLatLon(lat, lon, zoom = 5.0, regionName = '') {
+  controls.autoRotate = false;
+  state.pinned = true;
+
+  const startDir = camera.position.clone().normalize();
+  const startDist = camera.position.length();
+  const endDir = latLonToVec3(lat, lon, 1.0).normalize();
+  const endDist = window.SpheriumState
+    ? window.SpheriumState.zoomToDistance(zoom, DUALITY_MIN_DIST, DUALITY_MAX_DIST, DUALITY_DEFAULT_DIST)
+    : 2.45;
+
+  state.flyAnim = {
+    startTime: performance.now(),
+    duration: 1050,
+    startQuat: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), startDir),
+    endQuat: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), endDir),
+    startDist,
+    endDist,
+    targetLat: lat,
+    targetLon: lon,
+    targetZoom: zoom,
+    regionName
+  };
+
+  updateTelemetry(lat, lon, true);
+}
+
+function sendDualityToRelief() {
+  const camLL = vec3ToLatLon(camera.position);
+  const camDist = camera.position.length();
+  const zoom = window.SpheriumState
+    ? window.SpheriumState.distanceToZoom(camDist, DUALITY_MIN_DIST, DUALITY_MAX_DIST, DUALITY_DEFAULT_DIST)
+    : 4.8;
+  const lat = state.pinned ? state.focusLat : camLL.lat;
+  const lon = state.pinned ? state.focusLon : camLL.lon;
+  const spanKm = window.SpheriumState ? window.SpheriumState.zoomToSpanKm(zoom) : 650;
+
+  // Build 64x64 biodiversity / endemism elevation grid over the active viewport
+  const GW = 64, GH = 64;
+  const cosLat = Math.max(0.2, Math.cos(lat * Math.PI / 180));
+  const dLat = (spanKm / 1.5) / 111.32;
+  const dLon = spanKm / (111.32 * cosLat);
+  const north = clamp(lat + dLat * 0.5, -84, 84);
+  const south = clamp(lat - dLat * 0.5, -84, 84);
+  const west = lon - dLon * 0.5;
+  const east = lon + dLon * 0.5;
+
+  const gridData = new Array(GW * GH);
+  const colorZones = new Array(GW * GH);
+  for (let r = 0; r < GH; r++) {
+    const sLat = north - (r / (GH - 1)) * (north - south);
+    for (let c = 0; c < GW; c++) {
+      let sLon = west + (c / (GW - 1)) * (east - west);
+      if (sLon > 180) sLon -= 360;
+      if (sLon < -180) sLon += 360;
+      const smp = EARTH.sampleAt(sLat, sLon);
+      const val = state.metric === 'endemism' ? smp.endemism : smp.richness;
+      const blended = clamp(val * (state.overlay / 100) + (smp.elevNorm || 0) * (1 - state.overlay / 100) * 0.45, 0, 1);
+      gridData[r * GW + c] = blended;
+      colorZones[r * GW + c] = smp.isLand < 0.5 ? 0 : (val > 0.72 ? 4 : val > 0.48 ? 3 : val > 0.25 ? 2 : 1);
+    }
+  }
+
+  const regionName = EARTH.findRegionName(lat, lon, state.lang) || (window.SpheriumState ? window.SpheriumState.formatCoords(lat, lon) : 'Duality');
+  const sample = state.lastSample || EARTH.sampleAt(lat, lon);
+
+  if (window.SpheriumBridge) {
+    window.SpheriumBridge.sendToRelief({
+      origin: 'duality',
+      moduleTitle: 'Duality',
+      accentColor: '#10B981',
+      regionName,
+      lat,
+      lon,
+      zoom,
+      spanKm,
+      planet: 'earth',
+      reliefMode: 'data',
+      gridWidth: GW,
+      gridHeight: GH,
+      gridData,
+      colorZones,
+      colorPalette: [
+        { name: 'Bio_Ocean', hex: '#1B3A4B' },
+        { name: 'Bio_Low', hex: '#3A5A40' },
+        { name: 'Bio_Medium', hex: '#10B981' },
+        { name: 'Bio_Rich', hex: '#34D399' },
+        { name: 'Bio_Endemic_Hotspot', hex: '#E85D4A' }
+      ],
+      meta: {
+        metric: state.metric,
+        taxon: state.taxon,
+        overlay: state.overlay,
+        bioDensityPct: Math.round(sample.richness * 100),
+        endemismIndex: Math.round(sample.endemism * 100)
+      }
+    });
+  }
+}
+
+elOpenStudio.addEventListener('click', sendDualityToRelief);
+
+elToastCopy.addEventListener('click', async () => {
+  const text = JSON.stringify({ url: lastHandoffUrl, handoff: lastHandoffPayload }, null, 2);
+  try {
+    await navigator.clipboard.writeText(text);
+    elToastCopy.textContent = I18N[state.lang].toastCopied;
+  } catch (_) {
+    window.prompt('Handoff JSON:', text);
+  }
+});
+
+elToastOpen.addEventListener('click', () => {
+  if (lastHandoffUrl) window.open(lastHandoffUrl, '_blank', 'noopener');
+});
+
+elToastClose.addEventListener('click', () => {
+  elToast.classList.remove('visible');
+});
+
+function handleResize() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderTopographicBackdrop();
+  drawProfileChart(state.focusLat, state.focusLon);
+}
+window.addEventListener('resize', handleResize);
+
+const clock = new THREE.Clock();
+const zAxis = new THREE.Vector3(0, 0, 1);
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  uniforms.uTime.value += dt;
+
+  const smoothRate = 1 - Math.exp(-dt * 8.5);
+  uniforms.uClayScale.value = lerp(uniforms.uClayScale.value, state.targetClay, smoothRate);
+  uniforms.uModeBlend.value = lerp(uniforms.uModeBlend.value, state.targetModeBlend, smoothRate);
+  uniforms.uDivGlow.value   = lerp(uniforms.uDivGlow.value, state.targetDivGlow, smoothRate);
+  uniforms.uHdBlend.value   = lerp(uniforms.uHdBlend.value, state.targetHdBlend, 1 - Math.exp(-dt * 3.2));
+  uniforms.uTaxonActive.value = lerp(uniforms.uTaxonActive.value, state.targetTaxonActive, smoothRate);
+  uniforms.uTaxonWeights.value.lerp(state.targetTaxonWeights, smoothRate);
+
+  const tCfg = TAXON_CONFIG[state.taxon];
+  uniforms.uTaxonDeep.value.lerp(tCfg.deep, smoothRate);
+  uniforms.uTaxonLush.value.lerp(tCfg.lush, smoothRate);
+  uniforms.uTaxonRim.value.lerp(tCfg.rim, smoothRate);
+
+  const pulseScale = 1.0 + 0.14 * Math.sin(uniforms.uTime.value * 3.0);
+  pulseRing.scale.setScalar(pulseScale);
+  pulseRing.material.opacity = 0.25 + 0.22 * (1.0 - (pulseScale - 0.86) / 0.28);
+
+  if (state.flyAnim) {
+    const elapsed = performance.now() - state.flyAnim.startTime;
+    const rawT = clamp(elapsed / state.flyAnim.duration, 0, 1);
+    const ease = rawT < 0.5
+      ? 4 * rawT * rawT * rawT
+      : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+
+    const q = new THREE.Quaternion().slerpQuaternions(state.flyAnim.startQuat, state.flyAnim.endQuat, ease);
+    const dir = zAxis.clone().applyQuaternion(q);
+    const dist = lerp(state.flyAnim.startDist, state.flyAnim.endDist, ease);
+    camera.position.copy(dir.multiplyScalar(dist));
+    camera.lookAt(0, 0, 0);
+
+    if (rawT >= 1) {
+      state.flyAnim = null;
+      syncDualityViewToSpherium();
+    }
+  } else {
+    controls.update();
+  }
+
+  renderer.render(scene, camera);
+}
+
+// Non-blocking upgrade to real 2K SRTM global topography & coastlines (graceful offline fallback)
+function loadHighResTopography() {
+  const bases = [
+    '../trainworld/assets/',
+    'https://cdn.jsdelivr.net/npm/three-globe/example/img/',
+    'https://unpkg.com/three-globe/example/img/'
+  ];
+
+  const loadTex = (url) => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const tex = new THREE.Texture(img);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.magFilter = THREE.LinearFilter;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.generateMipmaps = true;
+      tex.flipY = true;
+      tex.needsUpdate = true;
+      resolve({ tex, w: img.naturalWidth || 2048, h: img.naturalHeight || 1024 });
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+
+  (async () => {
+    for (const base of bases) {
+      try {
+        const [topo, water] = await Promise.all([
+          loadTex(`${base}earth-topology.png`),
+          loadTex(`${base}earth-water.png`)
+        ]);
+        uniforms.uHdTopoTex.value  = topo.tex;
+        uniforms.uHdWaterTex.value = water.tex;
+        uniforms.uHdTexSize.value.set(topo.w, topo.h);
+        state.targetHdBlend = 1.0;
+        return;
+      } catch (_) {
+        // try next CDN mirror or stay on local procedural B-spline relief
+      }
+    }
+  })();
+}
+
+renderTopographicBackdrop();
+state.lang = window.SpheriumState ? window.SpheriumState.getLang() : state.lang;
+applyLanguage(state.lang);
+updateTelemetry(INIT_VIEW.lat, INIT_VIEW.lon, false);
+
+// Mount SPHERIUM Unified Shell & Viewport Sync
+const sphShell = window.SpheriumShell ? window.SpheriumShell.mount({
+  module: 'duality',
+  title: 'DUALITY',
+  metricLabel: 'BIO-INDEX',
+  initialMetric: 'LIVE',
+  onSendToRelief: sendDualityToRelief
+}) : null;
+
+function syncDualityViewToSpherium() {
+  if (!window.SpheriumState) return;
+  const ll = vec3ToLatLon(camera.position);
+  const dist = camera.position.length();
+  const zoom = window.SpheriumState.distanceToZoom(dist, DUALITY_MIN_DIST, DUALITY_MAX_DIST, DUALITY_DEFAULT_DIST);
+  const regionName = EARTH.findRegionName(ll.lat, ll.lon, state.lang) || '';
+  window.SpheriumState.saveView({ lat: ll.lat, lon: ll.lon, zoom, regionName, planet: 'earth' });
+  if (sphShell) {
+    const smp = EARTH.sampleAt(ll.lat, ll.lon);
+    const val = state.metric === 'endemism' ? Math.round(smp.endemism * 100) : Math.round(smp.richness * 100);
+    sphShell.setMetric(`${val}%`, state.metric === 'endemism' ? 'ENDEMISMUS' : 'BIODIVERSITÄT');
+  }
+}
+
+controls.addEventListener('change', syncDualityViewToSpherium);
+window.addEventListener('spherium:flyto', (e) => {
+  if (!e.detail) return;
+  flyToLatLon(e.detail.lat, e.detail.lon, e.detail.zoom || 5.0, e.detail.regionName || '');
+});
+window.addEventListener('spherium:zoom', (e) => {
+  if (!e.detail) return;
+  zoomCameraBy(e.detail.delta > 0 ? 0.82 : 1.22);
+  syncDualityViewToSpherium();
+});
+window.addEventListener('spherium:langchange', (e) => {
+  if (e.detail && e.detail.lang && e.detail.lang !== state.lang) {
+    applyLanguage(e.detail.lang);
+  }
+});
+syncDualityViewToSpherium();
+
+animate();
+loadHighResTopography();
+
+requestAnimationFrame(() => {
+  document.getElementById('loader-veil')?.classList.add('hidden');
+});
+  </script>
+</body>
+</html>

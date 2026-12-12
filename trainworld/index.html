@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="de" data-module="trainworld">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TrainWorld — SPHERIUM</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../shared/spherium-shell.css" />
+  <script src="../shared/spherium-state.js"></script>
+  <script src="../shared/spherium-bridge.js"></script>
+  <style>
+    /* SPHERIUM Unified Shell Harmonization */
+    .top-bar .brand-pill,
+    .top-bar .lang-switch,
+    .right-layers .zoom-pair {
+      display: none !important;
+    }
+    .top-bar {
+      top: 100px !important;
+      pointer-events: none;
+    }
+    .top-bar .top-center {
+      margin: 0 auto;
+    }
+    .top-bar .top-right {
+      position: fixed;
+      top: 66px;
+      right: 16px;
+      pointer-events: auto;
+    }
+    .right-layers {
+      top: 50% !important;
+      transform: translateY(-56%) !important;
+    }
+    .bottom-strip {
+      bottom: 62px !important;
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%) scale(0.88);
+      transform-origin: center bottom;
+      max-width: calc(100vw - 440px);
+    }
+    @media (max-width: 1180px) {
+      .bottom-strip { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL Stage -->
+  <div id="stage"></div>
+
+  <!-- Loader Overlay -->
+  <div id="loader" class="loader-overlay">
+    <div class="loader-card">
+      <div class="loader-eyebrow">SPHERIUM</div>
+      <div class="loader-title">Euro-Rail Relief</div>
+      <div id="loader-status" class="loader-status">Lade komprimiertes Schienennetz…</div>
+      <div class="loader-bar"><div id="loader-progress" class="loader-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- TOP BAR (Biosphäre OS Architecture) -->
+  <header class="top-bar">
+    <!-- Top-Left Brand Pill -->
+    <div class="brand-pill">
+      <span class="status-dot"></span>
+      <div class="brand-text">
+        <div class="brand-title-row">
+          <span class="brand-name">TRAINWORLD</span>
+          <a href="../index.html" class="spherium-tag" title="SPHERIUM">SPHERIUM</a>
+        </div>
+        <div class="brand-sub" id="brand-kpi-sub">—</div>
+      </div>
+    </div>
+
+    <!-- Top-Center Search + Filter Pills -->
+    <div class="top-center">
+      <div class="search-shell">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input id="global-search" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="Bahnhof, Stadt oder Land suchen…" autocomplete="off" />
+        <button id="open-route-btn" class="search-cta" data-i18n="routeBtn">Route A-B</button>
+        <div id="global-ac" class="ac-dropdown"></div>
+      </div>
+
+      <div class="filter-row">
+        <button class="filter-pill active" data-filter="all" data-i18n="filterAll">Alle</button>
+        <button class="filter-pill" data-filter="0" data-i18n="catFern">Fernverkehr</button>
+        <button class="filter-pill" data-filter="1" data-i18n="catRegio">Regional</button>
+        <button class="filter-pill" data-filter="2" data-i18n="catNah">Nahverkehr</button>
+        <button class="filter-pill" data-filter="3" data-i18n="catEst">Geschätzt</button>
+        <div class="examples-wrap">
+          <button id="examples-toggle" class="filter-pill accent-pill">
+            <span data-i18n="examples">Beispiele</span>
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+          </button>
+          <div id="examples-menu" class="examples-menu hidden">
+            <button class="preset-item" data-from="Berlin" data-to="Paris">Berlin — Paris</button>
+            <button class="preset-item" data-from="London" data-to="Rome">London — Rom</button>
+            <button class="preset-item" data-from="Zürich" data-to="Milan">Zürich — Mailand</button>
+            <button class="preset-item" data-from="Tokyo" data-to="Sapporo">Tokio — Sapporo</button>
+            <button class="preset-item" data-from="New York" data-to="Chicago">New York — Chicago</button>
+            <button class="preset-item" data-from="Beijing" data-to="Shanghai">Peking — Shanghai</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top-Right Controls, Marks Pill & DE/EN Switch -->
+    <div class="top-right">
+      <button id="top-marks-btn" class="marks-pill" title="Merkliste">
+        <span class="mp-item mp-fav">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.6l2.5 5.1 5.6.8-4.05 3.95.95 5.6L12 16.4l-5 2.65.95-5.6L3.9 9.5l5.6-.8z"/></svg>
+          <span id="top-fav-count">0</span>
+        </span>
+        <span class="mp-sep"></span>
+        <span class="mp-item mp-seen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.2 4.2L19 7.2"/></svg>
+          <span id="top-seen-count">0</span>
+        </span>
+      </button>
+      <button id="toggle-rotate" class="circle-btn active" title="Rotation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <path d="M21 3v6h-6"/>
+        </svg>
+      </button>
+      <button id="reset-cam" class="circle-btn" title="Reset">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 3v18M3 12h18"/>
+        </svg>
+      </button>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button class="lang-btn active" data-lang="de">DE</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- LEFT VERTICAL ICON RAIL (Biosphäre OS Style) -->
+  <nav class="left-rail" aria-label="Navigation">
+    <button class="rail-btn active" data-view="globe">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <circle cx="12" cy="12" r="9"/>
+        <ellipse cx="12" cy="12" rx="4" ry="9"/>
+        <path d="M3 12h18"/>
+      </svg>
+      <span data-i18n="navGlobe">Globus</span>
+    </button>
+    <button class="rail-btn" data-view="route">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <circle cx="5" cy="18" r="2.5"/>
+        <circle cx="19" cy="6" r="2.5"/>
+        <path d="M7.2 16.5C11 14 13 10 16.8 7.5"/>
+      </svg>
+      <span data-i18n="navRoute">Route</span>
+    </button>
+    <button class="rail-btn" data-view="fleet">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <rect x="5" y="3.5" width="14" height="13.5" rx="3"/>
+        <path d="M5 10.5h14M9 17l-2 3.5M15 17l2 3.5M9 13.8h.01M15 13.8h.01"/>
+      </svg>
+      <span data-i18n="navFleet">Flotte</span>
+    </button>
+    <button class="rail-btn" data-view="marks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M12 3.6l2.5 5.1 5.6.8-4.05 3.95.95 5.6L12 16.4l-5 2.65.95-5.6L3.9 9.5l5.6-.8z"/>
+      </svg>
+      <span data-i18n="navMarks">Merkliste</span>
+    </button>
+    <button class="rail-btn" data-view="countries">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M4 19h16M6 16V9M12 16V5M18 16v-4"/>
+      </svg>
+      <span data-i18n="navCountries">Länder</span>
+    </button>
+    <button class="rail-btn" data-view="data">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <ellipse cx="12" cy="6" rx="7" ry="3"/>
+        <path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/>
+        <path d="M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/>
+      </svg>
+      <span data-i18n="navData">Daten</span>
+    </button>
+  </nav>
+
+  <!-- COLLAPSIBLE LEFT DRAWER (Opens beside rail for Route / Countries / Data) -->
+  <aside id="drawer" class="drawer hidden">
+    <div class="drawer-head">
+      <span id="drawer-title" class="drawer-title">Route A — B</span>
+      <button id="drawer-close" class="icon-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <!-- DRAWER VIEW: ROUTE -->
+    <div class="drawer-pane" id="pane-route">
+      <div class="field-group">
+        <label for="input-from"><span class="tag-a">A</span> <span data-i18n="startLabel">Startbahnhof</span></label>
+        <div class="field-row">
+          <input id="input-from" type="text" data-i18n-placeholder="fromPlaceholder" placeholder="Berlin, Zürich, Tokio…" autocomplete="off" />
+          <button id="pick-from-btn" class="sq-btn" title="Pick A">A</button>
+        </div>
+        <div id="ac-from" class="ac-dropdown"></div>
+      </div>
+
+      <div class="field-group">
+        <label for="input-to"><span class="tag-b">B</span> <span data-i18n="destLabel">Zielbahnhof</span></label>
+        <div class="field-row">
+          <input id="input-to" type="text" data-i18n-placeholder="toPlaceholder" placeholder="Paris, Mailand, Rom…" autocomplete="off" />
+          <button id="pick-to-btn" class="sq-btn" title="Pick B">B</button>
+        </div>
+        <div id="ac-to" class="ac-dropdown"></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="calc-route-btn" class="primary-btn" data-i18n="calcRoute">Route berechnen</button>
+        <button id="swap-btn" class="secondary-btn" title="Swap">A/B</button>
+        <button id="clear-route-btn" class="secondary-btn" data-i18n="clear">Leeren</button>
+      </div>
+
+      <div id="pick-hint" class="status-note hidden"></div>
+
+      <div id="route-result" class="result-card hidden">
+        <div class="res-top">
+          <div>
+            <div id="res-title" class="res-title">—</div>
+            <div id="res-corridor" class="res-sub">—</div>
+          </div>
+          <div class="res-btns">
+            <button id="toggle-train-btn" class="mini-btn" data-i18n="pause">Pause</button>
+            <button id="focus-route-btn" class="mini-btn" data-i18n="focus">Fokus</button>
+          </div>
+        </div>
+        <div class="res-grid">
+          <div class="res-cell"><strong id="res-time">—</strong><span data-i18n="travelTime">Reisezeit</span></div>
+          <div class="res-cell"><strong id="res-dist">—</strong><span data-i18n="distance">Distanz</span></div>
+          <div class="res-cell"><strong id="res-speed">—</strong><span data-i18n="avgSpeed">Ø Tempo</span></div>
+        </div>
+        <div class="bar-track" id="res-bar"></div>
+        <div class="bar-legend" id="res-breakdown"></div>
+      </div>
+
+      <div id="route-error" class="error-note hidden"></div>
+    </div>
+
+    <!-- DRAWER VIEW: FLEET / ROLLING STOCK -->
+    <div class="drawer-pane" id="pane-fleet">
+      <div class="fleet-controls">
+        <input id="fleet-search" type="text" data-i18n-placeholder="fleetSearchPlaceholder" placeholder="Modell, Hersteller, Betreiber…" />
+        <div class="fleet-selects">
+          <select id="fleet-man"></select>
+          <select id="fleet-country"></select>
+        </div>
+        <div class="fleet-cats" id="fleet-cat-pills">
+          <button class="fcat-pill active" data-grp="all">Alle</button>
+          <button class="fcat-pill" data-grp="HGV">HGV</button>
+          <button class="fcat-pill" data-grp="Fernverkehr">Fernverkehr</button>
+          <button class="fcat-pill" data-grp="Regional">Regional</button>
+          <button class="fcat-pill" data-grp="Metro">Metro</button>
+          <button class="fcat-pill" data-grp="Tram">Tram</button>
+          <button class="fcat-pill" data-grp="Lok">Lok</button>
+        </div>
+        <div class="fleet-bar">
+          <span id="fleet-count" class="fleet-count">—</span>
+          <div class="fleet-mark-filters">
+            <button id="fleet-only-fav" class="fmark-btn" data-i18n="onlyFav">Favoriten</button>
+            <button id="fleet-only-seen" class="fmark-btn" data-i18n="onlySeen">Gesehen</button>
+          </div>
+        </div>
+      </div>
+      <div id="fleet-man-info" class="man-banner hidden"></div>
+      <div id="fleet-list" class="fleet-list"></div>
+    </div>
+
+    <!-- DRAWER VIEW: MARKS (FAVORITEN & GESEHEN) -->
+    <div class="drawer-pane" id="pane-marks">
+      <div id="marks-summary" class="marks-summary"></div>
+      <div class="marks-tabs">
+        <button class="marks-tab-btn active" data-mtab="all" data-i18n="marksAll">Alle</button>
+        <button class="marks-tab-btn" data-mtab="fav" data-i18n="onlyFav">Favoriten</button>
+        <button class="marks-tab-btn" data-mtab="seen" data-i18n="onlySeen">Gesehen</button>
+      </div>
+      <div id="marks-list" class="fleet-list"></div>
+    </div>
+
+    <!-- DRAWER VIEW: COUNTRIES -->
+    <div class="drawer-pane" id="pane-countries">
+      <div class="country-controls">
+        <input id="country-search" type="text" data-i18n-placeholder="filterCountry" placeholder="Land filtern…" />
+        <select id="country-sort">
+          <option value="total_km" data-i18n="sortTotal">Gesamt-km</option>
+          <option value="fern_km" data-i18n="sortFern">Fernverkehr</option>
+          <option value="regio_km" data-i18n="sortRegio">Regional</option>
+          <option value="nah_km" data-i18n="sortNah">Nahverkehr</option>
+          <option value="density" data-i18n="sortDensity">km / 1 Mio. Einw.</option>
+        </select>
+      </div>
+      <div id="country-list" class="country-list"></div>
+    </div>
+
+    <!-- DRAWER VIEW: DATA & ATTRIBUTION -->
+    <div class="drawer-pane" id="pane-data">
+      <p class="data-desc" data-i18n="dataDesc">
+        Douglas-Peucker-Vereinfachung (±300 m), Zusammenführung paralleler Gleise (~450 m), Filterung von Industrie-/Werkhofgleisen, topologische Lückenschätzung und Int16-Delta-Binärkompression.
+      </p>
+      <div id="pipeline-metrics" class="pipe-grid"></div>
+      <div class="sources-block">
+        <h4 data-i18n="sourcesTitle">Quellen &amp; Lizenzen</h4>
+        <ul>
+          <li><strong>Natural Earth</strong> (1:10m Railroads, 1:50m Countries, 1:10m Cities) — Public Domain (CC0)</li>
+          <li><strong>NASA SRTM / Blue Marble</strong> &amp; AWS Terrain Tiles — Public Domain</li>
+          <li><strong>Three.js</strong> — MIT License</li>
+          <li><strong>Wikipedia &amp; Wikimedia Commons</strong> — CC BY-SA 4.0 (Schienenfahrzeuge, Hersteller &amp; Fotos)</li>
+          <li><strong>OpenStreetMap / OpenRailwayMap</strong> (Referenz) — ODbL 1.0 / CC-BY-SA 2.0</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT FLOATING LAYER PILLS (Biosphäre OS Style) -->
+  <div class="right-layers">
+    <button class="layer-chip active" data-layer="0">
+      <span class="dot dot-fern"></span>
+      <span class="lc-name" data-i18n="catFern">Fernverkehr</span>
+      <span class="lc-val" id="km-fern">—</span>
+    </button>
+    <button class="layer-chip active" data-layer="1">
+      <span class="dot dot-regio"></span>
+      <span class="lc-name" data-i18n="catRegio">Regional</span>
+      <span class="lc-val" id="km-regio">—</span>
+    </button>
+    <button class="layer-chip active" data-layer="2">
+      <span class="dot dot-nah"></span>
+      <span class="lc-name" data-i18n="catNah">Nahverkehr</span>
+      <span class="lc-val" id="km-nah">—</span>
+    </button>
+    <button class="layer-chip active" data-layer="3">
+      <span class="dot dot-est"></span>
+      <span class="lc-name" data-i18n="catEst">Geschätzt</span>
+      <span class="lc-val" id="km-est">—</span>
+    </button>
+    <button class="layer-chip active" id="toggle-borders">
+      <span class="dot dot-border"></span>
+      <span class="lc-name" data-i18n="borders">Grenzen</span>
+      <span class="lc-val" id="cnt-countries">—</span>
+    </button>
+
+    <div class="zoom-pair">
+      <button id="zoom-in" aria-label="Zoom in">+</button>
+      <button id="zoom-out" aria-label="Zoom out">−</button>
+    </div>
+  </div>
+
+  <!-- FLOATING INSPECTOR CARD (Appears on Line or Country click) -->
+  <div id="inspector" class="inspector hidden">
+    <div class="insp-head">
+      <div>
+        <span id="insp-badge" class="insp-badge">LAND</span>
+        <h3 id="insp-title">—</h3>
+        <div id="insp-sub" class="insp-sub">—</div>
+      </div>
+      <button id="insp-close" class="icon-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="insp-body" class="insp-body"></div>
+  </div>
+
+  <!-- BOTTOM TELEMETRY STRIP (Biosphäre OS 3-Card Dock) -->
+  <footer class="bottom-strip">
+    <!-- Card 1: Network Share Donut -->
+    <div class="hud-card card-donut">
+      <svg class="donut-svg" viewBox="0 0 42 42">
+        <circle cx="21" cy="21" r="15.9" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4.2"/>
+        <circle id="ring-fern" cx="21" cy="21" r="15.9" fill="none" stroke="#D9532B" stroke-width="4.2" stroke-dasharray="0 100" stroke-dashoffset="25"/>
+        <circle id="ring-regio" cx="21" cy="21" r="15.9" fill="none" stroke="#3B7BB8" stroke-width="4.2" stroke-dasharray="0 100" stroke-dashoffset="25"/>
+        <circle id="ring-nah" cx="21" cy="21" r="15.9" fill="none" stroke="#2D9C73" stroke-width="4.2" stroke-dasharray="0 100" stroke-dashoffset="25"/>
+      </svg>
+      <div class="donut-meta">
+        <div class="card-title" data-i18n="cardShare">NETZ-VERTEILUNG</div>
+        <div class="share-grid" id="share-grid"></div>
+      </div>
+    </div>
+
+    <!-- Card 2: Top Countries Bar Chart -->
+    <div class="hud-card card-bars">
+      <div class="card-head-row">
+        <span class="card-title" data-i18n="cardTop">TOP-SCHIENENLÄNDER</span>
+        <span class="card-stat" id="bar-stat-label">—</span>
+      </div>
+      <div class="vbars" id="top-bars"></div>
+    </div>
+
+    <!-- Card 3: Compression Ring + Legal Links -->
+    <div class="hud-card card-sys">
+      <div class="sys-ring-wrap">
+        <svg class="sys-svg" viewBox="0 0 42 42">
+          <circle cx="21" cy="21" r="16" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3.2"/>
+          <circle cx="21" cy="21" r="16" fill="none" stroke="#E05A2B" stroke-width="3.2" stroke-dasharray="97.6 100" stroke-dashoffset="25"/>
+        </svg>
+        <span class="sys-pct" id="sys-comp-pct">97.6%</span>
+      </div>
+      <div class="sys-meta">
+        <div class="card-title" data-i18n="cardComp">KOMPRESSION</div>
+        <div class="sys-sub" id="sys-sub-line">—</div>
+        <div class="legal-links">
+          <a href="../quellen.html" data-i18n="linkSources">Quellen</a>
+          <a href="../impressum.html" data-i18n="linkImprint">Impressum</a>
+          <a href="../datenschutz.html" data-i18n="linkPrivacy">Datenschutz</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="assets/three.min.js"></script>
+  <script src="js/data-loader.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/globe.js"></script>
+  <script src="js/vehicles.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Datenschutz — SPHERIUM</title>
+  <link rel="stylesheet" href="./legal.css" />
+</head>
+<body>
+  <div class="legal-shell">
+    <header class="legal-header">
+      <a class="legal-brand" href="./index.html">SPHERIUM</a>
+      <a class="legal-back" href="./index.html">← Zurück zum Portal</a>
+    </header>
+
+    <main class="legal-card">
+      <div class="legal-kicker">PRIVATSPHÄRE · SPHERIUM.ORG</div>
+      <h1>Datenschutzerklärung</h1>
+
+      <h2>1. Grundsatz: Kein Tracking, keine Cookies</h2>
+      <p>
+        SPHERIUM verzichtet vollständig auf Analyse-Cookies, Werbenetzwerke und Nutzerprofile. Alle 3D-Simulationen, Relief-Berechnungen sowie STL- und 3MF-Exporte erfolgen lokal in Ihrem Browser.
+      </p>
+
+      <h2>2. Lokale Speicherung im Browser (localStorage)</h2>
+      <p>
+        Für die nahtlose Synchronisation zwischen den Modulen speichert SPHERIUM ausschließlich technische Komfort-Einstellungen lokal in Ihrem Browser (<code>localStorage</code>), die das Gerät nicht verlassen:
+      </p>
+      <ul>
+        <li><code>spherium-lang</code>: Gewählte Oberflächensprache (DE / EN).</li>
+        <li><code>spherium-viewport</code> &amp; <code>spherium-viewport-mars</code>: Zuletzt betrachtete Kameraposition (Koordinaten &amp; Zoom) beim Wechsel zwischen den Globen.</li>
+        <li><code>spherium-relief-handoff</code>: Temporäres Übergabe-Paket (Ausschnitt, Raster- oder Vektordaten) beim Senden an das Geo-Relief Studio.</li>
+      </ul>
+
+      <h2>3. Hosting &amp; externe Kartendienste</h2>
+      <p>
+        Beim Aufruf statischer Dateien über GitHub Pages werden serverseitig technisch notwendige Zugriffsdaten (u. a. IP-Adresse, Zeitstempel) verarbeitet. Bei aktiver Nutzung der Ortssuche, Höhendaten oder Kartenkacheln kontaktiert Ihr Browser direkte offene Datenendpunkte:
+      </p>
+      <ul>
+        <li>OpenStreetMap Nominatim (Ortssuche auf Nutzeranfrage)</li>
+        <li>AWS Terrain Tiles / Mapzen Terrarium (Höhendaten im Geo-Relief Studio)</li>
+        <li>Overpass API / OpenStreetMap (optionale 3D-Gebäude bei Aktivierung)</li>
+        <li>jsDelivr / CDNJS / Google Fonts (Auslieferung von Three.js, TopoJSON und Schriftarten)</li>
+      </ul>
+
+      <h2>4. Ihre Rechte</h2>
+      <p>
+        Sie haben jederzeit das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung personenbezogener Daten gemäß DSGVO sowie ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde. Kontakt: kontakt@spherium.org.
+      </p>
+    </main>
+
+    <footer class="legal-footer">
+      <span>SPHERIUM · spherium.org</span>
+      <nav aria-label="Rechtliches">
+        <a href="./quellen.html">Quellen</a>
+        <a href="./impressum.html">Impressum</a>
+        <a href="./datenschutz.html">Datenschutz</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>

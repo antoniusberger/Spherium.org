@@ -1,0 +1,17 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Dependencies
+node_modules/
+
+# Explicitly excluded / unreleased module
+PixelGame (ausstehend)/
+
+# Large local raw assets (not needed for static GitHub Pages serving)
+kora/AssetsKora*/
+trainworld/data/raw/
+lebensbaum/*.pdf

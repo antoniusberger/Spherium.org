@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="de" data-module="geo-relief-studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPHERIUM · Geo-Relief Studio — 3D-Druck-Hub</title>
+
+  <!-- Typografie: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet 1.9.4 -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Eigenes Design-System (Spatial OS-HUD + Braun Atelier Clay) + SPHERIUM Shared Shell -->
+  <link rel="stylesheet" href="./styles.css?v=20261212b" />
+  <link rel="stylesheet" href="../shared/spherium-shell.css" />
+  <script src="../shared/spherium-state.js"></script>
+  <script src="../shared/spherium-bridge.js"></script>
+  <style>
+    .sph-brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .sph-brand-link:hover .brand-title {
+      opacity: 0.78;
+    }
+    .sph-home-chip {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      border: 1px solid rgba(148, 163, 184, 0.36);
+      margin-right: 4px;
+    }
+    .sph-handoff-wrap {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+    .sph-handoff-wrap.visible {
+      display: flex;
+    }
+    .sph-ridge-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .sph-ridge-pill.visible {
+      display: inline-flex;
+    }
+    .sph-ridge-pill input[type="range"] {
+      width: 68px;
+      accent-color: #C84B31;
+      cursor: pointer;
+    }
+    /* Lift bottom deck cleanly above SPHERIUM bottom-left module dock */
+    .os-bottom-deck {
+      bottom: 64px !important;
+    }
+  </style>
+
+  <!-- Three.js Importmap -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="os-shell" id="osShell" data-workspace="globe" data-mapview="globe">
+    <!-- FULL-VIEWPORT INTERACTIVE STAGE (GLOBE / 2D MAP / 3D RELIEF / SPLIT) -->
+    <main class="stage-layer">
+      <!-- LEFT / PRIMARY: 3D CLAY GLOBE & 2D LEAFLET MAP -->
+      <section class="stage-pane map-pane" id="mapPane">
+        <div class="map-stage" id="mapStage">
+          <div id="map"></div>
+
+          <!-- Interaktiver 3D-Clay-Globus -->
+          <div class="globe-stage" id="globeStage">
+            <canvas id="globeCanvas"></canvas>
+            <div class="globe-tooltip" id="globeTooltip"></div>
+          </div>
+
+          <!-- Freihand-Zeichenfläche -->
+          <canvas id="freehandCanvas"></canvas>
+
+          <!-- Interaktiver Crop-Rahmen (Rechteck-Modus) -->
+          <div class="crop-overlay" id="cropOverlay">
+            <div class="crop-shade" id="shadeTop"></div>
+            <div class="crop-shade" id="shadeBottom"></div>
+            <div class="crop-shade" id="shadeLeft"></div>
+            <div class="crop-shade" id="shadeRight"></div>
+
+            <div class="crop-box" id="cropBox">
+              <div class="crop-grid-h1"></div>
+              <div class="crop-grid-h2"></div>
+              <div class="crop-grid-v1"></div>
+              <div class="crop-grid-v2"></div>
+              <div class="crop-crosshair"></div>
+              <div class="crop-badge" id="cropBoxBadge">18.0 × 12.0 km</div>
+              <div class="crop-handle nw" data-handle="nw"></div>
+              <div class="crop-handle ne" data-handle="ne"></div>
+              <div class="crop-handle sw" data-handle="sw"></div>
+              <div class="crop-handle se" data-handle="se"></div>
+            </div>
+          </div>
+
+          <!-- Kompakte Geografie-Telemetrie (schwebt im Kartenbereich) -->
+          <div class="glass-hud map-telemetry-pill">
+            <span class="mono" id="geoExtentReadout">18.0 × 12.0 km</span>
+            <span class="hud-dot-sep">·</span>
+            <span class="mono" id="tileInfoReadout">Z12 · 6</span>
+            <span class="hud-dot-sep">·</span>
+            <span class="mono">cos φ <span id="cosLatReadout">0.6766</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT / PRIMARY: LIVE 3D RELIEF VIEWPORT -->
+      <section class="stage-pane relief-pane" id="reliefPane">
+        <div class="viewport-stage">
+          <canvas id="viewport3d"></canvas>
+
+          <!-- Lade-Overlay -->
+          <div class="viewport-overlay" id="loadingOverlay">
+            <div class="loader-card">
+              <div class="spinner"></div>
+              <div class="loader-title" id="loaderTitle">Lade globale Höhendaten…</div>
+              <div class="loader-sub" id="loaderSub">AWS Terrarium · 0 / 0</div>
+              <div class="progress-track">
+                <div class="progress-fill" id="loaderProgress"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Globaler Warn-Toast (sichtbar in Globus, 2D-Karte, 3D-Relief & Split) -->
+    <div class="toast-warn" id="tileWarnToast">
+      <span id="tileWarnText"></span>
+      <button id="zoomForBuildingsBtn" class="pill-mini-btn hidden" type="button">Auf 3 km zoomen</button>
+      <button id="retryTilesBtn" class="pill-mini-btn" type="button" data-i18n="retryBtn">Neu laden</button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- FLOATING TOP BAR (Biosphäre-OS-inspiriert: Brand · Suche+Pills · DE/EN) -->
+    <!-- =================================================================== -->
+    <header class="os-topbar">
+      <!-- Top-Left: Brand Pill with SPHERIUM Portal Back-Link -->
+      <a class="glass-hud brand-pill sph-brand-link" href="../index.html" id="sphBackHomeLink" title="Zurück zum SPHERIUM Portal">
+        <span class="status-dot" id="meshStatusDot"></span>
+        <div class="brand-text">
+          <div class="brand-title"><span class="sph-home-chip">SPHERIUM ←</span>GEO-RELIEF STUDIO</div>
+          <div class="brand-meta mono" id="brandLiveMeta">150.0 × 100.0 mm · 1:120.000</div>
+        </div>
+      </a>
+
+      <!-- Top-Center: Handoff Badge + Search Pill + Contextual Mode Pills -->
+      <div class="top-center-stack">
+        <div class="sph-handoff-wrap" id="sphHandoffWrap">
+          <div class="sph-handoff-badge">
+            <span class="sph-handoff-dot" id="sphHandoffDot" style="background:#10B981"></span>
+            <span id="sphHandoffText">Empfangen von SPHERIUM</span>
+            <button type="button" class="sph-handoff-close" id="sphHandoffClear" title="Übergabe zurücksetzen" aria-label="Reset handoff">×</button>
+          </div>
+        </div>
+        <div class="search-row">
+          <div class="search-wrap">
+            <div class="glass-hud search-pill">
+              <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" />
+              </svg>
+              <input id="searchInput" class="search-input" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="Land, Insel oder Ort suchen…" autocomplete="off" />
+              <button id="searchBtn" class="search-go-pill" type="button" data-i18n="searchBtn">Suchen</button>
+            </div>
+            <div id="searchDropdown" class="search-dropdown"></div>
+          </div>
+
+          <!-- Kompakte Koordinaten-Pill -->
+          <div class="glass-hud coord-pill" aria-label="Koordinateneingabe">
+            <span class="coord-label">Lat</span>
+            <input id="latInput" class="coord-input" type="number" step="0.0001" min="-85" max="85" value="47.4211" />
+            <span class="coord-sep">·</span>
+            <span class="coord-label">Lon</span>
+            <input id="lonInput" class="coord-input" type="number" step="0.0001" min="-180" max="180" value="10.9854" />
+            <button id="coordGoBtn" class="coord-go-btn" type="button" data-i18n-title="coordGoTitle" title="Zu Koordinaten springen">→</button>
+          </div>
+        </div>
+
+        <!-- Kontext-Filter-Pills direkt unter der Suche (wie in Biosphäre OS) -->
+        <div class="context-pill-bar">
+          <!-- Karten-Kontext (sichtbar in Globus / 2D-Karte / Split) -->
+          <div class="pill-cluster map-only-cluster" id="mapContextCluster">
+            <div class="glass-segmented" id="selectionModeGroup" role="group" aria-label="Auswahlmodus">
+              <button class="gseg-btn active" data-mode="rect" data-i18n="modeRect">Rechteck</button>
+              <button class="gseg-btn" data-mode="circle" data-i18n="modeCircle">Kreis</button>
+              <button class="gseg-btn" data-mode="country" data-i18n="modeCountry">Ländergrenze</button>
+              <button class="gseg-btn" data-mode="freehand" data-i18n="modeFreehand">Freihand</button>
+            </div>
+
+            <div class="glass-segmented map-2d-only" id="mapStyleGroup" role="group" aria-label="Kartenstil">
+              <button class="gseg-btn active" data-style="light" data-i18n="styleLight">Hell</button>
+              <button class="gseg-btn" data-style="topo" data-i18n="styleTopo">Topo</button>
+              <button class="gseg-btn" data-style="sat" data-i18n="styleSat">Satellit</button>
+            </div>
+
+            <!-- Rechteck-Subbar -->
+            <div id="subbarRect" class="pill-cluster map-2d-only">
+              <div class="glass-segmented" id="aspectGroup" role="group" aria-label="Seitenverhältnis">
+                <button class="gseg-btn" data-aspect="free" data-i18n="aspectFree">Frei</button>
+                <button class="gseg-btn active" data-aspect="3:2">3:2</button>
+                <button class="gseg-btn" data-aspect="4:3">4:3</button>
+                <button class="gseg-btn" data-aspect="1:1">1:1</button>
+              </div>
+              <button id="flipOrientationBtn" class="glass-chip" type="button" data-i18n-title="flipTitle" title="Querformat und Hochformat tauschen">
+                <span id="orientationLabel" data-i18n="landscape">Querformat</span>
+              </button>
+              <button id="centerBoxBtn" class="glass-chip" type="button" data-i18n-title="centerBoxTitle" title="Holt den Auswahlrahmen in die aktuelle Kartenmitte">
+                <span data-i18n="centerBoxBtn">Zentrieren</span>
+              </button>
+            </div>
+
+            <!-- Globus-Hinweis -->
+            <div id="subbarGlobe" class="glass-hint-pill">
+              <span class="mode-dot"></span>
+              <span id="globeHintText" data-i18n="globeHint">Globus drehen · Land anklicken · Reinzoomen → 2D-Karte</span>
+              <button id="switchTo2dBtn" class="pill-inline-link" type="button" data-i18n="switchTo2d">2D-Karte</button>
+            </div>
+
+            <!-- Ländergrenzen-Hinweis -->
+            <div id="subbarCountry" class="glass-hint-pill hidden">
+              <span class="mode-dot"></span>
+              <span id="countryHintText" data-i18n="countryHint">Auf ein Land klicken oder oben suchen.</span>
+              <button id="clearPolyCountryBtn" class="pill-inline-link" type="button" data-i18n="resetToRect">Rechteck</button>
+            </div>
+
+            <!-- Freihand-Subbar -->
+            <div id="subbarFreehand" class="glass-hint-pill hidden">
+              <span class="mode-dot"></span>
+              <span id="freehandHintText" data-i18n="freehandHint">Grenze auf der Karte malen.</span>
+              <button id="armDrawBtn" class="pill-inline-link active" type="button" data-i18n="drawArmed">Zeichnen</button>
+              <button id="clearFreehandBtn" class="pill-inline-link" type="button" data-i18n="clearDraw">Neu</button>
+            </div>
+          </div>
+
+          <!-- 3D-Stil-Kontext (sichtbar in 3D-Relief / Split) -->
+          <div class="pill-cluster relief-only-cluster" id="reliefContextCluster">
+            <!-- 4 Umschaltbare 3D-Interpretationen (SPHERIUM 3D-Druck-Hub) -->
+            <div class="glass-segmented" id="reliefModeGroup" role="group" aria-label="3D-Interpretation">
+              <button class="gseg-btn active" data-rmode="dem" type="button" data-i18n="rmodeDem">Topografie (DEM)</button>
+              <button class="gseg-btn" data-rmode="data" type="button" data-i18n="rmodeData">Daten-Relief (Z)</button>
+              <button class="gseg-btn" data-rmode="vectors" type="button" data-i18n="rmodeVectors">Vektor-Prägung</button>
+              <button class="gseg-btn" data-rmode="color-zones" type="button" data-i18n="rmodeZones">Farbzonen-Relief</button>
+            </div>
+
+            <div class="glass-hud sph-ridge-pill" id="vectorRidgePill">
+              <span data-i18n="ridgeLbl">Rippen</span>
+              <input id="vectorRidgeSlider" type="range" min="0.4" max="1.2" step="0.1" value="0.8" />
+              <span class="mono" id="vectorRidgeVal">+0.8 mm</span>
+            </div>
+
+            <div class="glass-segmented" id="meshStyleGroup" role="group" aria-label="3D-Stil">
+              <button class="gseg-btn active" data-mstyle="standard" data-i18n="styleStandard">Standard</button>
+              <button class="gseg-btn" data-mstyle="lowpoly">Low-Poly</button>
+              <button class="gseg-btn" data-mstyle="terraced" data-i18n="styleTerraced">Terrassen</button>
+              <button class="gseg-btn" data-mstyle="voxel">Voxel</button>
+            </div>
+
+            <div class="glass-segmented" id="contourGroup" role="group" aria-label="Höhenlinien">
+              <button class="gseg-btn active" data-contour="0" data-i18n="contourOff">Stufen Aus</button>
+              <button class="gseg-btn" data-contour="50">50m</button>
+              <button class="gseg-btn" data-contour="100">100m</button>
+              <button class="gseg-btn" data-contour="250">250m</button>
+              <button class="gseg-btn" data-contour="500">500m</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Right: Project JSON, Reset Cam & Language Toggle -->
+      <div class="top-right-actions">
+        <button id="saveProjectBtn" class="glass-chip" type="button" data-i18n-title="saveProjectTitle" title="Projekt als .JSON speichern">
+          <span data-i18n="saveProjectBtn">Projekt ↓</span>
+        </button>
+        <button id="loadProjectBtn" class="glass-chip" type="button" data-i18n-title="loadProjectTitle" title="Projekt (.JSON) laden">
+          <span data-i18n="loadProjectBtn">Laden ↑</span>
+        </button>
+        <input id="loadProjectInput" type="file" accept=".json,application/json" class="hidden" />
+        <button id="resetCamBtn" class="glass-circle-btn" type="button" data-i18n-title="resetCamTitle" title="Kamera zurücksetzen">↺</button>
+        <div class="glass-segmented" id="langGroup" role="group" aria-label="Language">
+          <button class="gseg-btn active" data-lang="de">DE</button>
+          <button class="gseg-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- LEFT VERTICAL FLOATING DOCK (identisch zum Biosphäre-OS-Dock)       -->
+    <!-- =================================================================== -->
+    <nav class="glass-hud os-left-dock" aria-label="Ansichten">
+      <button class="dock-btn active" data-ws="globe" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3.6 9h16.8M3.6 15h16.8" />
+          <path d="M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18" />
+        </svg>
+        <span data-i18n="viewGlobe">Globus</span>
+      </button>
+
+      <button class="dock-btn" data-ws="map" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6" />
+          <line x1="9" y1="3" x2="9" y2="18" />
+          <line x1="15" y1="6" x2="15" y2="21" />
+        </svg>
+        <span data-i18n="viewMap">2D-Karte</span>
+      </button>
+
+      <button class="dock-btn" data-ws="relief" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 18l5.5-9 4.5 6 3-4 5 7H3z" />
+          <path d="M3 21h18" />
+        </svg>
+        <span data-i18n="dockRelief">3D-Relief</span>
+      </button>
+
+      <button class="dock-btn" data-ws="split" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <line x1="12" y1="4" x2="12" y2="20" />
+        </svg>
+        <span data-i18n="dockSplit">Split</span>
+      </button>
+
+      <button class="dock-btn" id="toggleHudBtn" type="button" data-i18n-title="dockHudTitle" title="Unteres Panel ein-/ausblenden">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="8" x2="20" y2="8" />
+          <circle cx="9" cy="8" r="2" fill="currentColor" />
+          <line x1="4" y1="16" x2="20" y2="16" />
+          <circle cx="15" cy="16" r="2" fill="currentColor" />
+        </svg>
+        <span data-i18n="dockParams">Regler</span>
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- RIGHT FLOATING QUICK-TOGGLE PILLS (einmalige Primär-Schalter)       -->
+    <!-- =================================================================== -->
+    <aside class="os-right-pills" aria-label="Schnellschalter">
+      <button class="quick-pill" id="pillBuildings" type="button" data-i18n-title="buildingsTitle" title="3D-Gebäude via Overpass API (&lt; 15 km)">
+        <span class="qp-dot" id="pillBuildingsDot"></span>
+        <span class="qp-label" data-i18n="paramBuildings">3D-Gebäude</span>
+        <span class="qp-badge mono" id="pillBuildingsBadge">Aus</span>
+      </button>
+
+      <button class="quick-pill" id="curvatureBtn" type="button" data-i18n-title="curvatureTitle" title="Sphärische Erdkrümmung drucken">
+        <span class="qp-dot" id="pillCurvatureDot"></span>
+        <span class="qp-label" data-i18n="curvatureBtn">Erdkrümmung</span>
+        <span class="qp-badge mono" id="pillCurvatureBadge">Aus</span>
+      </button>
+
+      <button class="quick-pill" id="pillIsland" type="button" data-i18n-title="smartIslandTitle" title="Insel-Smart-Sockel">
+        <span class="qp-dot" id="pillIslandDot"></span>
+        <span class="qp-label" data-i18n="paramSmartIsland">Insel-Sockel</span>
+        <span class="qp-badge mono" id="pillIslandBadge">Aus</span>
+      </button>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- BOTTOM FLOATING 3-CARD HUD DECK                                     -->
+    <!-- =================================================================== -->
+    <footer class="os-bottom-deck" id="bottomDeck" aria-label="3D-Druck-Parameter und Export">
+      <!-- CARD 1 (Links): Maße, Geometrie & Basis-Regler -->
+      <section class="glass-hud bottom-card card-dims">
+        <div class="card-head">
+          <span class="card-kicker" data-i18n="hudPrintDim">Druckmaße (B × T × H)</span>
+          <span class="card-metric-big mono" id="dimPrintReadout">150.0 × 100.0 × 21.8 mm</span>
+        </div>
+
+        <div class="mini-telemetry-row">
+          <span><strong id="dimPeakReadout">2.962 m</strong> <em data-i18n="hudPeakShort">Gipfel</em></span>
+          <span><strong id="dimScaleReadout">1 : 120.000</strong></span>
+          <span><span class="status-dot" id="partsStatusDot"></span><strong id="dimPartsReadout">1 Teil</strong></span>
+          <span><strong id="dimTrisReadout">83.300 △</strong></span>
+        </div>
+
+        <div class="slider-tri-grid">
+          <div class="sl-item">
+            <div class="sl-head">
+              <span data-i18n="paramWidth">Breite</span>
+              <span class="sl-val mono" id="widthVal">150 mm</span>
+            </div>
+            <input id="widthSlider" type="range" min="50" max="300" step="1" value="150" />
+            <div class="sl-sub mono" id="depthDerivedSub">Tiefe: 100.0 mm</div>
+          </div>
+
+          <div class="sl-item">
+            <div class="sl-head">
+              <span data-i18n="paramExag">Überhöhung</span>
+              <span class="sl-val mono" id="zExagVal">2.8×</span>
+            </div>
+            <input id="zExagSlider" type="range" min="1.0" max="25.0" step="0.1" value="2.8" />
+          </div>
+
+          <div class="sl-item">
+            <div class="sl-head">
+              <span data-i18n="paramBase">Sockel</span>
+              <span class="sl-val mono" id="baseVal">2.0 mm</span>
+            </div>
+            <input id="baseSlider" type="range" min="0.0" max="10.0" step="0.1" value="2.0" />
+            <div class="sl-sub" id="baseHintSub" data-i18n="baseHintNormal">Massiver Sockel</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 2 (Mitte): Feintuning (Auflösung, Rand-Glättung, Insel/Meer, Gebäude, Sonne) -->
+      <section class="glass-hud bottom-card card-tuning">
+        <div class="card-head">
+          <span class="card-kicker" data-i18n="cardTuningTitle">Relief · Kontur · Licht</span>
+          <div class="glass-segmented compact" id="resGroup" role="group" aria-label="Auflösung">
+            <button class="gseg-btn" data-res="150">150</button>
+            <button class="gseg-btn active" data-res="250">250</button>
+            <button class="gseg-btn" data-res="350">350</button>
+            <button class="gseg-btn" data-res="450">450</button>
+          </div>
+        </div>
+
+        <div class="tuning-grid">
+          <div class="sl-item">
+            <div class="sl-head">
+              <span data-i18n="paramSmoothShort">Relief-Glätt.</span>
+              <span class="sl-val mono" id="smoothVal">1×</span>
+            </div>
+            <input id="smoothSlider" type="range" min="0" max="5" step="1" value="1" />
+          </div>
+
+          <div class="sl-item">
+            <div class="sl-head">
+              <span data-i18n="paramBorderSmooth">Rand-Glättung</span>
+              <span class="sl-val mono" id="borderSmoothVal">4×</span>
+            </div>
+            <input id="borderSmoothSlider" type="range" min="0" max="10" step="1" value="4" />
+          </div>
+
+          <div class="sl-item">
+            <div class="sl-head">
+              <span data-i18n="paramEdgeFalloff">Rand-Abfall</span>
+              <span class="sl-val mono" id="edgeFalloffVal">0%</span>
+            </div>
+            <input id="edgeFalloffSlider" type="range" min="0" max="100" step="2" value="0" data-i18n-title="edgeFalloffTitle" title="Flacht hohe Berge direkt an der Relief- oder Ländergrenze sanft ab" />
+          </div>
+
+          <div class="sl-item">
+            <div class="sl-head">
+              <span data-i18n="paramCoastBuffer">Küsten-Puffer</span>
+              <span class="sl-val mono" id="bufferVal">+5.0 km</span>
+            </div>
+            <input id="bufferSlider" type="range" min="0" max="35" step="0.5" value="5.0" />
+          </div>
+
+          <div class="sl-item">
+            <div class="sl-head">
+              <span data-i18n="sunAz">Sonne</span>
+              <span class="sl-val mono"><span id="sunAzVal">315°</span> / <span id="sunElVal">32°</span></span>
+            </div>
+            <div class="dual-range">
+              <input id="sunAzSlider" type="range" min="0" max="360" step="1" value="315" title="Sonnen-Azimut" />
+              <input id="sunElSlider" type="range" min="10" max="80" step="1" value="32" title="Sonnenhöhe" />
+            </div>
+          </div>
+        </div>
+
+        <div class="tuning-checks-row">
+          <label class="dark-check">
+            <input id="seaCutToggle" type="checkbox" checked />
+            <span data-i18n="paramSeaCut">Meer-Cut</span>
+            <input id="seaThresholdInput" class="dark-num-input" type="number" step="5" min="-500" max="5000" value="0" />
+            <span class="unit-m">m</span>
+          </label>
+
+          <label class="dark-check">
+            <input id="filterSpecsToggle" type="checkbox" checked disabled />
+            <span data-i18n="filterSpecs">Krümel-Filter</span>
+          </label>
+
+          <label class="dark-check">
+            <input id="flattenPadsToggle" type="checkbox" checked disabled />
+            <span data-i18n="flattenPads">Baugrund glätten</span>
+          </label>
+          <span id="buildingsStatusSub" class="status-note mono">Aus</span>
+        </div>
+      </section>
+
+      <!-- CARD 3 (Rechts): Material & 3D-Druck-Export -->
+      <section class="glass-hud bottom-card card-export">
+        <div class="card-head">
+          <div class="glass-segmented compact" id="shaderGroup" role="group" aria-label="Material">
+            <button class="gseg-btn" data-shade="pla" data-i18n="matPla">Matt-PLA</button>
+            <button class="gseg-btn active" data-shade="clay" data-i18n="matClay">Clay</button>
+            <button class="gseg-btn" data-shade="nordic" data-i18n="matNordic">Nordic</button>
+          </div>
+          <div class="glass-segmented compact" id="filamentModeGroup" role="group" aria-label="3MF-Farbmodus">
+            <button class="gseg-btn active" data-fmode="detail12" data-i18n="fmodeDetail">12Z</button>
+            <button class="gseg-btn" data-fmode="slots5" data-i18n="fmodeSlots5">5S</button>
+          </div>
+        </div>
+
+        <button id="export3mfBtn" class="btn-primary-os" type="button">
+          <span data-i18n="export3mf">Farbiges .3MF laden</span>
+          <span class="btn-meta mono" id="mfSizeEst">Clay · 12Z</span>
+        </button>
+
+        <div class="export-tri-row">
+          <button id="exportStlBtn" class="btn-ghost-os" type="button">
+            <span>.STL</span>
+            <span class="btn-meta mono" id="stlSizeEst">4.2 MB</span>
+          </button>
+          <button id="exportObjBtn" class="btn-ghost-os" type="button">
+            <span>.OBJ</span>
+            <span class="btn-meta mono">RGB</span>
+          </button>
+          <button id="exportPngBtn" class="btn-ghost-os" type="button">
+            <span>.PNG</span>
+            <span class="btn-meta mono" id="pngDimEst">250×167</span>
+          </button>
+        </div>
+      </section>
+    </footer>
+  </div>
+
+  <!-- Lokale Module (funktioniert direkt per Doppelklick ohne lokalen Server) -->
+  <script src="./terrain-engine.js?v=20261212b"></script>
+  <script src="./buildings-engine.js?v=20261203j"></script>
+  <script src="./globe-view.js?v=20261203i"></script>
+  <script src="./exporters.js?v=20261203i"></script>
+  <script src="./app.js?v=20261212b"></script>
+
+  <!-- Three.js Modul-Brücke -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    window.GeoApp.init(THREE, OrbitControls);
+  </script>
+</body>
+</html>
