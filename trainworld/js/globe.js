@@ -42,6 +42,10 @@ window.TrainWorld = window.TrainWorld || {};
   let previewGroup = null;
   let highlightGroup = null;
   let countryHighlightGroup = null;
+  let countryDimMesh = null;
+  let countryDimCanvas = null;
+  let countryDimCtx = null;
+  let countryDimTex = null;
   let routeTrainMesh = null;
   let routeTrailMeshes = [];
   let routeCurve = null;
@@ -540,6 +544,25 @@ window.TrainWorld = window.TrainWorld || {};
 
     countryHighlightGroup = new THREE.Group();
     worldGroup.add(countryHighlightGroup);
+
+    // Subtle focus veil mesh: dims rest of globe smoothly when a country is focused
+    countryDimCanvas = document.createElement('canvas');
+    countryDimCanvas.width = 1024;
+    countryDimCanvas.height = 512;
+    countryDimCtx = countryDimCanvas.getContext('2d');
+    countryDimTex = new THREE.CanvasTexture(countryDimCanvas);
+    countryDimTex.wrapS = THREE.RepeatWrapping;
+    countryDimTex.wrapT = THREE.ClampToEdgeWrapping;
+    const dimGeo = new THREE.SphereGeometry(CFG.globeRadius + CFG.landShelf + CFG.reliefScale + 0.0028, 96, 48);
+    const dimMat = new THREE.MeshBasicMaterial({
+      map: countryDimTex,
+      transparent: true,
+      depthWrite: false
+    });
+    countryDimMesh = new THREE.Mesh(dimGeo, dimMat);
+    countryDimMesh.visible = false;
+    countryDimMesh.renderOrder = 3;
+    worldGroup.add(countryDimMesh);
 
     highlightGroup = new THREE.Group();
     worldGroup.add(highlightGroup);
@@ -1046,14 +1069,56 @@ window.TrainWorld = window.TrainWorld || {};
     }
   }
 
-  // Highlight clicked/selected country with bold 3D border ribbon
+  // Highlight clicked/selected country with bold 3D border ribbon + dim rest of globe
   TW.clearCountryHighlight = function () {
     clearGroup(countryHighlightGroup);
+    if (countryDimMesh) countryDimMesh.visible = false;
+    // Restore full opacity on railway layers
+    for (let cls = 0; cls < 4; cls++) {
+      const m = layerMeshes[cls];
+      if (m && m.material) m.material.opacity = 1.0;
+    }
   };
 
   TW.highlightCountryBorders = function (rings) {
     clearGroup(countryHighlightGroup);
-    if (!rings || !rings.length) return;
+    if (!rings || !rings.length) {
+      if (countryDimMesh) countryDimMesh.visible = false;
+      return;
+    }
+
+    // Punch selected country cleanly out of dark focus veil so rest of globe recedes into background
+    if (countryDimMesh && countryDimCtx && countryDimTex) {
+      const W = countryDimCanvas.width;
+      const H = countryDimCanvas.height;
+      countryDimCtx.globalCompositeOperation = 'source-over';
+      countryDimCtx.clearRect(0, 0, W, H);
+      countryDimCtx.fillStyle = 'rgba(7, 13, 19, 0.56)';
+      countryDimCtx.fillRect(0, 0, W, H);
+
+      countryDimCtx.globalCompositeOperation = 'destination-out';
+      countryDimCtx.fillStyle = 'rgba(255, 255, 255, 1)';
+      countryDimCtx.beginPath();
+      for (let r = 0; r < rings.length; r++) {
+        const ring = rings[r];
+        if (!ring || ring.length < 3) continue;
+        let prevLon = ring[0][0];
+        for (let j = 0; j < ring.length; j++) {
+          const lon = ring[j][0];
+          const lat = ring[j][1];
+          const px = ((lon + 180) / 360) * W;
+          const py = ((90 - lat) / 180) * H;
+          if (j === 0 || Math.abs(lon - prevLon) > 90) countryDimCtx.moveTo(px, py);
+          else countryDimCtx.lineTo(px, py);
+          prevLon = lon;
+        }
+        countryDimCtx.closePath();
+      }
+      countryDimCtx.fill();
+      countryDimCtx.globalCompositeOperation = 'source-over';
+      countryDimTex.needsUpdate = true;
+      countryDimMesh.visible = true;
+    }
 
     const segs = [];
     const lineVerts = [];

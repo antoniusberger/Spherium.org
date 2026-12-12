@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SPHERIUM — Die Erde als System erkunden</title>
-  <meta name="description" content="Interaktive 3D-Globen für Biodiversität, globale Schienennetze, Ozeane, Biosphären, Mars-Topografie und 3D-Druck-Reliefs direkt im Browser." />
+  <meta name="description" content="Synchronisierte 3D-Globen für Biodiversität, Schienennetze, Ozeane, Biosphären, Mars-Topografie und 3D-Druck-Reliefs direkt im Browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
   <script src="./shared/spherium-state.js"></script>
 </head>
@@ -31,7 +34,6 @@
     <use href="#topo-paths" />
   </svg>
 
-  <!-- Beleuchtete Topografie-Ebene (Laterne, nur PERF_TIER === "high") -->
   <svg class="topo-bg topo-bg--lit" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <use href="#topo-paths" />
   </svg>
@@ -44,7 +46,7 @@
   </div>
 
   <div class="page-shell">
-    <!-- Topbar -->
+    <!-- Topbar mit synchronisierter Koordinaten-Anzeige -->
     <header class="topbar">
       <a href="#top" class="brand" aria-label="Spherium Startseite">
         <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -56,22 +58,30 @@
         <span class="brand-name">SPHERIUM</span>
       </a>
 
-      <nav class="filter-bar" aria-label="Module filtern">
-        <button class="filter-pill is-active" type="button" data-filter="all" aria-pressed="true">
-          <span data-i18n="filterAll">Alle Module</span>
-          <span class="pill-count" data-count-for="all">6</span>
-        </button>
-        <button class="filter-pill" type="button" data-filter="bio" aria-pressed="false">
-          <span data-i18n="filterBio">Ozeane &amp; Leben</span>
-          <span class="pill-count" data-count-for="bio">3</span>
-        </button>
-        <button class="filter-pill" type="button" data-filter="geo" aria-pressed="false">
-          <span data-i18n="filterGeo">Topografie &amp; Planeten</span>
-          <span class="pill-count" data-count-for="geo">3</span>
-        </button>
-      </nav>
+      <!-- Live-Synchronisierte Start-Koordinaten im Header -->
+      <div class="header-coords-pill" id="headerCoordsPill" aria-live="polite">
+        <span class="hc-dot" aria-hidden="true"></span>
+        <span class="hc-coords" id="headerCoordsVal">46.55° N · 9.85° E</span>
+        <span class="hc-sep" aria-hidden="true">·</span>
+        <span class="hc-region" id="headerRegionVal">Alpen</span>
+      </div>
 
       <div class="topbar-actions">
+        <nav class="filter-bar" aria-label="Module filtern">
+          <button class="filter-pill is-active" type="button" data-filter="all" aria-pressed="true">
+            <span data-i18n="filterAll">Alle</span>
+            <span class="pill-count" data-count-for="all">6</span>
+          </button>
+          <button class="filter-pill" type="button" data-filter="bio" aria-pressed="false">
+            <span data-i18n="filterBio">Leben</span>
+            <span class="pill-count" data-count-for="bio">3</span>
+          </button>
+          <button class="filter-pill" type="button" data-filter="geo" aria-pressed="false">
+            <span data-i18n="filterGeo">Relief</span>
+            <span class="pill-count" data-count-for="geo">3</span>
+          </button>
+        </nav>
+
         <a class="nav-meta-link" href="./quellen.html" data-i18n="sources">Quellen</a>
         <div class="lang-switch" role="group" aria-label="Sprache wählen">
           <button class="lang-btn is-active" type="button" data-lang="de" aria-pressed="true">DE</button>
@@ -83,123 +93,85 @@
 
     <!-- Hero -->
     <section class="hero" id="top">
-      <div class="hero-kicker" data-i18n="heroKicker">SPHERIUM.ORG · PLANETARES ATLAS- &amp; 3D-DRUCK-PORTAL</div>
+      <div class="hero-kicker" data-i18n="heroKicker">SPHERIUM.ORG · SYNCHRONISIERTES GLOBUS- &amp; 3D-DRUCK-SYSTEM</div>
       <h1 data-i18n="heroTitle">Die Erde als System erkunden.</h1>
-      <p data-i18n="heroSubtitle">Synchronisierte 3D-Globen für Biodiversität, Schienennetze, Ozeane, Biosphären und Mars — direkt verbunden mit dem Geo-Relief Studio für STL- &amp; 3MF-Druck.</p>
-      <div class="mobile-hint" data-i18n="mobileHint">Tipp: Für die volle 3D-Ansicht am besten am Desktop oder Tablet öffnen.</div>
+      <p data-i18n="heroSubtitle">Wähle einen Start-Ort, wechsle nahtlos zwischen wissenschaftlichen Globus-Linsen und exportiere jeden Ausschnitt direkt als 3D-Druck-Relief.</p>
+
+      <!-- 1. Interaktive Start-Ort-Pillen unter dem Hero -->
+      <div class="start-loc-bar" role="group" aria-label="Start-Ort wählen">
+        <span class="start-loc-label" data-i18n="startLocLabel">START-ORT</span>
+        <div class="start-loc-pills" id="startLocPills">
+          <button type="button" class="loc-pill" data-loc="alps">Alpen</button>
+          <button type="button" class="loc-pill" data-loc="indonesia">Indonesien</button>
+          <button type="button" class="loc-pill" data-loc="madagascar">Madagaskar</button>
+          <button type="button" class="loc-pill" data-loc="japan">Japan</button>
+          <button type="button" class="loc-pill" data-loc="amazon">Amazonas</button>
+        </div>
+        <button type="button" class="loc-reset-btn" id="locResetBtn" title="Zurücksetzen" data-i18n="locReset">↺ Reset</button>
+      </div>
     </section>
 
-    <!-- Bento Grid Portal -->
+    <!-- 3-Schritt-Systemzeile (Dieter-Rams-Präzision) -->
+    <div class="process-strip" aria-label="Systemablauf">
+      <div class="proc-step">
+        <span class="proc-num">01</span>
+        <span class="proc-txt" data-i18n="step1">Ort wählen</span>
+      </div>
+      <span class="proc-arrow" aria-hidden="true">→</span>
+      <div class="proc-step">
+        <span class="proc-num">02</span>
+        <span class="proc-txt" data-i18n="step2">Globus-Linse wechseln</span>
+      </div>
+      <span class="proc-arrow" aria-hidden="true">→</span>
+      <div class="proc-step">
+        <span class="proc-num">03</span>
+        <span class="proc-txt" data-i18n="step3">Als 3D-Relief exportieren</span>
+      </div>
+    </div>
+
+    <!-- Einheitliches Globus-Bento-Grid (alle 6 aktiven Module mit drehendem 3D-Relief-Globus in identischer Größe) -->
     <main class="bento-grid" id="moduleGrid" data-active-filter="all">
 
-      <!-- FEATURED HUB: 01. Geo-Relief Studio -->
-      <a class="card card--half card--featured" href="./geo-relief-studio/" data-module-link="geo-relief-studio" data-category="geo" data-card="relief" data-coord="47.42° N · 10.98° E · 3D-Druck-Hub">
-        <div class="card-head">
-          <div class="card-title-group">
-            <div class="card-meta">
-              <span class="module-index">HUB</span>
-              <span class="accent-dot" style="background:#F3EFE6"></span>
-              <span class="tag" data-i18n="tagRelief">ZENTRALER 3D-DRUCK-HUB · STL / 3MF</span>
-            </div>
-            <h2>Geo-Relief Studio</h2>
-            <p class="card-desc" data-i18n="descRelief">Empfängt Ausschnitte, Datenraster, Vektoren &amp; Farbzonen aus allen Globen und erzeugt wasserdichte STL- &amp; Multi-Color-3MF-Modelle.</p>
-          </div>
-          <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
-        </div>
-        <div class="card-stage stage--relief" id="stage-relief">
-          <div class="relief-tilt" id="relief-tilt">
-            <div class="relief-light" id="relief-light"></div>
-            <svg class="relief-svg" viewBox="0 0 560 270" aria-hidden="true">
-              <defs>
-                <filter id="islandShadow" x="-15%" y="-15%" width="130%" height="140%">
-                  <feDropShadow dx="0" dy="16" stdDeviation="12" flood-color="#000000" flood-opacity="0.55" />
-                </filter>
-                <filter id="tierShadow" x="-10%" y="-10%" width="120%" height="130%">
-                  <feDropShadow dx="3" dy="5" stdDeviation="3" flood-color="#3E2A1A" flood-opacity="0.28" />
-                </filter>
-                <linearGradient id="clayBase" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#F1E4CF" />
-                  <stop offset="100%" stop-color="#D4BC9C" />
-                </linearGradient>
-                <linearGradient id="clayMid" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#DCB691" />
-                  <stop offset="100%" stop-color="#B98D67" />
-                </linearGradient>
-                <linearGradient id="clayHigh" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#EDE0CC" />
-                  <stop offset="100%" stop-color="#C9A079" />
-                </linearGradient>
-                <linearGradient id="clayPeak" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#FFFDF8" />
-                  <stop offset="100%" stop-color="#E7D8C0" />
-                </linearGradient>
-              </defs>
-              <g filter="url(#islandShadow)">
-                <path d="M98 158 L142 126 L186 122 L214 96 L284 74 L352 72 L408 98 L452 132 L462 154 L438 184 L388 198 L342 224 L274 236 L220 228 L166 226 L124 202 L94 176 Z" fill="#9E8266" transform="translate(0, 11)" />
-                <path d="M98 158 L142 126 L186 122 L214 96 L284 74 L352 72 L408 98 L452 132 L462 154 L438 184 L388 198 L342 224 L274 236 L220 228 L166 226 L124 202 L94 176 Z" fill="url(#clayBase)" />
-              </g>
-              <g filter="url(#tierShadow)">
-                <path d="M148 164 L182 140 L226 128 L266 96 L328 84 L378 96 L418 128 L422 158 L382 182 L322 204 L268 208 L216 198 L168 188 Z" fill="url(#clayMid)" />
-              </g>
-              <g filter="url(#tierShadow)">
-                <path d="M196 154 L232 134 L276 106 L332 94 L374 110 L396 138 L374 166 L326 184 L286 178 L254 190 L212 178 Z" fill="url(#clayHigh)" />
-              </g>
-              <g filter="url(#tierShadow)">
-                <path d="M282 118 L314 96 L348 102 L368 126 L344 148 L302 146 Z" fill="url(#clayPeak)" />
-                <path d="M222 156 L246 142 L268 150 L262 168 L234 170 Z" fill="url(#clayPeak)" />
-                <path d="M342 156 L362 148 L378 160 L364 172 L344 168 Z" fill="url(#clayPeak)" />
-              </g>
-              <g class="relief-wire" fill="none" stroke="#F6E9D2" stroke-width="0.9">
-                <path d="M126 158 L170 132 L222 120 L272 86 L342 78 L398 102 L438 136 L434 166 L384 190 L330 214 L268 222 L212 214 L152 196 Z" />
-                <path d="M174 160 L212 136 L264 102 L330 90 L382 114 L402 144 L374 172 L320 192 L264 196 L204 186 Z" />
-                <path d="M254 128 L312 94 L356 108 L372 136 L336 156 L288 154 Z" />
-              </g>
-            </svg>
-          </div>
-          <span class="format-badge">DEM · DATA · VECTORS · 3MF / STL</span>
-        </div>
-      </a>
-
-      <!-- 02. Duality -->
-      <a class="card card--half" href="./duality/" data-module-link="duality" data-category="bio" data-card="duality" data-coord="-2.50° S · 118.00° E · Korallendreieck">
+      <!-- 01. Duality -->
+      <a class="card card--third" href="./duality/" data-module-link="duality" data-category="bio" data-card="duality" data-coord="-2.50° S · 118.00° E · Duality">
         <div class="card-head">
           <div class="card-title-group">
             <div class="card-meta">
               <span class="module-index">01</span>
               <span class="accent-dot" style="background:#10B981"></span>
-              <span class="tag" data-i18n="tagDuality">BIODIVERSITÄT · RELIEF-DUALITÄT</span>
+              <span class="tag" data-i18n="tagDuality">BIODIVERSITÄT · RELIEF</span>
             </div>
             <h2>Duality</h2>
-            <p class="card-desc" data-i18n="descDuality">Artenreichtum und Endemismus im direkten Kontrast zum physischen Relief der Erde — mit GBIF-Telemetrie und Daten-Relief-Export.</p>
+            <p class="card-desc" data-i18n="descDuality">Artenreichtum und Endemismus im direkten Kontrast zum physischen Relief der Erde.</p>
           </div>
           <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
         </div>
-        <div class="card-stage stage--dark">
-          <canvas id="canvas-duality" class="stage-canvas" aria-hidden="true"></canvas>
+        <div class="card-stage stage--globe">
+          <canvas id="canvas-duality" class="stage-canvas" data-globe-theme="duality" aria-hidden="true"></canvas>
         </div>
       </a>
 
-      <!-- 03. TrainWorld -->
-      <a class="card card--third" href="./trainworld/" data-module-link="trainworld" data-category="geo" data-card="rail" data-coord="46.55° N · 8.56° E · Schienennetz">
+      <!-- 02. TrainWorld -->
+      <a class="card card--third" href="./trainworld/" data-module-link="trainworld" data-category="geo" data-card="rail" data-coord="46.55° N · 9.85° E · TrainWorld">
         <div class="card-head">
           <div class="card-title-group">
             <div class="card-meta">
               <span class="module-index">02</span>
               <span class="accent-dot" style="background:#C84B31"></span>
-              <span class="tag" data-i18n="tagRail">SCHIENENNETZ · 3D-GLOBUS</span>
+              <span class="tag" data-i18n="tagRail">SCHIENENNETZ · ROUTING</span>
             </div>
             <h2>TrainWorld</h2>
-            <p class="card-desc" data-i18n="descRail">Globales Schienennetz, A*-Routing, Fahrzeugflotte und Vektor-Prägung direkt auf 3D-Relief.</p>
+            <p class="card-desc" data-i18n="descRail">Globales Schienennetz, A*-Routing, Länder-Fokus und Vektor-Prägung für 3D-Druck.</p>
           </div>
           <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
         </div>
-        <div class="card-stage stage--rail">
-          <canvas id="canvas-rail" class="stage-canvas" aria-hidden="true"></canvas>
+        <div class="card-stage stage--globe">
+          <canvas id="canvas-rail" class="stage-canvas" data-globe-theme="trainworld" aria-hidden="true"></canvas>
         </div>
       </a>
 
-      <!-- 04. Project Kora -->
-      <a class="card card--third" href="./kora/" data-module-link="kora" data-category="bio" data-card="ocean" data-coord="30.60° N · 47.20° W · Ozean-Atlas">
+      <!-- 03. Project Kora -->
+      <a class="card card--third" href="./kora/" data-module-link="kora" data-category="bio" data-card="ocean" data-coord="30.60° N · 47.20° W · Project Kora">
         <div class="card-head">
           <div class="card-title-group">
             <div class="card-meta">
@@ -208,17 +180,17 @@
               <span class="tag" data-i18n="tagOcean">OZEANE · BELASTUNGS-ATLAS</span>
             </div>
             <h2>Project Kora</h2>
-            <p class="card-desc" data-i18n="descOcean">Plastikwirbel, Strömungen, Szenario-Regler und Küstenzonen als interaktiver Ozean-Globus.</p>
+            <p class="card-desc" data-i18n="descOcean">Meeresströmungen, Plastikwirbel, Schutz-Szenarien und Küstenzonen auf einem 3D-Relief-Globus.</p>
           </div>
           <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
         </div>
-        <div class="card-stage stage--dark">
-          <canvas id="canvas-ocean" class="stage-canvas" aria-hidden="true"></canvas>
+        <div class="card-stage stage--globe">
+          <canvas id="canvas-ocean" class="stage-canvas" data-globe-theme="kora" aria-hidden="true"></canvas>
         </div>
       </a>
 
-      <!-- 05. Lebensbaum -->
-      <a class="card card--third" href="./lebensbaum/" data-module-link="lebensbaum" data-category="bio" data-card="biosphere" data-coord="-3.45° S · 62.20° W · Biosphäre OS">
+      <!-- 04. Lebensbaum -->
+      <a class="card card--third" href="./lebensbaum/" data-module-link="lebensbaum" data-category="bio" data-card="biosphere" data-coord="-3.45° S · 62.20° W · Lebensbaum">
         <div class="card-head">
           <div class="card-title-group">
             <div class="card-meta">
@@ -227,53 +199,64 @@
               <span class="tag" data-i18n="tagBio">ARTENNETZ · LEBENSBAUM</span>
             </div>
             <h2>Lebensbaum</h2>
-            <p class="card-desc" data-i18n="descBio">400+ Arten, Nahrungsnetze, ökologische Kaskaden und interaktiver phylogenetischer Lebensbaum.</p>
+            <p class="card-desc" data-i18n="descBio">400+ Arten, Nahrungsnetze, ökologische Kaskaden und interaktiver Stammbaum.</p>
           </div>
           <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
         </div>
-        <div class="card-stage stage--dark">
-          <canvas id="canvas-biosphere" class="stage-canvas" aria-hidden="true"></canvas>
+        <div class="card-stage stage--globe">
+          <canvas id="canvas-biosphere" class="stage-canvas" data-globe-theme="lebensbaum" aria-hidden="true"></canvas>
         </div>
       </a>
 
-      <!-- 06. Mars -->
-      <a class="card card--half" href="./mars/" data-module-link="mars" data-category="geo" data-card="mars" data-coord="18.65° N · 133.80° W · Olympus Mons">
+      <!-- 05. Mars -->
+      <a class="card card--third" href="./mars/" data-module-link="mars" data-category="geo" data-card="mars" data-coord="18.65° N · 133.80° W · Olympus Mons">
         <div class="card-head">
           <div class="card-title-group">
             <div class="card-meta">
               <span class="module-index">05</span>
               <span class="accent-dot" style="background:#D97706"></span>
-              <span class="tag" data-i18n="tagMars">PLANETEN · MOLA &amp; PALÄO-OZEAN</span>
+              <span class="tag" data-i18n="tagMars">PLANETEN · MOLA 3D-RELIEF</span>
             </div>
             <h2>Mars</h2>
-            <p class="card-desc" data-i18n="descMars">MOLA-Topografie von Olympus Mons bis Hellas Planitia, interaktiver Paläo-Ozean-Meeresspiegel und direkter Mars-3D-Druck.</p>
+            <p class="card-desc" data-i18n="descMars">Hochauflösendes MOLA-Relief von Olympus Mons bis Hellas Planitia mit Paläo-Ozean.</p>
           </div>
           <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
         </div>
-        <div class="card-stage stage--dark">
-          <canvas id="canvas-mars" class="stage-canvas" aria-hidden="true"></canvas>
+        <div class="card-stage stage--globe">
+          <canvas id="canvas-mars" class="stage-canvas" data-globe-theme="mars" aria-hidden="true"></canvas>
         </div>
       </a>
 
-      <!-- Coming Soon: PixelGame (non-clickable, PixelGame folder untouched) -->
-      <article class="card card--half card--coming-soon" data-category="coming-soon" data-card="pixel" aria-disabled="true">
+      <!-- 06. Geo-Relief Studio (Zentraler 3D-Druck-Hub) -->
+      <a class="card card--third card--featured" href="./geo-relief-studio/" data-module-link="geo-relief-studio" data-category="geo" data-card="relief" data-coord="47.42° N · 10.98° E · 3D-Druck-Hub">
         <div class="card-head">
           <div class="card-title-group">
             <div class="card-meta">
-              <span class="module-index">SOON</span>
-              <span class="accent-dot" style="background:#64748B"></span>
-              <span class="tag" data-i18n="tagPixel">IN ENTWICKLUNG · COMING SOON</span>
+              <span class="module-index">HUB</span>
+              <span class="accent-dot" style="background:#F3EFE6"></span>
+              <span class="tag" data-i18n="tagRelief">3D-DRUCK-HUB · STL / 3MF</span>
             </div>
-            <h2>PixelGame</h2>
-            <p class="card-desc" data-i18n="descPixel">Interaktive Pixel-Simulation befindet sich in Entwicklung und wird in einer kommenden Version freigeschaltet.</p>
+            <h2>Geo-Relief Studio</h2>
+            <p class="card-desc" data-i18n="descRelief">Verwandelt jeden Ausschnitt, Datenraster, Vektoren &amp; Farbzonen in druckfertige STL- &amp; 3MF-Reliefs.</p>
+          </div>
+          <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
+        </div>
+        <div class="card-stage stage--globe">
+          <canvas id="canvas-relief" class="stage-canvas" data-globe-theme="relief" aria-hidden="true"></canvas>
+          <span class="format-badge">STL / 3MF</span>
+        </div>
+      </a>
+
+      <!-- Coming Soon: PixelGame (dezent, nicht klickbar, Ordner unberührt) -->
+      <article class="card card--full card--coming-soon" data-category="coming-soon" data-card="pixel" aria-disabled="true">
+        <div class="soon-inline">
+          <div class="soon-left">
+            <span class="module-index">SOON</span>
+            <span class="accent-dot" style="background:#64748B"></span>
+            <strong class="soon-title">PixelGame</strong>
+            <span class="soon-desc" data-i18n="descPixel">Interaktive Pixel-Simulation befindet sich in Entwicklung und wird separat freigeschaltet.</span>
           </div>
           <span class="soon-pill" data-i18n="soonBtn">Demnächst</span>
-        </div>
-        <div class="card-stage stage--soon">
-          <div class="soon-grid-preview" aria-hidden="true">
-            <span></span><span></span><span></span><span></span><span></span><span></span>
-            <span></span><span></span><span></span><span></span><span></span><span></span>
-          </div>
         </div>
       </article>
 

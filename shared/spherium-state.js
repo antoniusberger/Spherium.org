@@ -10,12 +10,12 @@
   const LANG_KEY = 'spherium-lang';
 
   const MODULES = [
-    { slug: 'duality',           name: 'Duality',           short: 'Duality',    color: '#10B981', rgb: '16, 185, 129',  planet: 'earth' },
-    { slug: 'trainworld',        name: 'TrainWorld',        short: 'TrainWorld', color: '#C84B31', rgb: '200, 75, 49',   planet: 'earth' },
-    { slug: 'kora',              name: 'Project Kora',      short: 'Kora',       color: '#06B6D4', rgb: '6, 182, 212',   planet: 'earth' },
-    { slug: 'lebensbaum',        name: 'Lebensbaum',        short: 'Lebensbaum', color: '#E87A54', rgb: '232, 122, 84',  planet: 'earth' },
-    { slug: 'mars',              name: 'Mars',              short: 'Mars',       color: '#D97706', rgb: '217, 119, 6',   planet: 'mars'  },
-    { slug: 'geo-relief-studio', name: 'Geo-Relief Studio', short: 'Relief',     color: '#94A3B8', rgb: '148, 163, 184', planet: 'earth' }
+    { slug: 'duality',           name: 'Duality',           short: 'Duality',    color: '#10B981', rgb: '16, 185, 129',  planet: 'earth', subDe: 'Biodiversität vs. Relief',       subEn: 'Biodiversity vs. Relief' },
+    { slug: 'trainworld',        name: 'TrainWorld',        short: 'TrainWorld', color: '#C84B31', rgb: '200, 75, 49',   planet: 'earth', subDe: 'Globales Schienennetz',          subEn: 'Global Rail Network' },
+    { slug: 'kora',              name: 'Project Kora',      short: 'Kora',       color: '#06B6D4', rgb: '6, 182, 212',   planet: 'earth', subDe: 'Ozean-Belastungs-Atlas',         subEn: 'Ocean Pollution Atlas' },
+    { slug: 'lebensbaum',        name: 'Lebensbaum',        short: 'Lebensbaum', color: '#E87A54', rgb: '232, 122, 84',  planet: 'earth', subDe: '400+ Arten & Kaskaden',          subEn: '400+ Species & Cascades' },
+    { slug: 'mars',              name: 'Mars',              short: 'Mars',       color: '#D97706', rgb: '217, 119, 6',   planet: 'mars',  subDe: 'MOLA-Relief & Paläo-Ozean',      subEn: 'MOLA Relief & Paleo-Ocean' },
+    { slug: 'geo-relief-studio', name: 'Geo-Relief Studio', short: 'Relief',     color: '#94A3B8', rgb: '148, 163, 184', planet: 'earth', subDe: '3D-Druck-Hub (STL / 3MF)',       subEn: '3D Print Hub (STL / 3MF)' }
   ];
 
   const EARTH_PRESETS = [
@@ -368,7 +368,7 @@
 
   const SHELL_I18N = {
     de: {
-      searchPlaceholder: 'Ort, Insel oder Land suchen…',
+      searchPlaceholder: 'Land, Insel oder Ort suchen…',
       searchMarsPlaceholder: 'Mars-Region oder Krater suchen…',
       searchBtn: 'Suchen',
       sendToRelief: 'An Geo-Relief Studio senden',
@@ -376,10 +376,11 @@
       altLbl: 'HÖHE / ZOOM',
       searching: 'Suche…',
       noResults: 'Kein Ergebnis gefunden',
-      backHome: 'Zur SPHERIUM Startseite'
+      backHome: 'Zur SPHERIUM Startseite',
+      switchModuleHead: 'GLOBUS-LINSE WECHSELN'
     },
     en: {
-      searchPlaceholder: 'Search place, island or country…',
+      searchPlaceholder: 'Search country, island or place…',
       searchMarsPlaceholder: 'Search Mars region or crater…',
       searchBtn: 'Go',
       sendToRelief: 'Send to Geo-Relief Studio',
@@ -387,7 +388,8 @@
       altLbl: 'ALT / ZOOM',
       searching: 'Searching…',
       noResults: 'No results found',
-      backHome: 'Back to SPHERIUM Portal'
+      backHome: 'Back to SPHERIUM Portal',
+      switchModuleHead: 'SWITCH GLOBE LENS'
     }
   };
 
@@ -416,23 +418,91 @@
     const dict = getShellDict();
     const lang = getLang();
 
-    // 1. TOP-LEFT BRAND PILL
+    // 1. TOP-LEFT BRAND PILL + ANIMATED MODULE-SWITCHER DROPDOWN
     if (cfg.showBrand !== false) {
-      const brand = document.createElement('a');
-      brand.className = 'sph-glass sph-brand-pill sph-interactive';
-      brand.href = getModuleUrlPrefix('home');
-      brand.title = dict.backHome;
-      brand.innerHTML =
+      const brandWrap = document.createElement('div');
+      brandWrap.className = 'sph-brand-wrap sph-interactive';
+
+      const brandBtn = document.createElement('button');
+      brandBtn.type = 'button';
+      brandBtn.className = 'sph-glass sph-brand-pill';
+      brandBtn.setAttribute('aria-haspopup', 'menu');
+      brandBtn.setAttribute('aria-expanded', 'false');
+      brandBtn.innerHTML =
         `<span class="sph-brand-dot"></span>` +
         `<span class="sph-brand-home">SPHERIUM</span>` +
         `<span class="sph-brand-sep">·</span>` +
         `<span class="sph-brand-module">${cfg.title || modMeta.name}</span>` +
-        `<span class="sph-brand-back-arrow" aria-hidden="true">←</span>`;
-      brand.addEventListener('click', (e) => {
-        e.preventDefault();
+        `<svg class="sph-brand-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5"/></svg>`;
+
+      const menu = document.createElement('div');
+      menu.className = 'sph-glass sph-brand-menu';
+      menu.setAttribute('role', 'menu');
+
+      const menuHead = document.createElement('div');
+      menuHead.className = 'sph-brand-menu-head';
+      menuHead.dataset.sphI18n = 'switchModuleHead';
+      menuHead.textContent = dict.switchModuleHead;
+      menu.appendChild(menuHead);
+
+      MODULES.forEach((m) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'sph-brand-menu-item' + (m.slug === modSlug ? ' is-active' : '');
+        item.setAttribute('role', 'menuitem');
+        item.dataset.menuMod = m.slug;
+        item.style.setProperty('--mod-color', m.color);
+        item.style.setProperty('--mod-rgb', m.rgb);
+        item.innerHTML =
+          `<span class="sph-brand-menu-dot"></span>` +
+          `<span class="sph-brand-menu-text">` +
+            `<span class="sph-brand-menu-name">${m.name}</span>` +
+            `<span class="sph-brand-menu-sub" data-mod-sub="${m.slug}">${lang === 'en' ? m.subEn : m.subDe}</span>` +
+          `</span>` +
+          (m.slug === modSlug ? `<span class="sph-brand-menu-check">●</span>` : '');
+        item.addEventListener('click', () => {
+          brandWrap.classList.remove('is-open');
+          brandBtn.setAttribute('aria-expanded', 'false');
+          if (m.slug !== modSlug) navigateTo(m.slug);
+        });
+        menu.appendChild(item);
+      });
+
+      const sep = document.createElement('div');
+      sep.className = 'sph-brand-menu-sep';
+      menu.appendChild(sep);
+
+      const homeBtn = document.createElement('button');
+      homeBtn.type = 'button';
+      homeBtn.className = 'sph-brand-menu-home';
+      homeBtn.innerHTML = `<span data-sph-i18n="backHome">← ${dict.backHome}</span><span>⌂</span>`;
+      homeBtn.addEventListener('click', () => {
+        brandWrap.classList.remove('is-open');
         navigateTo('home');
       });
-      root.appendChild(brand);
+      menu.appendChild(homeBtn);
+
+      const toggleMenu = (open) => {
+        const next = open !== undefined ? open : !brandWrap.classList.contains('is-open');
+        brandWrap.classList.toggle('is-open', next);
+        brandBtn.setAttribute('aria-expanded', String(next));
+      };
+
+      brandBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMenu();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!brandWrap.contains(e.target)) toggleMenu(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') toggleMenu(false);
+      });
+
+      brandWrap.appendChild(brandBtn);
+      brandWrap.appendChild(menu);
+      root.appendChild(brandWrap);
     }
 
     // 2. TOP-CENTER SEARCH + PRESETS + OPTIONAL MODE PILL
@@ -508,7 +578,7 @@
         ddEl.innerHTML = '';
       }
 
-      function selectFlyTarget(item) {
+      function selectFlyTarget(item, autoOpenInfo = true) {
         closeDropdown();
         inputEl.value = item.name;
         const detail = {
@@ -517,13 +587,15 @@
           zoom: item.zoom || 5.2,
           spanKm: item.spanKm || zoomToSpanKm(item.zoom || 5.2),
           regionName: item.name,
+          query: item.query || item.name,
+          autoOpenInfo: Boolean(autoOpenInfo),
           planet: isMars ? 'mars' : 'earth'
         };
         saveView(detail, true);
         global.dispatchEvent(new CustomEvent('spherium:flyto', { detail }));
       }
 
-      async function runSearch() {
+      async function runSearch(autoSelectFirst = false) {
         const q = inputEl.value.trim();
         if (!q) return;
 
@@ -546,15 +618,16 @@
             name: formatCoords(parseFloat(coordMatch[1]), parseFloat(coordMatch[2])),
             lat: clamp(parseFloat(coordMatch[1]), -85, 85),
             lon: normalizeLon(parseFloat(coordMatch[2])),
-            zoom: 5.5
-          });
+            zoom: 5.5,
+            query: q
+          }, true);
           return;
         }
 
         if (isMars) {
           ddEl.innerHTML = '';
-          if (localHits.length === 1) {
-            selectFlyTarget(localHits[0]);
+          if (localHits.length > 0 && (autoSelectFirst || localHits.length === 1)) {
+            selectFlyTarget({ ...localHits[0], query: q }, true);
             return;
           }
           if (localHits.length > 0) {
@@ -563,7 +636,7 @@
               btn.type = 'button';
               btn.className = 'sph-search-item';
               btn.innerHTML = `<span>${hit.name}</span><span class="sph-search-item-sub">${formatCoords(hit.lat, hit.lon)}</span>`;
-              btn.addEventListener('click', () => selectFlyTarget(hit));
+              btn.addEventListener('click', () => selectFlyTarget({ ...hit, query: q }, true));
               ddEl.appendChild(btn);
             });
             ddEl.classList.add('is-open');
@@ -574,9 +647,9 @@
           return;
         }
 
-        // Earth: show local matches immediately, or fetch Nominatim
-        if (localHits.length === 1 && localHits[0].name.toLowerCase() === qLower) {
-          selectFlyTarget(localHits[0]);
+        // Immediate focus on Enter if exact or strong local match
+        if (localHits.length > 0 && (autoSelectFirst || (localHits.length === 1 && localHits[0].name.toLowerCase() === qLower))) {
+          selectFlyTarget({ ...localHits[0], query: q }, true);
           return;
         }
 
@@ -602,14 +675,21 @@
                 lat: Number(r.lat),
                 lon: Number(r.lon),
                 zoom: spanKmToZoom(spanKm),
-                spanKm
+                spanKm,
+                query: q
               };
             })
           ];
 
           ddEl.innerHTML = '';
           if (combined.length === 0) {
+            // Still notify module so country-local search (e.g., TrainWorld country polygons) can match offline
+            global.dispatchEvent(new CustomEvent('spherium:search-enter', { detail: { query: q } }));
             ddEl.innerHTML = `<div class="sph-search-item"><span>${getShellDict().noResults}</span></div>`;
+            return;
+          }
+          if (autoSelectFirst) {
+            selectFlyTarget(combined[0], true);
             return;
           }
           combined.slice(0, 6).forEach((hit) => {
@@ -617,29 +697,34 @@
             btn.type = 'button';
             btn.className = 'sph-search-item';
             btn.innerHTML = `<span>${hit.name}</span><span class="sph-search-item-sub">${formatCoords(hit.lat, hit.lon)}</span>`;
-            btn.addEventListener('click', () => selectFlyTarget(hit));
+            btn.addEventListener('click', () => selectFlyTarget(hit, true));
             ddEl.appendChild(btn);
           });
         } catch (_) {
           ddEl.innerHTML = '';
           if (localHits.length > 0) {
+            if (autoSelectFirst) {
+              selectFlyTarget({ ...localHits[0], query: q }, true);
+              return;
+            }
             localHits.forEach((hit) => {
               const btn = document.createElement('button');
               btn.type = 'button';
               btn.className = 'sph-search-item';
               btn.innerHTML = `<span>${hit.name}</span><span class="sph-search-item-sub">${formatCoords(hit.lat, hit.lon)}</span>`;
-              btn.addEventListener('click', () => selectFlyTarget(hit));
+              btn.addEventListener('click', () => selectFlyTarget({ ...hit, query: q }, true));
               ddEl.appendChild(btn);
             });
           } else {
+            global.dispatchEvent(new CustomEvent('spherium:search-enter', { detail: { query: q } }));
             ddEl.innerHTML = `<div class="sph-search-item"><span>${getShellDict().noResults}</span></div>`;
           }
         }
       }
 
-      goBtn.addEventListener('click', runSearch);
+      goBtn.addEventListener('click', () => runSearch(true));
       inputEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); runSearch(); }
+        if (e.key === 'Enter') { e.preventDefault(); runSearch(true); }
         else if (e.key === 'Escape') closeDropdown();
       });
       document.addEventListener('click', (e) => {
@@ -784,6 +869,14 @@
       if (cLbl) cLbl.textContent = d.coordsLbl;
       const aLbl = root.querySelector('[data-sph-tel="alt"]');
       if (aLbl) aLbl.textContent = d.altLbl;
+      const headEl = root.querySelector('[data-sph-i18n="switchModuleHead"]');
+      if (headEl) headEl.textContent = d.switchModuleHead;
+      const backEl = root.querySelector('[data-sph-i18n="backHome"]');
+      if (backEl) backEl.textContent = `← ${d.backHome}`;
+      root.querySelectorAll('[data-mod-sub]').forEach((el) => {
+        const m = MODULES.find((x) => x.slug === el.dataset.modSub);
+        if (m) el.textContent = newLang === 'en' ? m.subEn : m.subDe;
+      });
       root.querySelectorAll('.sph-preset-btn').forEach((b) => {
         const p = presets.find((x) => x.id === b.dataset.presetId);
         if (p) b.textContent = newLang === 'en' ? p.en : p.de;

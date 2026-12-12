@@ -1,24 +1,1177 @@
-<!doctype html>
-<html lang="de" class="dark" data-module="kora">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Project Kora · Interaktiver Ozean-Belastungs-Atlas zu globalen Meeresverunreinigungen, Ökosystem-Auswirkungen und Schutzmaßnahmen – begleitend zu Expedition Kora."
-    />
-    <link rel="icon" type="image/png" href="./assets/app-icon.png" />
-    <title>SPHERIUM · Project Kora — Ocean Pollution Atlas</title>
-    <link rel="stylesheet" href="../shared/spherium-shell.css" />
-    <script src="../shared/spherium-state.js"></script>
-    <script src="../shared/spherium-bridge.js"></script>
-    <script type="module" crossorigin src="./assets/index-PzIj-T21.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/vendor-BTtuq90u.js">
-    <link rel="modulepreload" crossorigin href="./assets/motion-CcIRaJ-H.js">
-    <link rel="modulepreload" crossorigin href="./assets/icons-CupuBnFb.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-D-iIbazj.css">
-  </head>
-  <body class="bg-[#0B2A36] text-[#F2ECE1] antialiased selection:bg-[#34BFA6]/30 selection:text-[#F2ECE1]" data-module="kora">
-    <div id="root"></div>
-  </body>
+<!DOCTYPE html>
+<html lang="de" data-module="kora">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPHERIUM · Project Kora — 3D Ozean-Belastungs-Atlas</title>
+  <meta name="description" content="Interaktiver 3D-Relief-Globus zu globaler Meeresverschmutzung, Plastikwirbeln, Strömungen und Schutz-Szenarien." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/spherium-shell.css" />
+  <script src="../shared/spherium-state.js"></script>
+  <script src="../shared/spherium-bridge.js"></script>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 44%, #0B2533 0%, #06131B 64%, #030A0F 100%);
+      color: #F2F7F8;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #kora-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      cursor: grab;
+      touch-action: none;
+    }
+    #kora-canvas:active { cursor: grabbing; }
+
+    /* Left Scientific Control Panel (Layer + Scenario Lab + Hotspots) */
+    .kora-panel {
+      position: fixed;
+      top: 104px;
+      left: 16px;
+      width: 268px;
+      z-index: 40;
+      border-radius: 18px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      max-height: calc(100vh - 178px);
+      overflow-y: auto;
+    }
+
+    .kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #06B6D4;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #F4F9FA;
+      margin-top: 2px;
+    }
+
+    .layer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+    }
+
+    .layer-btn {
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.035);
+      color: rgba(242, 247, 248, 0.74);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 550;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+    .layer-btn.span-2 { grid-column: span 2; }
+    .layer-btn:hover { color: #FFF; background: rgba(255, 255, 255, 0.07); }
+    .layer-btn.active {
+      background: rgba(6, 182, 212, 0.22);
+      border-color: rgba(6, 182, 212, 0.62);
+      color: #ECFEFF;
+    }
+    .ldot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+    .divider { height: 1px; background: rgba(255, 255, 255, 0.09); }
+
+    .ctrl-block { display: flex; flex-direction: column; gap: 4px; }
+    .ctrl-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.2px; color: rgba(242, 247, 248, 0.8); }
+    .ctrl-val { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 600; color: #22D3EE; }
+
+    .kora-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+      outline: none;
+      cursor: pointer;
+    }
+    .kora-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #06B6D4;
+      border: 2px solid #ECFEFF;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: rgba(242, 247, 248, 0.85); cursor: pointer; }
+    .toggle-row input { accent-color: #06B6D4; width: 15px; height: 15px; cursor: pointer; }
+
+    .zone-list { display: flex; flex-direction: column; gap: 4px; }
+    .zone-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      color: #F2F7F8;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-family: inherit;
+      font-size: 11.2px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .zone-btn:hover, .zone-btn.active {
+      background: rgba(6, 182, 212, 0.22);
+      border-color: rgba(6, 182, 212, 0.58);
+    }
+    .zone-score {
+      font-family: "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.32);
+    }
+
+    /* Right Inspector & Ocean KPI Card */
+    .kora-inspector {
+      position: fixed;
+      right: 16px;
+      bottom: 124px;
+      width: 274px;
+      z-index: 40;
+      border-radius: 16px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .kora-inspector.is-focused {
+      border-color: rgba(6, 182, 212, 0.62);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.54), 0 0 24px rgba(6, 182, 212, 0.20);
+    }
+
+    .insp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .insp-clear {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #F2F7F8;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      cursor: pointer;
+      display: none;
+    }
+    .kora-inspector.is-focused .insp-clear { display: inline-flex; }
+    .insp-clear:hover { background: rgba(6, 182, 212, 0.3); border-color: #06B6D4; }
+
+    .insp-title { font-size: 14px; font-weight: 600; color: #FFFFFF; }
+    .insp-desc { font-size: 11.2px; color: rgba(226, 238, 242, 0.76); line-height: 1.44; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .kpi-cell {
+      padding: 7px 7px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .kpi-k { display: block; font-family: "JetBrains Mono", monospace; font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.07em; color: rgba(204, 224, 230, 0.54); }
+    .kpi-v { display: block; margin-top: 2px; font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 600; color: #22D3EE; }
+
+    .sev-track {
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0E4D6B 0%, #06B6D4 28%, #E6AD47 58%, #E86A58 80%, #DC2626 100%);
+      position: relative;
+      margin-top: 2px;
+    }
+    .sev-marker {
+      position: absolute;
+      top: -3px;
+      width: 4px;
+      height: 13px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.7);
+      transform: translateX(-50%);
+      transition: left 0.3s ease;
+    }
+    .sev-labels { display: flex; justify-content: space-between; font-family: "JetBrains Mono", monospace; font-size: 9.5px; color: rgba(204, 224, 230, 0.56); }
+
+    @media (max-width: 1020px) {
+      .kora-inspector { bottom: 168px; }
+    }
+    @media (max-width: 820px) {
+      .kora-panel, .kora-inspector { display: none; }
+    }
+  </style>
+</head>
+<body data-module="kora">
+  <canvas id="kora-canvas" aria-label="SPHERIUM Project Kora 3D Ocean Pollution Relief Globe"></canvas>
+
+  <!-- Left Controls & Scenario Panel -->
+  <aside class="sph-glass kora-panel" aria-label="Ozean-Atlas Steuerung">
+    <div>
+      <div class="kicker" data-i18n="kicker">EXPEDITION KORA · 3D RELIEF-ATLAS</div>
+      <div class="panel-title" data-i18n="panelTitle">Meeresbelastung &amp; Szenarien</div>
+    </div>
+
+    <div class="layer-grid" id="layerGrid">
+      <button type="button" class="layer-btn span-2 active" data-layer="total"><span class="ldot" style="background:#06B6D4"></span><span data-i18n="lTotal">Gesamt-Belastung</span></button>
+      <button type="button" class="layer-btn" data-layer="plastic"><span class="ldot" style="background:#F59E0B"></span><span data-i18n="lPlastic">Plastikwirbel</span></button>
+      <button type="button" class="layer-btn" data-layer="ghost_nets"><span class="ldot" style="background:#E86A58"></span><span data-i18n="lNets">Geisternetze</span></button>
+      <button type="button" class="layer-btn" data-layer="chem_oil"><span class="ldot" style="background:#E6AD47"></span><span data-i18n="lChem">Chemie &amp; Öl</span></button>
+      <button type="button" class="layer-btn" data-layer="barrels"><span class="ldot" style="background:#F2ECE1"></span><span data-i18n="lLegacy">Altlasten</span></button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-row">
+        <span data-i18n="yearLbl">Projektionsjahr</span>
+        <span class="ctrl-val" id="yearVal">2026</span>
+      </div>
+      <input type="range" id="yearSlider" class="kora-slider" min="2025" max="2050" step="1" value="2026" />
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-row">
+        <span data-i18n="plasticRedLbl">Plastik-Reduktion</span>
+        <span class="ctrl-val" id="plasticRedVal">0 %</span>
+      </div>
+      <input type="range" id="plasticRedSlider" class="kora-slider" min="0" max="100" step="5" value="0" />
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-row">
+        <span data-i18n="riverIntLbl">Fluss-Abfangsysteme</span>
+        <span class="ctrl-val" id="riverIntVal">0 %</span>
+      </div>
+      <input type="range" id="riverIntSlider" class="kora-slider" min="0" max="100" step="5" value="0" />
+    </div>
+
+    <label class="toggle-row">
+      <span data-i18n="currentsToggle">3D-Meeresströmungen</span>
+      <input type="checkbox" id="chkCurrents" checked />
+    </label>
+
+    <label class="toggle-row">
+      <span data-i18n="spinToggle">Ruhige Eigenrotation</span>
+      <input type="checkbox" id="chkAutoSpin" />
+    </label>
+
+    <div class="divider"></div>
+    <div class="kicker" data-i18n="zonesHead">OZEAN-HOTSPOTS (FOKUS)</div>
+    <div class="zone-list" id="zoneList"></div>
+  </aside>
+
+  <!-- Right Zone / Region Inspector -->
+  <section class="sph-glass kora-inspector" id="koraInspector" aria-label="Ozean-Inspektor">
+    <div class="insp-head">
+      <span class="kicker" id="inspKicker">GLOBALER STATUS</span>
+      <button type="button" class="insp-clear" id="clearFocusBtn">× Fokus</button>
+    </div>
+    <div class="insp-title" id="inspTitle">Globale Ozeane</div>
+    <div class="insp-desc" id="inspDesc">Wähle einen Hotspot, klicke auf den Globus oder suche eine Region, um Belastung, Quellen und Schutzpotenzial zu analysieren.</div>
+    <div class="kpi-grid">
+      <div class="kpi-cell">
+        <span class="kpi-k" data-i18n="kpiBurden">INDEX</span>
+        <span class="kpi-v" id="kpiBurdenVal">62 / 100</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-k" data-i18n="kpiStab">STABILITÄT</span>
+        <span class="kpi-v" id="kpiStabVal">38 %</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-k" data-i18n="kpiInflow">EINTRAG</span>
+        <span class="kpi-v" id="kpiInflowVal">11,4 Mt</span>
+      </div>
+    </div>
+    <div class="sev-track"><div class="sev-marker" id="sevMarker" style="left:62%"></div></div>
+    <div class="sev-labels">
+      <span data-i18n="sevLow">Gering</span>
+      <span data-i18n="sevMod">Mittel</span>
+      <span data-i18n="sevCrit">Kritisch</span>
+    </div>
+  </section>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const I18N = {
+      de: {
+        kicker: 'EXPEDITION KORA · 3D RELIEF-ATLAS',
+        panelTitle: 'Meeresbelastung & Szenarien',
+        lTotal: 'Gesamt-Belastung',
+        lPlastic: 'Plastikwirbel',
+        lNets: 'Geisternetze',
+        lChem: 'Chemie & Öl',
+        lLegacy: 'Altlasten',
+        yearLbl: 'Projektionsjahr',
+        plasticRedLbl: 'Plastik-Reduktion',
+        riverIntLbl: 'Fluss-Abfangsysteme',
+        currentsToggle: '3D-Meeresströmungen',
+        spinToggle: 'Ruhige Eigenrotation',
+        zonesHead: 'OZEAN-HOTSPOTS (FOKUS)',
+        kpiBurden: 'INDEX',
+        kpiStab: 'STABILITÄT',
+        kpiInflow: 'EINTRAG',
+        sevLow: 'Gering',
+        sevMod: 'Mittel',
+        sevCrit: 'Kritisch',
+        globalTitle: 'Globale Ozeane',
+        globalDesc: 'Wähle einen Hotspot, klicke auf den Globus oder suche eine Region, um Belastung, Quellen und Schutzpotenzial zu analysieren.'
+      },
+      en: {
+        kicker: 'EXPEDITION KORA · 3D RELIEF ATLAS',
+        panelTitle: 'Marine Pollution & Scenarios',
+        lTotal: 'Combined Burden',
+        lPlastic: 'Plastic Gyres',
+        lNets: 'Ghost Nets',
+        lChem: 'Chem & Oil',
+        lLegacy: 'Legacy Waste',
+        yearLbl: 'Projection Year',
+        plasticRedLbl: 'Plastic Reduction',
+        riverIntLbl: 'River Interceptors',
+        currentsToggle: '3D Ocean Currents',
+        spinToggle: 'Calm Rotation',
+        zonesHead: 'OCEAN HOTSPOTS (FOCUS)',
+        kpiBurden: 'INDEX',
+        kpiStab: 'STABILITY',
+        kpiInflow: 'INFLOW',
+        sevLow: 'Low',
+        sevMod: 'Moderate',
+        sevCrit: 'Critical',
+        globalTitle: 'Global Oceans',
+        globalDesc: 'Select a hotspot, click the globe, or search any region to inspect pollution levels, drivers, and mitigation potential.'
+      }
+    };
+
+    // Scientific ocean pollution kernels (calibrated to Lebreton et al., Meijer et al., UNEP, NOAA)
+    const ZONES = [
+      {
+        id: 'coral_triangle', nameDe: 'Korallendreieck / Indonesien', nameEn: 'Coral Triangle / Indonesia',
+        lat: -2.5, lon: 118.0, zoom: 4.8, radiusDeg: 18,
+        weights: { plastic: 0.92, ghost_nets: 0.86, chem_oil: 0.68, barrels: 0.25 },
+        de: 'Weltweites Zentrum mariner Biodiversität — stark belastet durch Fluss-Kunststoffeinträge, Küstenabfälle und Treibnetze.',
+        en: 'Global epicenter of marine biodiversity — heavily pressured by riverine plastic discharge, coastal waste, and drift nets.'
+      },
+      {
+        id: 'gpgp', nameDe: 'Nordpazifik-Wirbel (GPGP)', nameEn: 'Great Pacific Garbage Patch',
+        lat: 32.0, lon: -145.0, zoom: 4.2, radiusDeg: 22,
+        weights: { plastic: 0.98, ghost_nets: 0.94, chem_oil: 0.42, barrels: 0.35 },
+        de: 'Größte ozeanische Akkumulationszone (~1,6 Mio. km²): Über 46 % der Masse bestehen aus verlorenen Fischereinetzen.',
+        en: 'Largest oceanic accumulation zone (~1.6M km²): over 46% of floating mass consists of abandoned fishing gear.'
+      },
+      {
+        id: 'mediterranean', nameDe: 'Mittelmeer', nameEn: 'Mediterranean Sea',
+        lat: 36.2, lon: 16.5, zoom: 5.2, radiusDeg: 13,
+        weights: { plastic: 0.84, ghost_nets: 0.72, chem_oil: 0.85, barrels: 0.62 },
+        de: 'Halbgeschlossenes Becken mit sehr geringer Wasseraustauschrate — extrem hohe Mikroplastik- und Schifffahrtskonzentration.',
+        en: 'Semi-enclosed basin with slow water renewal — exceptionally high microplastic density and heavy shipping traffic.'
+      },
+      {
+        id: 'north_atlantic', nameDe: 'Nordatlantik-Wirbel', nameEn: 'North Atlantic Gyre',
+        lat: 30.5, lon: -46.0, zoom: 4.2, radiusDeg: 20,
+        weights: { plastic: 0.78, ghost_nets: 0.66, chem_oil: 0.70, barrels: 0.74 },
+        de: 'Subtropischer Strömungswirbel inkl. Sargassosee mit hoher Mikroplastik-Dichte und historischen Tiefsee-Altlasten.',
+        en: 'Subtropical gyre including the Sargasso Sea with dense microplastics and historical deep-sea dump sites.'
+      },
+      {
+        id: 'east_china', nameDe: 'Ostchinesisches Meer', nameEn: 'East China Sea',
+        lat: 28.5, lon: 124.5, zoom: 5.0, radiusDeg: 15,
+        weights: { plastic: 0.90, ghost_nets: 0.88, chem_oil: 0.86, barrels: 0.38 },
+        de: 'Dicht befahrene Handelsroute und Mündungsgebiet großer asiatischer Flüsse mit starker Küsten- und Fischereibelastung.',
+        en: 'Heavily trafficked maritime corridor fed by major Asian river deltas with intense fishing and coastal pressure.'
+      },
+      {
+        id: 'bengal', nameDe: 'Golf von Bengalen', nameEn: 'Bay of Bengal',
+        lat: 14.0, lon: 88.0, zoom: 4.8, radiusDeg: 16,
+        weights: { plastic: 0.86, ghost_nets: 0.76, chem_oil: 0.68, barrels: 0.28 },
+        de: 'Ganges-Brahmaputra-Einträge und Monsunströmungen erzeugen hohe saisonale Küsten- und Flussmündungsbelastungen.',
+        en: 'Ganges-Brahmaputra outflow and monsoon currents drive major seasonal riverine and coastal pollution plumes.'
+      },
+      {
+        id: 'indian_gyre', nameDe: 'Indischer Ozean-Wirbel', nameEn: 'Indian Ocean Gyre',
+        lat: -26.0, lon: 78.0, zoom: 4.2, radiusDeg: 20,
+        weights: { plastic: 0.76, ghost_nets: 0.64, chem_oil: 0.56, barrels: 0.30 },
+        de: 'Südlicher Strömungswirbel zwischen Afrika und Australien mit wachsender Akkumulation langlebiger Kunststoffe.',
+        en: 'Southern subtropical gyre between Africa and Australia accumulating persistent marine plastics.'
+      },
+      {
+        id: 'north_sea', nameDe: 'Nordsee & Ostsee', nameEn: 'North & Baltic Sea',
+        lat: 56.2, lon: 6.5, zoom: 5.4, radiusDeg: 12,
+        weights: { plastic: 0.62, ghost_nets: 0.72, chem_oil: 0.82, barrels: 0.92 },
+        de: 'Intensiv genutztes Schelfmeer mit Schiffsverkehr, Grundschleppnetzen und dokumentierten Munitions- & Chemie-Altlasten.',
+        en: 'Intensively used shelf sea facing heavy shipping, bottom trawling, and documented legacy munitions & chemical waste.'
+      }
+    ];
+
+    const state = {
+      lang: window.SpheriumState ? window.SpheriumState.getLang() : 'de',
+      layer: 'total', // 'total' | 'plastic' | 'ghost_nets' | 'chem_oil' | 'barrels'
+      year: 2026,
+      plasticRed: 0,
+      riverInt: 0,
+      showCurrents: true,
+      autoSpin: false,
+      activeZone: null,
+      focusSpot: null,
+      flyAnim: null
+    };
+
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    function smoothstep(e0, e1, x) {
+      const t = clamp((x - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    }
+
+    function angularDistDeg(lat1, lon1, lat2, lon2) {
+      let dLon = lon1 - lon2;
+      if (dLon > 180) dLon -= 360;
+      if (dLon < -180) dLon += 360;
+      const cosM = Math.cos(((lat1 + lat2) * 0.5) * Math.PI / 180);
+      return Math.hypot(lat1 - lat2, dLon * Math.max(0.18, cosM));
+    }
+
+    function scenarioMultiplier() {
+      const yrDelta = (state.year - 2026) / 24; // 0 .. 1
+      const growth = 1 + yrDelta * 0.36;
+      const mitigation = 1 - (state.plasticRed * 0.0052 + state.riverInt * 0.0034);
+      return clamp(growth * mitigation, 0.14, 1.42);
+    }
+
+    function samplePollution01(lat, lon, layer = state.layer) {
+      const mult = scenarioMultiplier();
+      let accum = 0;
+      for (let i = 0; i < ZONES.length; i++) {
+        const z = ZONES[i];
+        const d = angularDistDeg(lat, lon, z.lat, z.lon);
+        if (d > z.radiusDeg * 2.4) continue;
+        const w = layer === 'total'
+          ? (z.weights.plastic * 0.38 + z.weights.ghost_nets * 0.24 + z.weights.chem_oil * 0.22 + z.weights.barrels * 0.16)
+          : (z.weights[layer] || 0.5);
+        const g = Math.exp(-(d * d) / (2 * (z.radiusDeg * 0.72) ** 2));
+        accum = Math.max(accum, g * w);
+      }
+      // Subtle subtropical latitude belt baseline
+      const belt = Math.exp(-Math.pow((Math.abs(lat) - 29) / 14, 2)) * 0.14;
+      return clamp((accum + belt) * mult, 0, 1);
+    }
+
+    function severityColorRGB(v) {
+      // Smooth deep-sea cyan -> amber -> coral -> crimson ramp (no harsh banding)
+      const stops = [
+        [0.00, [10, 42, 62]],
+        [0.24, [12, 114, 146]],
+        [0.46, [6, 182, 212]],
+        [0.64, [230, 173, 71]],
+        [0.82, [232, 106, 88]],
+        [1.00, [216, 46, 54]]
+      ];
+      const t = clamp(v, 0, 1);
+      for (let i = 0; i < stops.length - 1; i++) {
+        if (t <= stops[i + 1][0]) {
+          const u = (t - stops[i][0]) / (stops[i + 1][0] - stops[i][0]);
+          const a = stops[i][1], b = stops[i + 1][1];
+          return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+        }
+      }
+      return [216, 46, 54];
+    }
+
+    // Three.js Unified 2K Earth Relief Pipeline (identical architecture to TrainWorld & Duality!)
+    const canvas = document.getElementById('kora-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    const KORA_FOV = 38;
+    const KORA_MIN_DIST = 1.38;
+    const KORA_MAX_DIST = 5.4;
+    const KORA_DEFAULT_DIST = Math.sqrt(1 + 1 / Math.pow(0.78 * Math.tan((KORA_FOV * Math.PI) / 360), 2));
+    const camera = new THREE.PerspectiveCamera(KORA_FOV, window.innerWidth / window.innerHeight, 0.04, 40);
+
+    function latLonToVec3(lat, lon, r = 1.0) {
+      const phi = ((lon + 180) / 360) * Math.PI * 2;
+      const theta = ((90 - lat) / 180) * Math.PI;
+      return new THREE.Vector3(
+        -r * Math.cos(phi) * Math.sin(theta),
+         r * Math.cos(theta),
+         r * Math.sin(phi) * Math.sin(theta)
+      );
+    }
+
+    function vec3ToLatLon(vec) {
+      const n = vec.clone().normalize();
+      const lat = Math.asin(clamp(n.y, -1, 1)) * 180 / Math.PI;
+      let phi = Math.atan2(n.z, -n.x);
+      if (phi < 0) phi += Math.PI * 2;
+      const lon = (phi / (Math.PI * 2)) * 360 - 180;
+      return { lat, lon };
+    }
+
+    const initView = window.SpheriumState
+      ? window.SpheriumState.getInitialView({ module: 'kora' })
+      : { lat: 15, lon: 118, zoom: 2.8, fromUrl: false };
+    const initDist = window.SpheriumState
+      ? window.SpheriumState.zoomToDistance(initView.zoom, KORA_MIN_DIST, KORA_MAX_DIST, KORA_DEFAULT_DIST)
+      : KORA_DEFAULT_DIST;
+    camera.position.copy(latLonToVec3(initView.lat, initView.lon, initDist));
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+    controls.rotateSpeed = 0.62;
+    controls.zoomSpeed = 0.88;
+    controls.minDistance = KORA_MIN_DIST;
+    controls.maxDistance = KORA_MAX_DIST;
+    controls.autoRotate = !initView.fromUrl;
+    controls.autoRotateSpeed = 0.22;
+    state.autoSpin = controls.autoRotate;
+    document.getElementById('chkAutoSpin').checked = state.autoSpin;
+
+    // Clean architectural studio lighting
+    scene.add(new THREE.HemisphereLight(0xF5FBFF, 0x0C222E, 0.82));
+    const keyLight = new THREE.DirectionalLight(0xFFFDF7, 1.38);
+    keyLight.position.set(-2.6, 3.4, 2.8);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x22D3EE, 0.56);
+    rimLight.position.set(3.4, 1.0, -2.6);
+    scene.add(rimLight);
+
+    // 1024x512 Relief Grid loaded from shared real Earth topology/water maps (fast, crisp, zero artifacts)
+    const TEX_W = 1024;
+    const TEX_H = 512;
+    const elevGrid = new Float32Array(TEX_W * TEX_H);
+    const landMask = new Uint8Array(TEX_W * TEX_H);
+    const hillshade = new Float32Array(TEX_W * TEX_H);
+
+    const albedoCanvas = document.createElement('canvas');
+    albedoCanvas.width = TEX_W; albedoCanvas.height = TEX_H;
+    const albedoCtx = albedoCanvas.getContext('2d');
+    const albedoImg = albedoCtx.createImageData(TEX_W, TEX_H);
+
+    const normalCanvas = document.createElement('canvas');
+    normalCanvas.width = TEX_W; normalCanvas.height = TEX_H;
+    const normalCtx = normalCanvas.getContext('2d');
+    const normalImg = normalCtx.createImageData(TEX_W, TEX_H);
+
+    const globeTex = new THREE.CanvasTexture(albedoCanvas);
+    globeTex.colorSpace = THREE.SRGBColorSpace;
+    globeTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 4);
+    const normalTex = new THREE.CanvasTexture(normalCanvas);
+    normalTex.anisotropy = globeTex.anisotropy;
+
+    const globeGeo = new THREE.SphereGeometry(1.0, 288, 144);
+    const basePos = new Float32Array(globeGeo.attributes.position.array);
+    const uvAttr = globeGeo.attributes.uv;
+
+    const globeMat = new THREE.MeshStandardMaterial({
+      map: globeTex,
+      normalMap: normalTex,
+      normalScale: new THREE.Vector2(1.35, 1.35),
+      roughness: 0.84,
+      metalness: 0.04
+    });
+    const globeMesh = new THREE.Mesh(globeGeo, globeMat);
+    scene.add(globeMesh);
+
+    // Atmospheric turquoise Fresnel halo
+    const atmoMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.BackSide,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec3 vNorm; void main() { vNorm = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `varying vec3 vNorm; void main() { float rim = pow(clamp(0.68 - dot(vNorm, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 3.0); gl_FragColor = vec4(0.04, 0.72, 0.84, rim * 0.48); }`
+    });
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.068, 64, 48), atmoMat));
+
+    // Focus Spotlight Dimming Veil (dims rest of globe when a zone or searched country is focused!)
+    const focusVeilUniforms = {
+      uFocusDir: { value: new THREE.Vector3(0, 0, 1) },
+      uStrength: { value: 0.0 },
+      uCosIn: { value: Math.cos(16 * Math.PI / 180) },
+      uCosOut: { value: Math.cos(34 * Math.PI / 180) }
+    };
+    const focusVeilMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(1.046, 72, 48),
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: focusVeilUniforms,
+        vertexShader: `varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          uniform vec3 uFocusDir; uniform float uStrength; uniform float uCosIn; uniform float uCosOut;
+          varying vec3 vDir;
+          void main() {
+            if (uStrength < 0.01) discard;
+            float d = dot(normalize(vDir), normalize(uFocusDir));
+            float mask = 1.0 - smoothstep(uCosOut, uCosIn, d);
+            float ring = exp(-pow((d - uCosIn) * 26.0, 2.0)) * 0.45;
+            gl_FragColor = vec4(vec3(0.02, 0.06, 0.09) + vec3(0.02, 0.72, 0.84) * ring, (mask * 0.56 + ring) * uStrength);
+          }
+        `
+      })
+    );
+    focusVeilMesh.renderOrder = 6;
+    scene.add(focusVeilMesh);
+    let targetFocusStrength = 0.0;
+
+    // 3D Ocean Current Flow Ribbons + Animated Drift Pulses
+    const currentsGroup = new THREE.Group();
+    scene.add(currentsGroup);
+    const currentCurves = [];
+    const currentDots = [];
+
+    const GYRE_PATHS = [
+      // North Pacific Gyre
+      [[142, 34], [175, 40], [-145, 38], [-125, 28], [-145, 16], [165, 14], [136, 22], [142, 34]],
+      // North Atlantic Gyre
+      [[-76, 26], [-62, 38], [-32, 42], [-18, 28], [-38, 16], [-66, 18], [-76, 26]],
+      // South Pacific Gyre
+      [[-78, -14], [-115, -12], [-155, -24], [-135, -38], [-90, -38], [-74, -24], [-78, -14]],
+      // Indian Ocean Gyre
+      [[48, -16], [76, -12], [108, -18], [102, -34], [62, -36], [42, -26], [48, -16]],
+      // South Atlantic Gyre
+      [[-36, -10], [-14, -14], [-6, -30], [-28, -38], [-48, -28], [-36, -10]]
+    ];
+
+    GYRE_PATHS.forEach((pts, idx) => {
+      const vecs = pts.map(([lon, lat]) => latLonToVec3(lat, lon, 1.014));
+      const curve = new THREE.CatmullRomCurve3(vecs, true);
+      currentCurves.push(curve);
+      const lineGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(72));
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.34 });
+      currentsGroup.add(new THREE.Line(lineGeo, lineMat));
+
+      for (let k = 0; k < 3; k++) {
+        const dot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.0085, 8, 8),
+          new THREE.MeshBasicMaterial({ color: 0x67E8F9 })
+        );
+        currentsGroup.add(dot);
+        currentDots.push({ mesh: dot, curve, offset: (idx * 0.17 + k / 3) % 1 });
+      }
+    });
+
+    // Clickable Zone Beacons on Globe
+    const beaconGroup = new THREE.Group();
+    scene.add(beaconGroup);
+    const beaconMeshes = [];
+    ZONES.forEach((z) => {
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(0.014, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0x22D3EE })
+      );
+      m.position.copy(latLonToVec3(z.lat, z.lon, 1.022));
+      m.userData = { zone: z };
+      beaconGroup.add(m);
+      beaconMeshes.push(m);
+    });
+
+    function loadImg(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function loadEarthRelief() {
+      try {
+        const [topo, water] = await Promise.all([
+          loadImg('../trainworld/assets/earth-topology.png'),
+          loadImg('../trainworld/assets/earth-water.png')
+        ]);
+        const c = document.createElement('canvas');
+        c.width = TEX_W; c.height = TEX_H;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(topo, 0, 0, TEX_W, TEX_H);
+        const td = ctx.getImageData(0, 0, TEX_W, TEX_H).data;
+        ctx.clearRect(0, 0, TEX_W, TEX_H);
+        ctx.drawImage(water, 0, 0, TEX_W, TEX_H);
+        const wd = ctx.getImageData(0, 0, TEX_W, TEX_H).data;
+        for (let i = 0; i < TEX_W * TEX_H; i++) {
+          const isWater = wd[i * 4] > 110;
+          landMask[i] = isWater ? 0 : 1;
+          elevGrid[i] = isWater ? 0 : td[i * 4] / 255;
+        }
+      } catch (_) {
+        landMask.fill(0);
+        elevGrid.fill(0);
+      }
+
+      // Displace 3D sphere vertices identically to TrainWorld's sculpted Earth relief
+      const pos = globeGeo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const u = uvAttr.getX(i);
+        const v = uvAttr.getY(i);
+        const gx = Math.min(TEX_W - 1, Math.floor(u * (TEX_W - 1)));
+        const gy = Math.min(TEX_H - 1, Math.floor((1 - v) * (TEX_H - 1)));
+        const idx = gy * TEX_W + gx;
+        const isLand = landMask[idx] === 1;
+        const r = 1.0 + (isLand ? 0.0085 + Math.pow(elevGrid[idx], 0.72) * 0.032 : 0);
+        pos.setXYZ(i, basePos[i * 3] * r, basePos[i * 3 + 1] * r, basePos[i * 3 + 2] * r);
+      }
+      pos.needsUpdate = true;
+      globeGeo.computeVertexNormals();
+
+      // Build crisp normal map & directional hillshade once
+      const lx = -0.62, ly = -0.60, lz = 0.50;
+      for (let y = 0; y < TEX_H; y++) {
+        const ym = Math.max(0, y - 1), yp = Math.min(TEX_H - 1, y + 1);
+        for (let x = 0; x < TEX_W; x++) {
+          const xm = (x - 1 + TEX_W) % TEX_W, xp = (x + 1) % TEX_W;
+          const idx = y * TEX_W + x;
+          const hl = (landMask[y * TEX_W + xm] ? 0.22 + elevGrid[y * TEX_W + xm] : 0);
+          const hr = (landMask[y * TEX_W + xp] ? 0.22 + elevGrid[y * TEX_W + xp] : 0);
+          const hu = (landMask[ym * TEX_W + x] ? 0.22 + elevGrid[ym * TEX_W + x] : 0);
+          const hd = (landMask[yp * TEX_W + x] ? 0.22 + elevGrid[yp * TEX_W + x] : 0);
+          const dx = (hl - hr) * 2.8;
+          const dy = (hu - hd) * 2.8;
+          const len = Math.hypot(dx, dy, 1.0);
+          const nx = dx / len, ny = dy / len, nz = 1.0 / len;
+          hillshade[idx] = clamp(0.76 + (nx * lx + ny * ly + nz * lz) * 0.42, 0.54, 1.24);
+          const p = idx * 4;
+          normalImg.data[p]     = Math.round((nx * 0.5 + 0.5) * 255);
+          normalImg.data[p + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+          normalImg.data[p + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+          normalImg.data[p + 3] = 255;
+        }
+      }
+      normalCtx.putImageData(normalImg, 0, 0);
+      normalTex.needsUpdate = true;
+
+      repaintOceanTexture();
+    }
+
+    function repaintOceanTexture() {
+      const dst = albedoImg.data;
+      let sumOcean = 0, countOcean = 0;
+
+      for (let y = 0; y < TEX_H; y++) {
+        const lat = 90 - (y / (TEX_H - 1)) * 180;
+        const rowOff = y * TEX_W;
+        for (let x = 0; x < TEX_W; x++) {
+          const lon = (x / (TEX_W - 1)) * 360 - 180;
+          const idx = rowOff + x;
+          const p = idx * 4;
+          if (landMask[idx]) {
+            // Warm tactile matte coastal limestone relief (unified with TrainWorld & Duality)
+            const e = elevGrid[idx];
+            const hs = hillshade[idx];
+            dst[p]     = clamp(Math.round((216 - e * 32) * hs), 95, 242);
+            dst[p + 1] = clamp(Math.round((211 - e * 36) * hs), 92, 238);
+            dst[p + 2] = clamp(Math.round((198 - e * 42) * hs), 86, 228);
+            dst[p + 3] = 255;
+          } else {
+            const v = samplePollution01(lat, lon);
+            sumOcean += v;
+            countOcean++;
+            const rgb = severityColorRGB(v);
+            dst[p]     = Math.round(rgb[0]);
+            dst[p + 1] = Math.round(rgb[1]);
+            dst[p + 2] = Math.round(rgb[2]);
+            dst[p + 3] = 255;
+          }
+        }
+      }
+      albedoCtx.putImageData(albedoImg, 0, 0);
+      globeTex.needsUpdate = true;
+
+      const globalIdx = Math.round(clamp((sumOcean / Math.max(1, countOcean)) * 185, 8, 98));
+      updateMetricsUI(globalIdx);
+    }
+
+    function updateMetricsUI(globalIdx) {
+      const z = state.activeZone;
+      const idxVal = z ? Math.round(samplePollution01(z.lat, z.lon) * 100) : globalIdx;
+      const stab = clamp(100 - idxVal, 6, 98);
+      const inflow = Math.max(0.8, 11.4 * scenarioMultiplier()).toFixed(1).replace('.', state.lang === 'en' ? '.' : ',');
+
+      document.getElementById('kpiBurdenVal').textContent = `${idxVal} / 100`;
+      document.getElementById('kpiStabVal').textContent = `${stab} %`;
+      document.getElementById('kpiInflowVal').textContent = `${inflow} Mt`;
+      document.getElementById('sevMarker').style.left = `${clamp(idxVal, 4, 96)}%`;
+
+      // Update zone list badges
+      document.querySelectorAll('.zone-btn').forEach((btn) => {
+        const zn = ZONES.find((x) => x.id === btn.dataset.zoneId);
+        if (!zn) return;
+        const sc = Math.round(samplePollution01(zn.lat, zn.lon) * 100);
+        const badge = btn.querySelector('.zone-score');
+        if (badge) {
+          badge.textContent = String(sc);
+          badge.style.color = sc >= 70 ? '#F87171' : sc >= 45 ? '#FBBF24' : '#34D399';
+        }
+      });
+
+      if (sphShell) {
+        sphShell.setMetric(`${idxVal} / 100`, state.lang === 'en' ? 'OCEAN INDEX' : 'OZEAN-INDEX');
+      }
+    }
+
+    function flyToLatLon(lat, lon, zoom = 4.8) {
+      controls.autoRotate = false;
+      state.autoSpin = false;
+      document.getElementById('chkAutoSpin').checked = false;
+
+      const startDir = camera.position.clone().normalize();
+      const startDist = camera.position.length();
+      const endDir = latLonToVec3(lat, lon, 1.0).normalize();
+      const endDist = window.SpheriumState
+        ? window.SpheriumState.zoomToDistance(zoom, KORA_MIN_DIST, KORA_MAX_DIST, KORA_DEFAULT_DIST)
+        : 2.4;
+
+      state.flyAnim = {
+        startTime: performance.now(),
+        duration: 980,
+        startQuat: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), startDir),
+        endQuat: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), endDir),
+        startDist,
+        endDist
+      };
+    }
+
+    const inspEl = document.getElementById('koraInspector');
+    function focusZone(zone) {
+      state.activeZone = zone;
+      inspEl.classList.toggle('is-focused', Boolean(zone));
+      document.querySelectorAll('.zone-btn').forEach((b) => b.classList.toggle('active', zone && b.dataset.zoneId === zone.id));
+
+      if (zone) {
+        focusVeilUniforms.uFocusDir.value.copy(latLonToVec3(zone.lat, zone.lon, 1.0).normalize());
+        targetFocusStrength = 1.0;
+        document.getElementById('inspKicker').textContent = state.lang === 'en' ? 'HOTSPOT FOCUS' : 'HOTSPOT-FOKUS';
+        document.getElementById('inspTitle').textContent = state.lang === 'en' ? zone.nameEn : zone.nameDe;
+        document.getElementById('inspDesc').textContent = state.lang === 'en' ? zone.en : zone.de;
+        flyToLatLon(zone.lat, zone.lon, zone.zoom);
+        updateMetricsUI(60);
+      } else {
+        targetFocusStrength = 0.0;
+        const d = I18N[state.lang];
+        document.getElementById('inspKicker').textContent = state.lang === 'en' ? 'GLOBAL STATUS' : 'GLOBALER STATUS';
+        document.getElementById('inspTitle').textContent = d.globalTitle;
+        document.getElementById('inspDesc').textContent = d.globalDesc;
+        repaintOceanTexture();
+      }
+    }
+
+    document.getElementById('clearFocusBtn').addEventListener('click', () => focusZone(null));
+
+    // Populate Hotspot Zone Buttons
+    const zoneListEl = document.getElementById('zoneList');
+    function renderZoneButtons() {
+      zoneListEl.innerHTML = '';
+      ZONES.forEach((z) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'zone-btn' + (state.activeZone && state.activeZone.id === z.id ? ' active' : '');
+        btn.dataset.zoneId = z.id;
+        btn.innerHTML = `<span>${state.lang === 'en' ? z.nameEn : z.nameDe}</span><span class="zone-score">—</span>`;
+        btn.addEventListener('click', () => focusZone(z));
+        zoneListEl.appendChild(btn);
+      });
+    }
+    renderZoneButtons();
+
+    // Raycast clicks on globe or beacons
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    let downPt = { x: 0, y: 0 };
+    canvas.addEventListener('pointerdown', (e) => { downPt = { x: e.clientX, y: e.clientY }; state.flyAnim = null; });
+    canvas.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 6) return;
+      const rect = canvas.getBoundingClientRect();
+      pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+      const bHits = raycaster.intersectObjects(beaconMeshes);
+      if (bHits.length > 0 && bHits[0].object.userData.zone) {
+        focusZone(bHits[0].object.userData.zone);
+        return;
+      }
+      const gHits = raycaster.intersectObject(globeMesh);
+      if (gHits.length > 0) {
+        const ll = vec3ToLatLon(gHits[0].point);
+        const sc = Math.round(samplePollution01(ll.lat, ll.lon) * 100);
+        focusVeilUniforms.uFocusDir.value.copy(gHits[0].point.clone().normalize());
+        targetFocusStrength = 1.0;
+        state.activeZone = {
+          id: 'custom', lat: ll.lat, lon: ll.lon, zoom: 5.0,
+          nameDe: window.SpheriumState.formatCoords(ll.lat, ll.lon),
+          nameEn: window.SpheriumState.formatCoords(ll.lat, ll.lon),
+          de: `Lokale Meeresbelastung an diesem Punkt: ${sc} / 100 (${state.year}).`,
+          en: `Local marine burden index at this coordinate: ${sc} / 100 (${state.year}).`
+        };
+        inspEl.classList.add('is-focused');
+        document.getElementById('inspKicker').textContent = state.lang === 'en' ? 'POINT INSPECTION' : 'PUNKT-ANALYSE';
+        document.getElementById('inspTitle').textContent = state.activeZone.nameDe;
+        document.getElementById('inspDesc').textContent = state.lang === 'en' ? state.activeZone.en : state.activeZone.de;
+        updateMetricsUI(sc);
+      }
+    });
+
+    // Control Bindings
+    document.querySelectorAll('#layerGrid .layer-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.layer = btn.dataset.layer;
+        document.querySelectorAll('#layerGrid .layer-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        repaintOceanTexture();
+      });
+    });
+
+    document.getElementById('yearSlider').addEventListener('input', (e) => {
+      state.year = Number(e.target.value);
+      document.getElementById('yearVal').textContent = String(state.year);
+      repaintOceanTexture();
+    });
+    document.getElementById('plasticRedSlider').addEventListener('input', (e) => {
+      state.plasticRed = Number(e.target.value);
+      document.getElementById('plasticRedVal').textContent = `${state.plasticRed} %`;
+      repaintOceanTexture();
+    });
+    document.getElementById('riverIntSlider').addEventListener('input', (e) => {
+      state.riverInt = Number(e.target.value);
+      document.getElementById('riverIntVal').textContent = `${state.riverInt} %`;
+      repaintOceanTexture();
+    });
+    document.getElementById('chkCurrents').addEventListener('change', (e) => {
+      state.showCurrents = e.target.checked;
+      currentsGroup.visible = state.showCurrents;
+    });
+    document.getElementById('chkAutoSpin').addEventListener('change', (e) => {
+      state.autoSpin = e.target.checked;
+      controls.autoRotate = state.autoSpin;
+    });
+
+    function applyLang(lang) {
+      state.lang = lang === 'en' ? 'en' : 'de';
+      const d = I18N[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (d[k]) el.textContent = d[k];
+      });
+      renderZoneButtons();
+      if (state.activeZone) {
+        document.getElementById('inspTitle').textContent = state.lang === 'en' ? state.activeZone.nameEn : state.activeZone.nameDe;
+        document.getElementById('inspDesc').textContent = state.lang === 'en' ? state.activeZone.en : state.activeZone.de;
+      } else {
+        document.getElementById('inspTitle').textContent = d.globalTitle;
+        document.getElementById('inspDesc').textContent = d.globalDesc;
+      }
+      repaintOceanTexture();
+    }
+
+    function sendKoraToRelief() {
+      if (!window.SpheriumBridge || !window.SpheriumState) return;
+      const ll = vec3ToLatLon(camera.position);
+      const zoom = window.SpheriumState.distanceToZoom(camera.position.length(), KORA_MIN_DIST, KORA_MAX_DIST, KORA_DEFAULT_DIST);
+      const spanKm = window.SpheriumState.zoomToSpanKm(zoom);
+      const cosLat = Math.max(0.2, Math.cos(ll.lat * Math.PI / 180));
+      const dLat = (spanKm / 1.5) / 111.32;
+      const dLon = spanKm / (111.32 * cosLat);
+      const north = clamp(ll.lat + dLat * 0.5, -84, 84);
+      const south = clamp(ll.lat - dLat * 0.5, -84, 84);
+      const west = ll.lon - dLon * 0.5;
+      const east = ll.lon + dLon * 0.5;
+
+      const GW = 64, GH = 64;
+      const gridData = new Array(GW * GH);
+      const colorZones = new Array(GW * GH);
+      for (let r = 0; r < GH; r++) {
+        const sLat = north - (r / (GH - 1)) * (north - south);
+        for (let c = 0; c < GW; c++) {
+          let sLon = west + (c / (GW - 1)) * (east - west);
+          if (sLon > 180) sLon -= 360;
+          if (sLon < -180) sLon += 360;
+          const v = samplePollution01(sLat, sLon);
+          gridData[r * GW + c] = v;
+          colorZones[r * GW + c] = v >= 0.72 ? 4 : v >= 0.52 ? 3 : v >= 0.30 ? 2 : v >= 0.14 ? 1 : 0;
+        }
+      }
+
+      const regionName = state.activeZone
+        ? (state.lang === 'en' ? state.activeZone.nameEn : state.activeZone.nameDe)
+        : (window.SpheriumState.getCurrentView().regionName || window.SpheriumState.formatCoords(ll.lat, ll.lon));
+
+      window.SpheriumBridge.sendToRelief({
+        origin: 'kora',
+        moduleTitle: 'Project Kora',
+        accentColor: '#06B6D4',
+        regionName,
+        lat: ll.lat,
+        lon: ll.lon,
+        zoom,
+        spanKm,
+        planet: 'earth',
+        reliefMode: 'color-zones',
+        gridWidth: GW,
+        gridHeight: GH,
+        gridData,
+        colorZones,
+        colorPalette: [
+          { name: 'Kora_Clean_Ocean', hex: '#0E4D6B' },
+          { name: 'Kora_Coastal_Low', hex: '#06B6D4' },
+          { name: 'Kora_Moderate_Stress', hex: '#E6AD47' },
+          { name: 'Kora_High_Stress', hex: '#E86A58' },
+          { name: 'Kora_Critical_Gyre', hex: '#DC2626' }
+        ],
+        meta: { layer: state.layer, year: state.year, plasticRed: state.plasticRed, riverInt: state.riverInt }
+      });
+    }
+
+    const sphShell = window.SpheriumShell ? window.SpheriumShell.mount({
+      module: 'kora',
+      title: 'PROJECT KORA',
+      metricLabel: 'OZEAN-INDEX',
+      initialMetric: 'LIVE',
+      searchLandmarks: ZONES.map((z) => ({ name: state.lang === 'en' ? z.nameEn : z.nameDe, alt: z.nameDe + ' ' + z.nameEn, lat: z.lat, lon: z.lon, zoom: z.zoom })),
+      onSendToRelief: sendKoraToRelief
+    }) : null;
+
+    function syncKoraView() {
+      if (!window.SpheriumState) return;
+      const ll = vec3ToLatLon(camera.position);
+      const zoom = window.SpheriumState.distanceToZoom(camera.position.length(), KORA_MIN_DIST, KORA_MAX_DIST, KORA_DEFAULT_DIST);
+      window.SpheriumState.saveView({
+        lat: ll.lat,
+        lon: ll.lon,
+        zoom,
+        regionName: state.activeZone ? (state.lang === 'en' ? state.activeZone.nameEn : state.activeZone.nameDe) : '',
+        planet: 'earth'
+      });
+    }
+
+    controls.addEventListener('change', syncKoraView);
+
+    window.addEventListener('spherium:flyto', (e) => {
+      if (!e.detail) return;
+      const matched = ZONES.find((z) => angularDistDeg(z.lat, z.lon, e.detail.lat, e.detail.lon) < 16);
+      if (matched) {
+        focusZone(matched);
+      } else {
+        const sc = Math.round(samplePollution01(e.detail.lat, e.detail.lon) * 100);
+        focusVeilUniforms.uFocusDir.value.copy(latLonToVec3(e.detail.lat, e.detail.lon, 1.0).normalize());
+        targetFocusStrength = 1.0;
+        const rName = e.detail.regionName || window.SpheriumState.formatCoords(e.detail.lat, e.detail.lon);
+        state.activeZone = {
+          id: 'search', lat: e.detail.lat, lon: e.detail.lon, zoom: e.detail.zoom || 5.0,
+          nameDe: rName, nameEn: rName,
+          de: `Küsten- & Meeresbelastungsindex im Fokusgebiet ${rName}: ${sc} / 100 (${state.year}).`,
+          en: `Coastal & marine pollution index around ${rName}: ${sc} / 100 (${state.year}).`
+        };
+        inspEl.classList.add('is-focused');
+        document.getElementById('inspKicker').textContent = state.lang === 'en' ? 'REGION FOCUS' : 'REGIONS-FOKUS';
+        document.getElementById('inspTitle').textContent = rName;
+        document.getElementById('inspDesc').textContent = state.lang === 'en' ? state.activeZone.en : state.activeZone.de;
+        flyToLatLon(e.detail.lat, e.detail.lon, e.detail.zoom || 5.0);
+        updateMetricsUI(sc);
+      }
+    });
+
+    window.addEventListener('spherium:zoom', (e) => {
+      if (!e.detail) return;
+      state.flyAnim = null;
+      const factor = e.detail.delta > 0 ? 0.82 : 1.22;
+      camera.position.setLength(clamp(camera.position.length() * factor, KORA_MIN_DIST, KORA_MAX_DIST));
+      controls.update();
+      syncKoraView();
+    });
+
+    window.addEventListener('spherium:langchange', (e) => {
+      if (e.detail && e.detail.lang) applyLang(e.detail.lang);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    const zAxis = new THREE.Vector3(0, 0, 1);
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, clock.getDelta());
+      const elapsed = clock.getElapsedTime();
+
+      focusVeilUniforms.uStrength.value += (targetFocusStrength - focusVeilUniforms.uStrength.value) * Math.min(1, dt * 6);
+
+      // Animate drift pulses along 3D ocean gyre curves
+      if (state.showCurrents) {
+        for (let i = 0; i < currentDots.length; i++) {
+          const d = currentDots[i];
+          const t = (elapsed * 0.045 + d.offset) % 1;
+          d.mesh.position.copy(d.curve.getPointAt(t));
+        }
+      }
+
+      if (state.flyAnim) {
+        const rawT = clamp((performance.now() - state.flyAnim.startTime) / state.flyAnim.duration, 0, 1);
+        const ease = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+        const q = new THREE.Quaternion().slerpQuaternions(state.flyAnim.startQuat, state.flyAnim.endQuat, ease);
+        const dir = zAxis.clone().applyQuaternion(q);
+        const dist = state.flyAnim.startDist + (state.flyAnim.endDist - state.flyAnim.startDist) * ease;
+        camera.position.copy(dir.multiplyScalar(dist));
+        camera.lookAt(0, 0, 0);
+        if (rawT >= 1) { state.flyAnim = null; syncKoraView(); }
+      } else {
+        controls.update();
+      }
+      renderer.render(scene, camera);
+    }
+
+    applyLang(state.lang);
+    loadEarthRelief();
+    syncKoraView();
+    animate();
+  </script>
+</body>
 </html>

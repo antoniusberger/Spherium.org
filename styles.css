@@ -276,11 +276,216 @@ body {
   color: rgba(147, 167, 173, 0.45);
 }
 
+/* Live Synchronisierte Header-Koordinaten */
+.header-coords-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(13, 25, 30, 0.84);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.28s var(--ease), background 0.28s var(--ease), transform 0.28s var(--ease);
+}
+
+.header-coords-pill.is-pulse {
+  border-color: rgba(94, 234, 212, 0.65);
+  background: rgba(20, 42, 48, 0.94);
+  transform: scale(1.025);
+}
+
+.hc-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 9px rgba(94, 234, 212, 0.65);
+  flex-shrink: 0;
+}
+
+.hc-sep {
+  color: var(--text-subtle);
+}
+
+.hc-region {
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 550;
+}
+
+/* Interaktive Start-Ort-Pillen unter dem Hero */
+.start-loc-bar {
+  margin: 22px auto 0;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
+  background: rgba(12, 23, 28, 0.84);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+}
+
+.start-loc-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.13em;
+  color: var(--text-subtle);
+  padding-right: 4px;
+}
+
+.start-loc-pills {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.loc-pill {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.loc-pill:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.loc-pill.is-active {
+  color: #061317;
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.loc-reset-btn {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.loc-reset-btn:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+/* 3-Schritt-Systemzeile (Dieter-Rams-Ästhetik) */
+.process-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0 auto 24px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(164, 212, 216, 0.11);
+  width: fit-content;
+}
+
+.proc-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.proc-num {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+
+.proc-arrow {
+  color: var(--text-subtle);
+  font-size: 0.8rem;
+}
+
+/* Einheitliche Globus-Stage für alle 6 Modul-Karten */
+.stage--globe {
+  height: 240px;
+  min-height: 240px;
+  flex: 0 0 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 52%, rgba(255, 255, 255, 0.025) 0%, transparent 66%);
+}
+
+.card-head {
+  flex: 1;
+}
+
+/* Kompakte Coming-Soon-Zeile */
+.card--coming-soon {
+  min-height: 0 !important;
+  padding: 14px 20px;
+}
+
+.soon-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.soon-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.soon-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.soon-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
 /* Hero */
 .hero {
   text-align: center;
-  margin: 40px auto 34px;
-  max-width: 740px;
+  margin: 30px auto 22px;
+  max-width: 780px;
 }
 
 .hero-kicker {

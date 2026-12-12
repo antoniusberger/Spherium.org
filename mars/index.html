@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPHERIUM · MARS — MOLA Topografie &amp; Paläo-Ozean</title>
+  <title>SPHERIUM · MARS — Hochauflösendes MOLA 3D-Relief &amp; Paläo-Ozean</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -50,13 +50,13 @@
       position: fixed;
       top: 104px;
       left: 16px;
-      width: 256px;
+      width: 258px;
       z-index: 40;
       border-radius: 18px;
       padding: 14px 15px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       max-height: calc(100vh - 178px);
       overflow-y: auto;
     }
@@ -98,7 +98,6 @@
       cursor: pointer;
       transition: all 0.18s ease;
     }
-
     .mode-btn:hover { color: #FFF; }
     .mode-btn.active {
       background: rgba(217, 119, 6, 0.28);
@@ -106,27 +105,9 @@
       box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.58);
     }
 
-    .ctrl-block {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .ctrl-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11.5px;
-      color: rgba(244, 239, 234, 0.8);
-    }
-
-    .ctrl-val {
-      font-family: "JetBrains Mono", monospace;
-      font-variant-numeric: tabular-nums;
-      font-size: 11px;
-      color: #F59E0B;
-      font-weight: 600;
-    }
+    .ctrl-block { display: flex; flex-direction: column; gap: 5px; }
+    .ctrl-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: rgba(244, 239, 234, 0.8); }
+    .ctrl-val { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; font-size: 11px; color: #F59E0B; font-weight: 600; }
 
     .mars-slider {
       -webkit-appearance: none;
@@ -138,7 +119,6 @@
       outline: none;
       cursor: pointer;
     }
-
     .mars-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
@@ -150,32 +130,10 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
     }
 
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: rgba(244, 239, 234, 0.86);
-      cursor: pointer;
-    }
-
-    .toggle-row input {
-      accent-color: #D97706;
-      width: 15px;
-      height: 15px;
-      cursor: pointer;
-    }
-
-    .divider {
-      height: 1px;
-      background: rgba(255, 255, 255, 0.09);
-    }
-
-    .landmark-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: rgba(244, 239, 234, 0.86); cursor: pointer; }
+    .toggle-row input { accent-color: #D97706; width: 15px; height: 15px; cursor: pointer; }
+    .divider { height: 1px; background: rgba(255, 255, 255, 0.09); }
+    .landmark-list { display: flex; flex-direction: column; gap: 4px; }
 
     .lm-btn {
       display: flex;
@@ -193,113 +151,75 @@
       text-align: left;
       transition: background 0.16s ease, border-color 0.16s ease;
     }
-
-    .lm-btn:hover,
-    .lm-btn.active {
-      background: rgba(217, 119, 6, 0.22);
-      border-color: rgba(217, 119, 6, 0.55);
+    .lm-btn:hover, .lm-btn.active {
+      background: rgba(217, 119, 6, 0.24);
+      border-color: rgba(217, 119, 6, 0.62);
     }
+    .lm-elev { font-family: "JetBrains Mono", monospace; font-size: 10px; color: rgba(244, 239, 234, 0.62); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-    .lm-elev {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 10px;
-      color: rgba(244, 239, 234, 0.62);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    /* Right Geologic Telemetry Card (above unified SPHERIUM bottom-right stack) */
+    /* Right Geologic Telemetry & Focus Inspector Card */
     .mars-info-card {
       position: fixed;
       right: 16px;
       bottom: 124px;
-      width: 248px;
+      width: 262px;
       z-index: 40;
       border-radius: 16px;
       padding: 13px 15px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .mars-info-card.is-focused {
+      border-color: rgba(245, 158, 11, 0.58);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.56), 0 0 24px rgba(217, 119, 6, 0.20);
     }
 
-    .info-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: #FFF7ED;
-    }
-
-    .info-sub {
-      font-size: 11px;
-      color: rgba(244, 239, 234, 0.68);
-      line-height: 1.4;
-    }
-
-    .stat-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 2px;
-    }
-
-    .stat-cell {
-      padding: 7px 9px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-    }
-
-    .stat-k {
-      display: block;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: rgba(244, 239, 234, 0.52);
-    }
-
-    .stat-v {
-      display: block;
-      margin-top: 2px;
-      font-family: "JetBrains Mono", monospace;
-      font-variant-numeric: tabular-nums;
-      font-size: 12px;
-      font-weight: 600;
-      color: #F59E0B;
-    }
-
-    .mola-bar {
-      height: 7px;
+    .info-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .focus-clear-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #F4EFEA;
       border-radius: 999px;
-      background: linear-gradient(90deg, #1E3A8A 0%, #0EA5E9 22%, #10B981 38%, #D97706 60%, #DC2626 82%, #F8FAFC 100%);
-      margin-top: 4px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      cursor: pointer;
+      display: none;
     }
+    .mars-info-card.is-focused .focus-clear-btn { display: inline-flex; }
+    .focus-clear-btn:hover { background: rgba(217, 119, 6, 0.32); border-color: #D97706; }
 
-    .mola-labels {
-      display: flex;
-      justify-content: space-between;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 9.5px;
-      color: rgba(244, 239, 234, 0.56);
-      font-variant-numeric: tabular-nums;
+    .info-title { font-size: 13.5px; font-weight: 600; color: #FFF7ED; }
+    .info-sub { font-size: 11.2px; color: rgba(244, 239, 234, 0.72); line-height: 1.44; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
+    .stat-cell { padding: 7px 9px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07); }
+    .stat-k { display: block; font-family: "JetBrains Mono", monospace; font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(244, 239, 234, 0.52); }
+    .stat-v { display: block; margin-top: 2px; font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 600; color: #F59E0B; }
+
+    .mola-bar { height: 7px; border-radius: 999px; background: linear-gradient(90deg, #1E3A8A 0%, #0EA5E9 22%, #10B981 38%, #D97706 60%, #DC2626 82%, #F8FAFC 100%); margin-top: 4px; }
+    .mola-labels { display: flex; justify-content: space-between; font-family: "JetBrains Mono", monospace; font-size: 9.5px; color: rgba(244, 239, 234, 0.56); font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 1020px) {
+      .mars-info-card { bottom: 168px; }
     }
-
     @media (max-width: 820px) {
       .mars-panel, .mars-info-card { display: none; }
     }
   </style>
 </head>
 <body data-module="mars">
-  <canvas id="mars-canvas" aria-label="SPHERIUM 3D Mars Globe"></canvas>
+  <canvas id="mars-canvas" aria-label="SPHERIUM High-Resolution 3D Mars Relief Globe"></canvas>
 
   <!-- Left Scientific Control Panel -->
   <aside class="sph-glass mars-panel" aria-label="Mars Steuerung">
     <div>
-      <div class="panel-kicker" data-i18n="kicker">MOLA · 3.389,5 KM RADIUS</div>
+      <div class="panel-kicker" data-i18n="kicker">MOLA 2K RELIEF · 3.389,5 KM</div>
       <div class="panel-heading" data-i18n="heading">Planetare Topografie</div>
     </div>
 
     <div class="mode-pills" role="group" aria-label="Darstellung">
-      <button class="mode-btn active" data-mars-mode="albedo" type="button" data-i18n="modeAlbedo">Oberfläche</button>
+      <button class="mode-btn active" data-mars-mode="albedo" type="button" data-i18n="modeAlbedo">Relief-Ton</button>
       <button class="mode-btn" data-mars-mode="mola" type="button" data-i18n="modeMola">MOLA</button>
       <button class="mode-btn" data-mars-mode="paleo" type="button" data-i18n="modePaleo">Paläo-Ozean</button>
     </div>
@@ -314,10 +234,10 @@
 
     <div class="ctrl-block">
       <div class="ctrl-row">
-        <span data-i18n="exagLbl">Relief-Überhöhung</span>
-        <span class="ctrl-val" id="exagReadout">1.8×</span>
+        <span data-i18n="exagLbl">3D-Relief-Tiefe</span>
+        <span class="ctrl-val" id="exagReadout">2.2×</span>
       </div>
-      <input type="range" id="exagSlider" class="mars-slider" min="0.5" max="3.5" step="0.1" value="1.8" />
+      <input type="range" id="exagSlider" class="mars-slider" min="0.6" max="4.0" step="0.1" value="2.2" />
     </div>
 
     <label class="toggle-row">
@@ -332,13 +252,16 @@
 
     <div class="divider"></div>
 
-    <div class="panel-kicker" data-i18n="landmarksHead">GEOLOGISCHE REFERENZPUNKTE</div>
+    <div class="panel-kicker" data-i18n="landmarksHead">GEOLOGISCHE REGIONEN (FOKUS)</div>
     <div class="landmark-list" id="landmarkList"></div>
   </aside>
 
-  <!-- Right Mars Science Telemetry -->
-  <section class="sph-glass mars-info-card" aria-label="Mars Fokus-Telemetrie">
-    <div class="panel-kicker" id="focusKicker">MOLA DATUM</div>
+  <!-- Right Mars Science Telemetry & Focus Card -->
+  <section class="sph-glass mars-info-card" id="marsInfoCard" aria-label="Mars Fokus-Telemetrie">
+    <div class="info-head">
+      <span class="panel-kicker" id="focusKicker">MOLA DATUM</span>
+      <button type="button" class="focus-clear-btn" id="clearFocusBtn">× Fokus</button>
+    </div>
     <div class="info-title" id="focusTitle">Tharsis &amp; Valles Marineris</div>
     <div class="info-sub" id="focusDesc">Größtes tektonisches Grabenbruch- und Vulkan-System im Sonnensystem.</div>
     <div class="stat-grid">
@@ -365,30 +288,30 @@
 
     const I18N = {
       de: {
-        kicker: 'MOLA · 3.389,5 KM RADIUS',
+        kicker: 'MOLA 2K RELIEF · 3.389,5 KM',
         heading: 'Planetare Topografie',
-        modeAlbedo: 'Oberfläche',
+        modeAlbedo: 'Relief-Ton',
         modeMola: 'MOLA',
         modePaleo: 'Paläo-Ozean',
         seaLevelLbl: 'Paläo-Meeresspiegel',
-        exagLbl: 'Relief-Überhöhung',
+        exagLbl: '3D-Relief-Tiefe',
         iceToggle: 'Polarkappen (H₂O / CO₂)',
         spinToggle: 'Langsame Eigenrotation',
-        landmarksHead: 'GEOLOGISCHE REFERENZPUNKTE',
+        landmarksHead: 'GEOLOGISCHE REGIONEN (FOKUS)',
         statElev: 'MOLA HÖHE',
         statOcean: 'OZEAN-FLÄCHE'
       },
       en: {
-        kicker: 'MOLA · 3,389.5 KM RADIUS',
+        kicker: 'MOLA 2K RELIEF · 3,389.5 KM',
         heading: 'Planetary Topography',
-        modeAlbedo: 'Surface',
+        modeAlbedo: 'Clay Relief',
         modeMola: 'MOLA',
         modePaleo: 'Paleo-Ocean',
         seaLevelLbl: 'Paleo Sea Level',
-        exagLbl: 'Relief Exaggeration',
+        exagLbl: '3D Relief Depth',
         iceToggle: 'Polar Ice Caps (H₂O / CO₂)',
         spinToggle: 'Slow Axial Rotation',
-        landmarksHead: 'GEOLOGIC LANDMARKS',
+        landmarksHead: 'GEOLOGIC REGIONS (FOCUS)',
         statElev: 'MOLA ELEVATION',
         statOcean: 'OCEAN COVERAGE'
       }
@@ -396,34 +319,34 @@
 
     const LANDMARKS = [
       {
-        id: 'olympus', name: 'Olympus Mons', lat: 18.65, lon: -133.8, zoom: 5.2, elevM: 21229,
-        de: 'Größter Schildvulkan im Sonnensystem (21,2 km Höhe, ~600 km Durchmesser).',
-        en: 'Tallest shield volcano in the Solar System (21.2 km peak, ~600 km wide).'
+        id: 'olympus', name: 'Olympus Mons', lat: 18.65, lon: -133.8, zoom: 5.2, elevM: 21229, radiusDeg: 14,
+        de: 'Größter Schildvulkan im Sonnensystem (21,2 km Höhe, 600 km Basis, 85 km Gipfel-Caldera und bis zu 8 km hohe Steilstufe).',
+        en: 'Tallest shield volcano in the Solar System (21.2 km peak, 600 km base, 85 km summit caldera & 8 km basal scarp).'
       },
       {
-        id: 'valles', name: 'Valles Marineris', lat: -13.9, lon: -59.2, zoom: 4.5, elevM: -6800,
-        de: '4.000 km langes, bis zu 7 km tiefes tektonisches Canyonsystem entlang des Äquators.',
-        en: '4,000 km long, up to 7 km deep tectonic rift valley along the Martian equator.'
+        id: 'valles', name: 'Valles Marineris', lat: -13.9, lon: -59.2, zoom: 4.5, elevM: -6800, radiusDeg: 24,
+        de: '4.000 km langes, bis zu 7 km tiefes tektonisches Grabenbruch-System (Coprates, Melas, Candor Chasma & Noctis Labyrinthus).',
+        en: '4,000 km long, up to 7 km deep tectonic canyon system (Coprates, Melas, Candor Chasma & Noctis Labyrinthus).'
       },
       {
-        id: 'hellas', name: 'Hellas Planitia', lat: -42.4, lon: 70.5, zoom: 4.4, elevM: -8200,
-        de: '2.300 km großes Einschlagsbecken — tiefster Punkt auf dem Mars (−8,2 km).',
-        en: '2,300 km impact basin — lowest elevation on Mars (−8.2 km).'
+        id: 'hellas', name: 'Hellas Planitia', lat: -42.4, lon: 70.5, zoom: 4.4, elevM: -8200, radiusDeg: 22,
+        de: '2.300 km großes Einschlagsbecken auf der Südhalbkugel — mit −8,2 km der tiefste Punkt auf dem Mars.',
+        en: '2,300 km southern hemisphere impact basin — at −8.2 km the lowest elevation on Mars.'
       },
       {
-        id: 'jezero', name: 'Jezero Crater', lat: 18.38, lon: 77.58, zoom: 6.0, elevM: -2570,
-        de: 'Ehemaliges Flussdelta & Landeplatz des NASA-Rovers Perseverance.',
-        en: 'Ancient river delta and landing site of NASA’s Perseverance rover.'
+        id: 'jezero', name: 'Jezero Crater', lat: 18.38, lon: 77.58, zoom: 6.0, elevM: -2570, radiusDeg: 10,
+        de: '45 km Krater mit fossilem Flussdelta am Rand von Isidis Planitia — Einsatzgebiet des NASA-Rovers Perseverance.',
+        en: '45 km crater with an ancient river delta bordering Isidis Planitia — landing site of NASA’s Perseverance rover.'
       },
       {
-        id: 'gale', name: 'Gale Crater (Mount Sharp)', lat: -5.4, lon: 137.8, zoom: 6.0, elevM: -4500,
-        de: '154 km Krater mit Zentralberg Aeolis Mons — Einsatzgebiet von Curiosity.',
-        en: '154 km crater with central peak Aeolis Mons — Curiosity rover mission.'
+        id: 'gale', name: 'Gale Crater (Mount Sharp)', lat: -5.4, lon: 137.8, zoom: 6.0, elevM: -4500, radiusDeg: 10,
+        de: '154 km Krater mit 5,5 km hohem Zentralberg Aeolis Mons — Forschungsgebiet des Curiosity-Rovers.',
+        en: '154 km crater with 5.5 km central mountain Aeolis Mons — explored by NASA’s Curiosity rover.'
       },
       {
-        id: 'elysium', name: 'Elysium Mons', lat: 25.02, lon: 147.21, zoom: 5.2, elevM: 14127,
-        de: 'Zweitgrößte Vulkanprovinz des Mars nahe der nördlichen Tiefebene.',
-        en: 'Second-largest volcanic province on Mars bordering the northern lowlands.'
+        id: 'elysium', name: 'Elysium Mons', lat: 25.02, lon: 147.21, zoom: 5.2, elevM: 14127, radiusDeg: 14,
+        de: 'Zweitgrößte Vulkanprovinz des Mars (+14,1 km) am Übergang zu den nördlichen Tiefebenen.',
+        en: 'Second-largest volcanic province on Mars (+14.1 km) bordering the northern lowlands.'
       }
     ];
 
@@ -431,10 +354,11 @@
       lang: window.SpheriumState ? window.SpheriumState.getLang() : 'de',
       mode: 'albedo', // 'albedo' | 'mola' | 'paleo'
       seaLevelM: -3800,
-      exag: 1.8,
+      exag: 2.2,
       polarIce: true,
       autoSpin: false,
       activeLandmark: null,
+      focusSpot: null, // { lat, lon, radiusDeg } for dimming rest of Mars globe
       flyAnim: null,
       oceanPct: 0
     };
@@ -445,9 +369,41 @@
       return t * t * (3 - 2 * t);
     }
 
-    // Deterministic 3D value noise for crisp Mars fractal craters & highlands
+    // Fast deterministic seeded PRNG for 240+ realistic Martian impact craters
+    let rngSeed = 133742;
+    function rand() {
+      rngSeed = (rngSeed * 1664525 + 1013904223) >>> 0;
+      return rngSeed / 4294967296;
+    }
+
+    const CRATERS = [
+      // Named major craters/basins [lat, lon, radiusDeg, depthM, rimM, hasPeak]
+      [-42.4,  70.5, 16.5, 9800, 2100, 0], // Hellas Planitia
+      [-49.7, -43.9,  8.8, 6600, 1450, 0], // Argyre Planitia
+      [ 12.9,  87.0,  7.4, 4800, 1100, 0], // Isidis Planitia
+      [-14.1,  55.6,  3.8, 3400,  950, 1], // Huygens
+      [ -2.7,  16.8,  3.9, 3200,  920, 1], // Schiaparelli
+      [ 23.8,  32.1,  3.5, 2900,  860, 0], // Cassini
+      [ 21.5,  60.8,  3.3, 2700,  820, 0], // Antoniadi
+      [ -5.4, 137.8,  2.1, 3600, 1050, 1], // Gale Crater (Mount Sharp)
+      [ 18.4,  77.6,  1.6, 2200,  760, 0], // Jezero Crater
+      [-40.8,-158.1,  3.2, 2800,  850, 1], // Newton
+      [-49.2,-168.8,  3.0, 2700,  800, 1], // Copernicus
+      [-23.5,  -4.2,  2.8, 2500,  740, 1]  // Herschel
+    ];
+    for (let i = 0; i < 230; i++) {
+      // Heavily concentrated in southern highlands, sparser in northern plains
+      const isSouth = rand() < 0.76;
+      const lat = isSouth ? (-76 + rand() * 88) : (10 + rand() * 64);
+      const lon = -180 + rand() * 360;
+      const rad = 0.85 + Math.pow(rand(), 2.3) * 4.4;
+      const depth = 750 + rad * 520;
+      const rim = depth * 0.28;
+      CRATERS.push([lat, lon, rad, depth, rim, rad > 2.3 ? 1 : 0]);
+    }
+
     function hash3(x, y, z) {
-      let n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453123;
+      const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453123;
       return n - Math.floor(n);
     }
     function noise3(x, y, z) {
@@ -468,11 +424,13 @@
       const y1 = x01 + (x11 - x01) * uy;
       return y0 + (y1 - y0) * uz;
     }
-    function fbm3(x, y, z) {
-      let sum = 0, amp = 0.5, freq = 1.0;
+
+    function ridgedFbm3(x, y, z) {
+      let sum = 0, amp = 0.52, freq = 1.0;
       for (let i = 0; i < 4; i++) {
-        sum += (noise3(x * freq, y * freq, z * freq) * 2 - 1) * amp;
-        freq *= 2.08;
+        const n = 1.0 - Math.abs(noise3(x * freq, y * freq, z * freq) * 2 - 1);
+        sum += (n * n - 0.38) * amp;
+        freq *= 2.15;
         amp *= 0.48;
       }
       return sum;
@@ -486,99 +444,156 @@
       return Math.hypot(lat1 - lat2, dLon * Math.max(0.18, cosM));
     }
 
-    // Scientific MOLA-calibrated procedural Mars elevation in meters (-8200 m .. +21229 m)
-    function sampleMarsElevationM(lat, lon) {
+    // High-resolution 1024x512 MOLA Elevation Field + 2K Normal/Hillshade
+    const TEX_W = 1024;
+    const TEX_H = 512;
+    const elevGrid = new Float32Array(TEX_W * TEX_H);
+
+    function sampleBaseMarsElevM(lat, lon) {
       const radLat = lat * Math.PI / 180;
       const radLon = lon * Math.PI / 180;
       const nx = Math.cos(radLat) * Math.cos(radLon);
       const ny = Math.sin(radLat);
       const nz = Math.cos(radLat) * Math.sin(radLon);
 
-      // 1. Crustal Dichotomy (tilted boundary between northern Vastitas Borealis lowlands & southern highlands)
-      const dichotomyLat = 8.0 + 18.0 * Math.sin((lon + 35) * Math.PI / 180) - 10.0 * Math.cos((lon - 95) * Math.PI / 180);
-      const southFactor = smoothstep(dichotomyLat + 14, dichotomyLat - 16, lat);
-      let elev = -4100 + southFactor * 6100; // -4.1 km north -> +2.0 km south
+      // 1. Planetary Dichotomy (Northern Lowlands vs Southern Cratered Highlands)
+      const dichLat = 8.0 + 18.0 * Math.sin((lon + 35) * Math.PI / 180) - 10.0 * Math.cos((lon - 95) * Math.PI / 180);
+      const southFactor = smoothstep(dichLat + 11, dichLat - 12, lat);
+      let elev = -4200 + southFactor * 6400;
 
-      // 2. Tharsis Volcanic Rise (+5.2 km broad dome)
+      // 2. Tharsis Volcanic Province Rise (+5.4 km dome)
       const dTharsis = angularDistDeg(lat, lon, -2, -108);
-      elev += 5400 * Math.exp(-(dTharsis * dTharsis) / (2 * 26 * 26));
+      if (dTharsis < 55) elev += 5500 * Math.exp(-(dTharsis * dTharsis) / (2 * 24 * 24));
 
-      // 3. Olympus Mons (+21.2 km shield with summit caldera)
+      // 3. Olympus Mons (+21.2 km shield with crisp basal scarp & nested caldera)
       const dOly = angularDistDeg(lat, lon, 18.65, -133.8);
-      if (dOly < 18) {
-        const cone = Math.exp(-(dOly * dOly) / (2 * 4.4 * 4.4));
-        const caldera = 1 - 0.14 * Math.exp(-(dOly * dOly) / (2 * 0.75 * 0.75));
-        elev += 19800 * cone * caldera;
+      if (dOly < 15) {
+        const scarp = smoothstep(6.8, 5.2, dOly);
+        const cone = Math.pow(clamp(1 - dOly / 7.2, 0, 1), 0.72) * scarp;
+        const caldera = 1 - 0.19 * Math.exp(-(dOly * dOly) / (2 * 0.65 * 0.65));
+        elev += 20600 * cone * caldera;
       }
 
-      // 4. Tharsis Montes (Ascraeus, Pavonis, Arsia)
+      // 4. Tharsis Montes (Ascraeus, Pavonis, Arsia) + Alba Mons
       const montes = [
-        [11.9, -104.1, 13600, 2.9],
-        [1.5, -112.9, 10200, 2.7],
-        [-8.3, -120.1, 12800, 3.1],
-        [40.6, -110.0, 6200, 4.5] // Alba Mons
+        [11.9, -104.1, 14200, 2.7],
+        [ 1.5, -112.9, 10800, 2.5],
+        [-8.3, -120.1, 13400, 2.9],
+        [40.6, -110.0,  6400, 4.4]
       ];
-      for (const [mlat, mlon, mh, mr] of montes) {
+      for (let i = 0; i < montes.length; i++) {
+        const [mlat, mlon, mh, mr] = montes[i];
         const d = angularDistDeg(lat, lon, mlat, mlon);
-        if (d < mr * 3.5) elev += mh * Math.exp(-(d * d) / (2 * mr * mr));
+        if (d < mr * 2.8) {
+          const cone = Math.exp(-(d * d) / (2 * mr * mr));
+          const cald = 1 - 0.14 * Math.exp(-(d * d) / (2 * (mr * 0.18) ** 2));
+          elev += mh * cone * cald;
+        }
       }
 
       // 5. Elysium Rise & Mons
       const dEly = angularDistDeg(lat, lon, 25.02, 147.21);
-      if (dEly < 24) {
-        elev += 3400 * Math.exp(-(dEly * dEly) / (2 * 10 * 10));
-        elev += 11800 * Math.exp(-(dEly * dEly) / (2 * 2.8 * 2.8));
+      if (dEly < 22) {
+        elev += 3500 * Math.exp(-(dEly * dEly) / (2 * 9.5 * 9.5));
+        elev += 12200 * Math.exp(-(dEly * dEly) / (2 * 2.4 * 2.4));
       }
 
-      // 6. Valles Marineris Rift Canyon (-6.8 km deep, 4000 km W-E trough)
-      if (lat > -24 && lat < 2 && lon > -104 && lon < -28) {
-        const spineLat = -11.5 - (lon + 70) * 0.11;
-        const distSpine = Math.abs(lat - spineLat);
-        const along = smoothstep(-100, -86, lon) * (1 - smoothstep(-40, -29, lon));
-        const canyon = Math.exp(-(distSpine * distSpine) / (2 * 1.95 * 1.95)) * along;
-        elev -= 9200 * canyon;
+      // 6. Valles Marineris Branched Canyon System (-7 km deep stepped cliffs)
+      if (lat > -24 && lat < 2 && lon > -104 && lon < -26) {
+        const spine1 = -11.4 - (lon + 70) * 0.11 + Math.sin(lon * 0.25) * 0.7;
+        const spine2 = -8.4 - (lon + 70) * 0.08; // Candor / Ophir Chasma branch
+        const along1 = smoothstep(-100, -88, lon) * (1 - smoothstep(-38, -28, lon));
+        const along2 = smoothstep(-82, -74, lon) * (1 - smoothstep(-58, -52, lon));
+        const c1 = smoothstep(2.4, 0.75, Math.abs(lat - spine1)) * along1;
+        const c2 = smoothstep(1.7, 0.55, Math.abs(lat - spine2)) * along2 * 0.78;
+        const rimBoost = (smoothstep(3.4, 2.2, Math.abs(lat - spine1)) - c1) * along1;
+        elev -= 9600 * Math.max(c1, c2);
+        elev += 1200 * Math.max(0, rimBoost);
       }
 
-      // 7. Hellas Planitia (-8.2 km giant impact basin + raised rim)
-      const dHellas = angularDistDeg(lat, lon, -42.4, 70.5);
-      if (dHellas < 34) {
-        const bowl = Math.exp(-(dHellas * dHellas) / (2 * 11.5 * 11.5));
-        const rim = Math.exp(-Math.pow((dHellas - 17.5) / 4.2, 2));
-        elev -= 10200 * bowl;
-        elev += 1800 * rim;
+      // 7. Polar Layered Ice Caps (Spiral troughs)
+      if (Math.abs(lat) > 76) {
+        const spiral = Math.sin((Math.abs(lat) - 76) * 2.4 + lon * Math.PI / 45) * 320;
+        elev += 2800 * smoothstep(76, 84, Math.abs(lat)) + spiral;
       }
 
-      // 8. Argyre Planitia (-5.2 km) & Isidis Planitia (-3.7 km)
-      const dArgyre = angularDistDeg(lat, lon, -49.7, -43.9);
-      if (dArgyre < 20) elev -= 6800 * Math.exp(-(dArgyre * dArgyre) / (2 * 6.5 * 6.5));
-      const dIsidis = angularDistDeg(lat, lon, 12.9, 87.0);
-      if (dIsidis < 18) elev -= 4900 * Math.exp(-(dIsidis * dIsidis) / (2 * 5.8 * 5.8));
+      // 8. Sharp ridged multifractal geology (tectonic escarpments, wrinkle ridges)
+      const ridge1 = ridgedFbm3(nx * 3.8, ny * 3.8, nz * 3.8);
+      const ridge2 = ridgedFbm3(nx * 11.5 + 3.2, ny * 11.5, nz * 11.5 - 1.7);
+      elev += ridge1 * 1850 + ridge2 * 760 * (0.45 + 0.55 * southFactor);
 
-      // 9. Polar layered deposits
-      if (Math.abs(lat) > 77) {
-        elev += 2400 * smoothstep(77, 86, Math.abs(lat));
-      }
-
-      // 10. Multi-octave Martian roughness & southern crater texture
-      const n1 = fbm3(nx * 3.2, ny * 3.2, nz * 3.2);
-      const n2 = fbm3(nx * 9.5 + 4.1, ny * 9.5, nz * 9.5 - 2.3);
-      const craterField = Math.pow(Math.abs(noise3(nx * 14, ny * 14, nz * 14) - 0.5) * 2, 1.8) - 0.4;
-      elev += n1 * 1350 + n2 * 480 + southFactor * craterField * 950;
-
-      return clamp(elev, -8200, 21229);
+      return elev;
     }
 
-    // MOLA hypsometric color ramp
+    // Step A: Populate base MOLA terrain
+    for (let y = 0; y < TEX_H; y++) {
+      const lat = 90 - (y / (TEX_H - 1)) * 180;
+      const off = y * TEX_W;
+      for (let x = 0; x < TEX_W; x++) {
+        const lon = (x / (TEX_W - 1)) * 360 - 180;
+        elevGrid[off + x] = sampleBaseMarsElevM(lat, lon);
+      }
+    }
+
+    // Step B: Stamp all 242 crisp sculpted impact craters (bowl + raised sharp rim + optional central peak)
+    for (let i = 0; i < CRATERS.length; i++) {
+      const [cLat, cLon, radDeg, depthM, rimM, hasPeak] = CRATERS[i];
+      const cosLat = Math.max(0.2, Math.cos(cLat * Math.PI / 180));
+      const outerLat = radDeg * 1.65;
+      const outerLon = (radDeg * 1.65) / cosLat;
+      const yMin = Math.max(0, Math.floor(((90 - (cLat + outerLat)) / 180) * (TEX_H - 1)));
+      const yMax = Math.min(TEX_H - 1, Math.ceil(((90 - (cLat - outerLat)) / 180) * (TEX_H - 1)));
+      const xSpan = Math.ceil((outerLon / 360) * TEX_W);
+      const xCenter = Math.round(((cLon + 180) / 360) * (TEX_W - 1));
+
+      for (let y = yMin; y <= yMax; y++) {
+        const lat = 90 - (y / (TEX_H - 1)) * 180;
+        const dLat = lat - cLat;
+        const off = y * TEX_W;
+        for (let dx = -xSpan; dx <= xSpan; dx++) {
+          const x = (xCenter + dx + TEX_W * 4) % TEX_W;
+          const lon = (x / (TEX_W - 1)) * 360 - 180;
+          let dLon = lon - cLon;
+          if (dLon > 180) dLon -= 360;
+          if (dLon < -180) dLon += 360;
+          const r = Math.hypot(dLat, dLon * cosLat) / radDeg;
+          if (r >= 1.6) continue;
+          let delta = 0;
+          if (r < 0.88) {
+            // Flat-floored crisp bowl with steep inner wall
+            const wall = Math.pow(r / 0.88, 3.2);
+            delta = -depthM * (1 - wall);
+            if (hasPeak && r < 0.34) {
+              delta += depthM * 0.48 * Math.pow(1 - r / 0.34, 1.6);
+            }
+          } else {
+            // Sharp raised crater rim sloping smoothly outward
+            const rimU = (r - 0.88) / 0.72;
+            delta = rimM * Math.exp(-rimU * rimU * 6.5) * (1 - rimU * 0.3);
+          }
+          elevGrid[off + x] = clamp(elevGrid[off + x] + delta, -8200, 21229);
+        }
+      }
+    }
+
+    function sampleElevGridM(lat, lon) {
+      let u = ((lon + 180) % 360 + 360) % 360 / 360;
+      const v = clamp((90 - lat) / 180, 0, 1);
+      const gx = Math.min(TEX_W - 1, Math.floor(u * (TEX_W - 1)));
+      const gy = Math.min(TEX_H - 1, Math.floor(v * (TEX_H - 1)));
+      return elevGrid[gy * TEX_W + gx];
+    }
+
     function molaColor(elevM) {
       const t = clamp((elevM + 8200) / 29429, 0, 1);
       const stops = [
-        [0.00, [26, 46, 130]],
-        [0.18, [20, 132, 204]],
-        [0.32, [32, 178, 126]],
-        [0.46, [196, 172, 68]],
-        [0.64, [217, 114, 32]],
-        [0.82, [186, 48, 34]],
-        [1.00, [246, 243, 238]]
+        [0.00, [24, 42, 128]],
+        [0.18, [18, 128, 204]],
+        [0.32, [28, 176, 124]],
+        [0.46, [198, 170, 66]],
+        [0.64, [218, 112, 30]],
+        [0.82, [186, 46, 32]],
+        [1.00, [248, 244, 238]]
       ];
       for (let i = 0; i < stops.length - 1; i++) {
         if (t <= stops[i + 1][0]) {
@@ -587,71 +602,56 @@
           return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
         }
       }
-      return [246, 243, 238];
+      return [248, 244, 238];
     }
 
-    // Natural Mars terracotta / ochre / basaltic clay palette
     function albedoColor(elevM, lat, lon) {
       const n = clamp((elevM + 8200) / 29429, 0, 1);
-      // Dark basaltic regions (Syrtis Major, Acidalia, Sinus Meridiani)
-      const syrtis = Math.exp(-Math.pow(angularDistDeg(lat, lon, 9, 68) / 14, 2));
-      const acidalia = Math.exp(-Math.pow(angularDistDeg(lat, lon, 46, -24) / 22, 2));
-      const darkBasalt = clamp(syrtis * 0.7 + acidalia * 0.5, 0, 0.75);
-
-      let r = 132 + n * 102;
-      let g = 66 + n * 68;
-      let b = 42 + n * 42;
-
-      if (elevM > 9000) {
-        const hi = smoothstep(9000, 20000, elevM);
-        r = r + (226 - r) * hi * 0.55;
-        g = g + (176 - g) * hi * 0.55;
-        b = b + (142 - b) * hi * 0.55;
+      const syrtis = Math.exp(-Math.pow(angularDistDeg(lat, lon, 9, 68) / 13, 2));
+      const acidalia = Math.exp(-Math.pow(angularDistDeg(lat, lon, 46, -24) / 20, 2));
+      const darkBasalt = clamp(syrtis * 0.68 + acidalia * 0.48, 0, 0.72);
+      let r = 136 + n * 108;
+      let g = 68 + n * 74;
+      let b = 42 + n * 48;
+      if (elevM > 8500) {
+        const hi = smoothstep(8500, 20000, elevM);
+        r += (234 - r) * hi * 0.62;
+        g += (186 - g) * hi * 0.62;
+        b += (152 - b) * hi * 0.62;
       }
-
       r *= (1 - darkBasalt * 0.42);
       g *= (1 - darkBasalt * 0.44);
-      b *= (1 - darkBasalt * 0.40);
+      b *= (1 - darkBasalt * 0.38);
       return [r, g, b];
     }
 
-    // Precompute global 512x256 MOLA grid for instant interactive mode/sea-level updates
-    const TEX_W = 512;
-    const TEX_H = 256;
-    const elevGrid = new Float32Array(TEX_W * TEX_H);
-
-    for (let y = 0; y < TEX_H; y++) {
-      const lat = 90 - (y / (TEX_H - 1)) * 180;
-      for (let x = 0; x < TEX_W; x++) {
-        const lon = (x / (TEX_W - 1)) * 360 - 180;
-        elevGrid[y * TEX_W + x] = sampleMarsElevationM(lat, lon);
-      }
-    }
-
     const albedoCanvas = document.createElement('canvas');
-    albedoCanvas.width = TEX_W;
-    albedoCanvas.height = TEX_H;
+    albedoCanvas.width = TEX_W; albedoCanvas.height = TEX_H;
     const albedoCtx = albedoCanvas.getContext('2d');
     const albedoImg = albedoCtx.createImageData(TEX_W, TEX_H);
 
     const normalCanvas = document.createElement('canvas');
-    normalCanvas.width = TEX_W;
-    normalCanvas.height = TEX_H;
+    normalCanvas.width = TEX_W; normalCanvas.height = TEX_H;
     const normalCtx = normalCanvas.getContext('2d');
     const normalImg = normalCtx.createImageData(TEX_W, TEX_H);
+    const hillshadeCache = new Float32Array(TEX_W * TEX_H);
 
-    // Build normal map once from elevGrid
+    // High-contrast Sobel normal map + NW->SE cartographic hillshade
+    const lx = -0.64, ly = -0.60, lz = 0.48;
     for (let y = 0; y < TEX_H; y++) {
       const ym = Math.max(0, y - 1), yp = Math.min(TEX_H - 1, y + 1);
       for (let x = 0; x < TEX_W; x++) {
         const xm = (x - 1 + TEX_W) % TEX_W, xp = (x + 1) % TEX_W;
-        const dx = (elevGrid[y * TEX_W + xm] - elevGrid[y * TEX_W + xp]) / 3800;
-        const dy = (elevGrid[ym * TEX_W + x] - elevGrid[yp * TEX_W + x]) / 3800;
+        const dx = (elevGrid[y * TEX_W + xm] - elevGrid[y * TEX_W + xp]) / 1350;
+        const dy = (elevGrid[ym * TEX_W + x] - elevGrid[yp * TEX_W + x]) / 1350;
         const len = Math.hypot(dx, dy, 1.0);
-        const p = (y * TEX_W + x) * 4;
-        normalImg.data[p] = Math.round(((dx / len) * 0.5 + 0.5) * 255);
-        normalImg.data[p + 1] = Math.round(((dy / len) * 0.5 + 0.5) * 255);
-        normalImg.data[p + 2] = Math.round(((1.0 / len) * 0.5 + 0.5) * 255);
+        const nx = dx / len, ny = dy / len, nz = 1.0 / len;
+        const idx = y * TEX_W + x;
+        hillshadeCache[idx] = clamp(0.66 + (nx * lx + ny * ly + nz * lz) * 0.56, 0.42, 1.32);
+        const p = idx * 4;
+        normalImg.data[p]     = Math.round((nx * 0.5 + 0.5) * 255);
+        normalImg.data[p + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+        normalImg.data[p + 2] = Math.round((nz * 0.5 + 0.5) * 255);
         normalImg.data[p + 3] = 255;
       }
     }
@@ -671,7 +671,6 @@
     const MARS_MIN_DIST = 1.38;
     const MARS_MAX_DIST = 5.4;
     const MARS_DEFAULT_DIST = Math.sqrt(1 + 1 / Math.pow(0.78 * Math.tan((MARS_FOV * Math.PI) / 360), 2));
-
     const camera = new THREE.PerspectiveCamera(MARS_FOV, window.innerWidth / window.innerHeight, 0.05, 40);
 
     function latLonToVec3(lat, lon, r = 1.0) {
@@ -712,23 +711,30 @@
     controls.autoRotate = false;
     controls.autoRotateSpeed = 0.25;
 
-    // Warm Martian studio lighting
-    scene.add(new THREE.HemisphereLight(0xFFF3E2, 0x2E1A14, 0.72));
-    const sun = new THREE.DirectionalLight(0xFFF6E8, 1.55);
-    sun.position.set(3.5, 2.4, 2.8);
+    // Sculptural raking studio lighting to emphasize 3D crater & volcano relief
+    scene.add(new THREE.HemisphereLight(0xFFF3E2, 0x26140E, 0.62));
+    const sun = new THREE.DirectionalLight(0xFFF6E8, 1.85);
+    sun.position.set(3.8, 2.2, 2.2);
     scene.add(sun);
-    const rim = new THREE.DirectionalLight(0xD97706, 0.45);
-    rim.position.set(-3.2, -0.8, -2.5);
+    const rim = new THREE.DirectionalLight(0xD97706, 0.52);
+    rim.position.set(-3.4, -1.0, -2.6);
     scene.add(rim);
 
-    // Mars Globe Geometry with real MOLA radial displacement
-    const marsGeo = new THREE.SphereGeometry(1.0, 224, 112);
+    // High-Density 384x192 3D Displaced Mars Sphere (73,728 quads!)
+    const marsGeo = new THREE.SphereGeometry(1.0, 384, 192);
     const basePos = new Float32Array(marsGeo.attributes.position.array);
     const uvAttr = marsGeo.attributes.uv;
 
+    function surfaceRadiusAt(lat, lon) {
+      const elevM = sampleElevGridM(lat, lon);
+      const effM = state.mode === 'paleo' ? Math.max(elevM, state.seaLevelM) : elevM;
+      const norm = (effM + 8200) / 29429 - 0.28;
+      return 1.0 + norm * (0.044 * state.exag);
+    }
+
     function updateMarsDisplacement() {
       const pos = marsGeo.attributes.position;
-      const scale = 0.022 * state.exag;
+      const scale = 0.044 * state.exag;
       for (let i = 0; i < pos.count; i++) {
         const u = uvAttr.getX(i);
         const v = uvAttr.getY(i);
@@ -742,16 +748,19 @@
       }
       pos.needsUpdate = true;
       marsGeo.computeVertexNormals();
+      updatePinHeights();
     }
 
     const marsTex = new THREE.CanvasTexture(albedoCanvas);
     marsTex.colorSpace = THREE.SRGBColorSpace;
+    marsTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 4);
     const normalTex = new THREE.CanvasTexture(normalCanvas);
+    normalTex.anisotropy = marsTex.anisotropy;
 
     const marsMat = new THREE.MeshStandardMaterial({
       map: marsTex,
       normalMap: normalTex,
-      normalScale: new THREE.Vector2(1.15, 1.15),
+      normalScale: new THREE.Vector2(1.85, 1.85),
       roughness: 0.88,
       metalness: 0.02
     });
@@ -764,74 +773,83 @@
       depthWrite: false,
       side: THREE.BackSide,
       blending: THREE.AdditiveBlending,
-      vertexShader: `
-        varying vec3 vNorm;
-        void main() {
-          vNorm = normalize(normalMatrix * normal);
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: `
-        varying vec3 vNorm;
-        void main() {
-          float rim = pow(clamp(0.68 - dot(vNorm, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 3.0);
-          gl_FragColor = vec4(0.88, 0.45, 0.16, rim * 0.42);
-        }
-      `
+      vertexShader: `varying vec3 vNorm; void main() { vNorm = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `varying vec3 vNorm; void main() { float rim = pow(clamp(0.68 - dot(vNorm, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 3.0); gl_FragColor = vec4(0.88, 0.45, 0.16, rim * 0.44); }`
     });
-    scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.065, 64, 48), atmoMat));
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.11, 64, 48), atmoMat));
 
-    // Landmark pins
+    // Landmark pins & glowing focus ring
     const pinGroup = new THREE.Group();
     scene.add(pinGroup);
+    const pinMeshes = [];
     LANDMARKS.forEach((lm) => {
-      const pGeo = new THREE.SphereGeometry(0.014, 12, 12);
-      const pMat = new THREE.MeshBasicMaterial({ color: 0xFBBF24 });
-      const pin = new THREE.Mesh(pGeo, pMat);
-      pin.position.copy(latLonToVec3(lm.lat, lm.lon, 1.036));
+      const pin = new THREE.Mesh(
+        new THREE.SphereGeometry(0.013, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0xFBBF24 })
+      );
+      pin.userData = { lm };
       pinGroup.add(pin);
+      pinMeshes.push(pin);
     });
+
+    function updatePinHeights() {
+      pinMeshes.forEach((pin) => {
+        const lm = pin.userData.lm;
+        pin.position.copy(latLonToVec3(lm.lat, lm.lon, surfaceRadiusAt(lm.lat, lm.lon) + 0.014));
+      });
+    }
 
     function repaintMarsTexture() {
       const data = albedoImg.data;
-      let oceanArea = 0;
-      let totalArea = 0;
+      let oceanArea = 0, totalArea = 0;
+      const focus = state.focusSpot;
 
       for (let y = 0; y < TEX_H; y++) {
         const lat = 90 - (y / (TEX_H - 1)) * 180;
         const wCos = Math.max(0.02, Math.cos(lat * Math.PI / 180));
+        const rowOff = y * TEX_W;
         for (let x = 0; x < TEX_W; x++) {
           const lon = (x / (TEX_W - 1)) * 360 - 180;
-          const elevM = elevGrid[y * TEX_W + x];
+          const idx = rowOff + x;
+          const elevM = elevGrid[idx];
+          const hs = hillshadeCache[idx];
           totalArea += wCos;
 
-          let rgb;
-          if (state.mode === 'mola') {
-            rgb = molaColor(elevM);
-          } else {
-            rgb = albedoColor(elevM, lat, lon);
-          }
+          let rgb = state.mode === 'mola' ? molaColor(elevM) : albedoColor(elevM, lat, lon);
+          rgb = [rgb[0] * hs, rgb[1] * hs, rgb[2] * hs];
 
-          // Paleo-ocean fill
           if (state.mode === 'paleo' && elevM <= state.seaLevelM) {
             oceanArea += wCos;
             const depth = clamp((state.seaLevelM - elevM) / 4200, 0, 1);
             rgb = [
-              18 + (1 - depth) * 32,
-              64 + (1 - depth) * 96,
-              112 + (1 - depth) * 78
+              16 + (1 - depth) * 34,
+              68 + (1 - depth) * 98,
+              118 + (1 - depth) * 80
             ];
-          } else if (state.polarIce && Math.abs(lat) > 79.5) {
-            const ice = smoothstep(79.5, 84.5, Math.abs(lat));
+          } else if (state.polarIce && Math.abs(lat) > 78.5) {
+            const ice = smoothstep(78.5, 83.5, Math.abs(lat));
             rgb = [
-              rgb[0] + (242 - rgb[0]) * ice,
-              rgb[1] + (238 - rgb[1]) * ice,
-              rgb[2] + (232 - rgb[2]) * ice
+              rgb[0] + (244 * hs - rgb[0]) * ice,
+              rgb[1] + (240 * hs - rgb[1]) * ice,
+              rgb[2] + (234 * hs - rgb[2]) * ice
             ];
           }
 
-          const p = (y * TEX_W + x) * 4;
-          data[p] = clamp(Math.round(rgb[0]), 0, 255);
+          // Focus Spotlight Mode: gently recede rest of Mars into calm dark backdrop
+          if (focus) {
+            const d = angularDistDeg(lat, lon, focus.lat, focus.lon);
+            const focusWeight = 1 - smoothstep(focus.radiusDeg * 0.8, focus.radiusDeg * 1.9, d);
+            const dim = 0.36 + 0.64 * focusWeight;
+            const ring = Math.exp(-Math.pow((d - focus.radiusDeg) / 1.1, 2)) * 0.55;
+            rgb = [
+              rgb[0] * dim + ring * 245,
+              rgb[1] * dim + ring * 158,
+              rgb[2] * dim + ring * 11
+            ];
+          }
+
+          const p = idx * 4;
+          data[p]     = clamp(Math.round(rgb[0]), 0, 255);
           data[p + 1] = clamp(Math.round(rgb[1]), 0, 255);
           data[p + 2] = clamp(Math.round(rgb[2]), 0, 255);
           data[p + 3] = 255;
@@ -865,8 +883,23 @@
       };
     }
 
+    const infoCard = document.getElementById('marsInfoCard');
+    function focusLandmark(lm) {
+      state.activeLandmark = lm;
+      state.focusSpot = lm ? { lat: lm.lat, lon: lm.lon, radiusDeg: lm.radiusDeg || 14 } : null;
+      infoCard.classList.toggle('is-focused', Boolean(lm));
+      lmList.querySelectorAll('.lm-btn').forEach((b) => b.classList.toggle('active', lm && b.dataset.lmId === lm.id));
+      repaintMarsTexture();
+      if (lm) {
+        flyToMars(lm.lat, lm.lon, lm.zoom);
+        updateFocusReadout(lm.lat, lm.lon, lm);
+      }
+    }
+
+    document.getElementById('clearFocusBtn').addEventListener('click', () => focusLandmark(null));
+
     function updateFocusReadout(lat, lon, landmark = null) {
-      const elevM = Math.round(sampleMarsElevationM(lat, lon));
+      const elevM = Math.round(sampleElevGridM(lat, lon));
       const sign = elevM >= 0 ? '+' : '−';
       const formatted = `${sign}${Math.abs(elevM).toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE')} m`;
       document.getElementById('statElevVal').textContent = formatted;
@@ -874,9 +907,7 @@
         document.getElementById('focusTitle').textContent = landmark.name;
         document.getElementById('focusDesc').textContent = state.lang === 'en' ? landmark.en : landmark.de;
       }
-      if (sphShell) {
-        sphShell.setMetric(formatted, 'MOLA HÖHE');
-      }
+      if (sphShell) sphShell.setMetric(formatted, 'MOLA HÖHE');
     }
 
     // Build landmark buttons
@@ -888,16 +919,10 @@
       btn.dataset.lmId = lm.id;
       const sign = lm.elevM >= 0 ? '+' : '−';
       btn.innerHTML = `<span>${lm.name}</span><span class="lm-elev">${sign}${(Math.abs(lm.elevM) / 1000).toFixed(1)} km</span>`;
-      btn.addEventListener('click', () => {
-        state.activeLandmark = lm;
-        lmList.querySelectorAll('.lm-btn').forEach((b) => b.classList.toggle('active', b === btn));
-        flyToMars(lm.lat, lm.lon, lm.zoom);
-        updateFocusReadout(lm.lat, lm.lon, lm);
-      });
+      btn.addEventListener('click', () => focusLandmark(lm));
       lmList.appendChild(btn);
     });
 
-    // Mode, slider & toggle bindings
     document.querySelectorAll('[data-mars-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.mode = btn.dataset.marsMode;
@@ -947,7 +972,7 @@
       if (!window.SpheriumBridge || !window.SpheriumState) return;
       const ll = vec3ToLatLon(camera.position);
       const zoom = window.SpheriumState.distanceToZoom(camera.position.length(), MARS_MIN_DIST, MARS_MAX_DIST, MARS_DEFAULT_DIST);
-      const spanKm = Math.round(window.SpheriumState.zoomToSpanKm(zoom) * 0.55); // Mars radius is ~0.53x Earth
+      const spanKm = Math.round(window.SpheriumState.zoomToSpanKm(zoom) * 0.55);
 
       const GW = 64, GH = 64;
       const marsKmPerDeg = 59.16;
@@ -967,7 +992,7 @@
           let sLon = west + (c / (GW - 1)) * (east - west);
           if (sLon > 180) sLon -= 360;
           if (sLon < -180) sLon += 360;
-          const elevM = sampleMarsElevationM(sLat, sLon);
+          const elevM = sampleElevGridM(sLat, sLon);
           const v = state.mode === 'paleo' ? Math.max(elevM, state.seaLevelM) : elevM;
           rawVals[r * GW + c] = v;
           if (v < minV) minV = v;
@@ -981,11 +1006,8 @@
       for (let i = 0; i < GW * GH; i++) {
         const norm = clamp((rawVals[i] - minV) / span, 0, 1);
         gridData[i] = norm;
-        if (state.mode === 'paleo' && rawVals[i] <= state.seaLevelM + 20) {
-          colorZones[i] = 0; // Paleo-ocean
-        } else {
-          colorZones[i] = norm > 0.8 ? 4 : norm > 0.55 ? 3 : norm > 0.28 ? 2 : 1;
-        }
+        if (state.mode === 'paleo' && rawVals[i] <= state.seaLevelM + 20) colorZones[i] = 0;
+        else colorZones[i] = norm > 0.8 ? 4 : norm > 0.55 ? 3 : norm > 0.28 ? 2 : 1;
       }
 
       const regionName = state.activeLandmark
@@ -1014,12 +1036,7 @@
           { name: 'Mars_Terracotta_Ridge', hex: '#D97706' },
           { name: 'Mars_Volcano_Peak', hex: '#F3D7B6' }
         ],
-        meta: {
-          mode: state.mode,
-          seaLevelM: state.seaLevelM,
-          minElevM: Math.round(minV),
-          maxElevM: Math.round(maxV)
-        }
+        meta: { mode: state.mode, seaLevelM: state.seaLevelM, minElevM: Math.round(minV), maxElevM: Math.round(maxV) }
       });
     }
 
@@ -1028,7 +1045,7 @@
       title: 'MARS',
       metricLabel: 'MOLA HÖHE',
       initialMetric: '+1.240 m',
-      searchLandmarks: LANDMARKS.map((lm) => ({ name: lm.name, lat: lm.lat, lon: lm.lon, zoom: lm.zoom })),
+      searchLandmarks: LANDMARKS.map((lm) => ({ name: lm.name, alt: lm.id, lat: lm.lat, lon: lm.lon, zoom: lm.zoom })),
       onSendToRelief: sendMarsToRelief
     }) : null;
 
@@ -1049,10 +1066,18 @@
     controls.addEventListener('change', syncMarsView);
     window.addEventListener('spherium:flyto', (e) => {
       if (!e.detail) return;
-      const lm = LANDMARKS.find((x) => Math.abs(x.lat - e.detail.lat) < 1 && Math.abs(x.lon - e.detail.lon) < 1) || null;
-      state.activeLandmark = lm;
-      flyToMars(e.detail.lat, e.detail.lon, e.detail.zoom || 5.0);
-      if (lm) updateFocusReadout(lm.lat, lm.lon, lm);
+      const lm = LANDMARKS.find((x) => Math.abs(x.lat - e.detail.lat) < 2 && Math.abs(x.lon - e.detail.lon) < 2);
+      if (lm) {
+        focusLandmark(lm);
+      } else {
+        state.activeLandmark = null;
+        state.focusSpot = { lat: e.detail.lat, lon: e.detail.lon, radiusDeg: 14 };
+        infoCard.classList.add('is-focused');
+        document.getElementById('focusTitle').textContent = e.detail.regionName || 'Mars Region';
+        repaintMarsTexture();
+        flyToMars(e.detail.lat, e.detail.lon, e.detail.zoom || 5.0);
+        updateFocusReadout(e.detail.lat, e.detail.lon, null);
+      }
     });
     window.addEventListener('spherium:zoom', (e) => {
       if (!e.detail) return;
@@ -1083,10 +1108,7 @@
         const dist = state.flyAnim.startDist + (state.flyAnim.endDist - state.flyAnim.startDist) * ease;
         camera.position.copy(dir.multiplyScalar(dist));
         camera.lookAt(0, 0, 0);
-        if (rawT >= 1) {
-          state.flyAnim = null;
-          syncMarsView();
-        }
+        if (rawT >= 1) { state.flyAnim = null; syncMarsView(); }
       } else {
         controls.update();
       }

@@ -3739,6 +3739,46 @@ window.addEventListener('resize', handleResize);
 const clock = new THREE.Clock();
 const zAxis = new THREE.Vector3(0, 0, 1);
 
+// Focus Spotlight Dimming Veil: gently dims rest of globe outside focused region
+const focusVeilUniforms = {
+  uFocusDir: { value: new THREE.Vector3(0, 0, 1) },
+  uFocusStrength: { value: 0.0 },
+  uFocusCosInner: { value: Math.cos(14 * Math.PI / 180) },
+  uFocusCosOuter: { value: Math.cos(30 * Math.PI / 180) }
+};
+const focusVeilMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(1.068, 72, 48),
+  new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: focusVeilUniforms,
+    vertexShader: `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uFocusDir;
+      uniform float uFocusStrength;
+      uniform float uFocusCosInner;
+      uniform float uFocusCosOuter;
+      varying vec3 vDir;
+      void main() {
+        if (uFocusStrength < 0.01) discard;
+        float d = dot(normalize(vDir), normalize(uFocusDir));
+        float mask = 1.0 - smoothstep(uFocusCosOuter, uFocusCosInner, d);
+        float ring = exp(-pow((d - uFocusCosInner) * 28.0, 2.0)) * 0.35;
+        gl_FragColor = vec4(vec3(0.03, 0.07, 0.09) + vec3(0.06, 0.72, 0.51) * ring, (mask * 0.52 + ring) * uFocusStrength);
+      }
+    `
+  })
+);
+focusVeilMesh.renderOrder = 8;
+scene.add(focusVeilMesh);
+let targetFocusStrength = 0.0;
+
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
@@ -3751,6 +3791,7 @@ function animate() {
   uniforms.uHdBlend.value   = lerp(uniforms.uHdBlend.value, state.targetHdBlend, 1 - Math.exp(-dt * 3.2));
   uniforms.uTaxonActive.value = lerp(uniforms.uTaxonActive.value, state.targetTaxonActive, smoothRate);
   uniforms.uTaxonWeights.value.lerp(state.targetTaxonWeights, smoothRate);
+  focusVeilUniforms.uFocusStrength.value = lerp(focusVeilUniforms.uFocusStrength.value, targetFocusStrength, smoothRate);
 
   const tCfg = TAXON_CONFIG[state.taxon];
   uniforms.uTaxonDeep.value.lerp(tCfg.deep, smoothRate);
@@ -3861,8 +3902,14 @@ function syncDualityViewToSpherium() {
 controls.addEventListener('change', syncDualityViewToSpherium);
 window.addEventListener('spherium:flyto', (e) => {
   if (!e.detail) return;
+  focusVeilUniforms.uFocusDir.value.copy(latLonToVec3(e.detail.lat, e.detail.lon, 1.0).normalize());
+  targetFocusStrength = 1.0;
   flyToLatLon(e.detail.lat, e.detail.lon, e.detail.zoom || 5.0, e.detail.regionName || '');
+  if (e.detail.regionName) {
+    elTeleRegion.textContent = e.detail.regionName;
+  }
 });
+canvas.addEventListener('dblclick', () => { targetFocusStrength = 0.0; state.pinned = false; });
 window.addEventListener('spherium:zoom', (e) => {
   if (!e.detail) return;
   zoomCameraBy(e.detail.delta > 0 ? 0.82 : 1.22);

@@ -888,7 +888,46 @@
       });
     });
 
+    // Pressing Enter in search immediately focuses the top matching country/station & opens its info panel
+    input.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const q = input.value.trim().toLowerCase();
+      if (!q) return;
+      listEl.classList.remove('open');
+      const matchedCountry = findCountryByQuery(q);
+      if (matchedCountry) {
+        input.value = countryName(matchedCountry);
+        selectCountryByIso(matchedCountry.iso);
+        return;
+      }
+      const st = findStationByName(q);
+      if (st) {
+        input.value = st.name;
+        TW.setAutoRotate(false);
+        TW.focusCameraOn(st.lon, st.lat, 1.58);
+        setView('route');
+        setEndpoint('A', st);
+      }
+    });
+
     input.addEventListener('blur', () => setTimeout(() => listEl.classList.remove('open'), 160));
+  }
+
+  function findCountryByQuery(q) {
+    if (!q || !STATE.meta || !STATE.meta.countries) return null;
+    const ql = q.trim().toLowerCase();
+    return STATE.meta.countries.find(c =>
+      (c.name_de && c.name_de.toLowerCase() === ql) ||
+      (c.name_en && c.name_en.toLowerCase() === ql) ||
+      (c.iso && c.iso.toLowerCase() === ql)
+    ) || STATE.meta.countries.find(c =>
+      (c.name_de && c.name_de.toLowerCase().startsWith(ql)) ||
+      (c.name_en && c.name_en.toLowerCase().startsWith(ql))
+    ) || STATE.meta.countries.find(c =>
+      (c.name_de && c.name_de.toLowerCase().includes(ql)) ||
+      (c.name_en && c.name_en.toLowerCase().includes(ql))
+    ) || null;
   }
 
   function setEndpoint(which, pt, fromDropdown = false) {
@@ -1229,9 +1268,26 @@
     window.addEventListener('spherium:flyto', (e) => {
       if (!e.detail) return;
       TW.setAutoRotate(false);
+      // Try matching a country by query/regionName or coordinates -> highlight, dim rest of globe & open Info menu
+      const byQuery = findCountryByQuery(e.detail.query || e.detail.regionName || '');
+      if (byQuery && e.detail.autoOpenInfo !== false) {
+        selectCountryByIso(byQuery.iso);
+        return;
+      }
+      const isoAtPt = findCountryAt(e.detail.lon, e.detail.lat);
+      if (isoAtPt && e.detail.autoOpenInfo) {
+        selectCountryByIso(isoAtPt);
+        return;
+      }
       const b = TW.CAM_BOUNDS || { minDist: 1.22, maxDist: 5.2, defaultDist: 3.82 };
       const dist = window.SpheriumState.zoomToDistance(e.detail.zoom || 5.0, b.minDist, b.maxDist, b.defaultDist);
       TW.focusCameraOn(e.detail.lon, e.detail.lat, dist);
+    });
+
+    window.addEventListener('spherium:search-enter', (e) => {
+      if (!e.detail || !e.detail.query) return;
+      const byQuery = findCountryByQuery(e.detail.query);
+      if (byQuery) selectCountryByIso(byQuery.iso);
     });
 
     window.addEventListener('spherium:zoom', (e) => {

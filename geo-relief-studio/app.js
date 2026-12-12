@@ -2604,11 +2604,12 @@
       });
     }
 
-    // Mount unified SPHERIUM bottom-left module switcher dock
+    // Mount unified SPHERIUM top-left animated dropdown + bottom-left module switcher dock
     if (global.SpheriumShell) {
       global.SpheriumShell.mount({
         module: 'geo-relief-studio',
-        showBrand: false,
+        title: 'GEO-RELIEF',
+        showBrand: true,
         showSearch: false,
         showTopRight: false,
         showSendToRelief: false,

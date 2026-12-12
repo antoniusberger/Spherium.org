@@ -4000,6 +4000,38 @@
         globeGroup = new THREE.Group();
         scene.add(globeGroup);
 
+        // Smooth Focus Dimming Veil inside globeGroup (dims rest of globe on search/region focus)
+        const focusDimUniforms = {
+          uFocusDir: { value: new THREE.Vector3(0, 0, 1) },
+          uStrength: { value: 0.0 },
+          uCosIn: { value: Math.cos(15 * Math.PI / 180) },
+          uCosOut: { value: Math.cos(32 * Math.PI / 180) }
+        };
+        const focusDimMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(GLOBE_RADIUS + 0.07, 64, 48),
+          new THREE.ShaderMaterial({
+            transparent: true,
+            depthWrite: false,
+            uniforms: focusDimUniforms,
+            vertexShader: `varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+            fragmentShader: `
+              uniform vec3 uFocusDir; uniform float uStrength; uniform float uCosIn; uniform float uCosOut;
+              varying vec3 vDir;
+              void main() {
+                if (uStrength < 0.01) discard;
+                float d = dot(normalize(vDir), normalize(uFocusDir));
+                float mask = 1.0 - smoothstep(uCosOut, uCosIn, d);
+                float ring = exp(-pow((d - uCosIn) * 26.0, 2.0)) * 0.42;
+                gl_FragColor = vec4(vec3(0.02, 0.05, 0.04) + vec3(0.91, 0.48, 0.33) * ring, (mask * 0.56 + ring) * uStrength);
+              }
+            `
+          })
+        );
+        focusDimMesh.renderOrder = 4;
+        globeGroup.add(focusDimMesh);
+        globeGroup.userData.focusDimUniforms = focusDimUniforms;
+        globeGroup.userData.targetFocusStrength = 0.0;
+
         // Dezentes biolumineszentes Sternen-/Plankton-Feld im Hintergrund
         const sGeo = new THREE.BufferGeometry();
         const sPos = new Float32Array(1100 * 3);
@@ -5039,6 +5071,11 @@
         if (pulseShaderMat) pulseShaderMat.uniforms.uTime.value = elapsed;
         if (beaconShaderMat) beaconShaderMat.uniforms.uTime.value = elapsed;
         if (autoRotate && !cameraAnim) globeGroup.rotation.y += dt * 0.048;
+        if (globeGroup && globeGroup.userData.focusDimUniforms) {
+          const cur = globeGroup.userData.focusDimUniforms.uStrength.value;
+          const tgt = globeGroup.userData.targetFocusStrength || 0;
+          globeGroup.userData.focusDimUniforms.uStrength.value = cur + (tgt - cur) * Math.min(1, dt * 6);
+        }
 
         if (cameraAnim) {
           const p = Math.min(1, (performance.now() - cameraAnim.startTime) / cameraAnim.duration);
@@ -5142,6 +5179,15 @@
           const nextD = Math.max(LB_MIN_DIST, Math.min(LB_MAX_DIST, camera.position.length() * factor));
           camera.position.setLength(nextD);
           controls.update();
+        },
+        setFocusSpot: (lat, lon) => {
+          if (!globeGroup || !globeGroup.userData.focusDimUniforms) return;
+          if (lat === null || lat === undefined) {
+            globeGroup.userData.targetFocusStrength = 0.0;
+          } else {
+            globeGroup.userData.focusDimUniforms.uFocusDir.value.copy(latLonToVec3(lat, lon, 1).normalize());
+            globeGroup.userData.targetFocusStrength = 1.0;
+          }
         },
         CAM_BOUNDS: { minDist: LB_MIN_DIST, maxDist: LB_MAX_DIST, defaultDist: LB_DEFAULT_DIST }
       };
@@ -6829,6 +6875,7 @@
           document.body.classList.remove('inspector-open');
           uiState.selectedSpeciesId = null;
           uiState.selectedHabitatId = null;
+          if (Globe.setFocusSpot) Globe.setFocusSpot(null);
           Globe.setFilter({ focusSp: null, focusHab: null, focusLinkId: null });
         });
         document.getElementById('exp-close').addEventListener('click', () => {
@@ -7012,6 +7059,23 @@
             const b = Globe.CAM_BOUNDS;
             const dist = window.SpheriumState.zoomToDistance(e.detail.zoom || 5.0, b.minDist, b.maxDist, b.defaultDist);
             Globe.flyTo(e.detail.lat, e.detail.lon, dist);
+            if (Globe.setFocusSpot) Globe.setFocusSpot(e.detail.lat, e.detail.lon);
+            // Automatically open nearest habitat inspector when searching/focusing a region
+            if (e.detail.autoOpenInfo !== false && habitats && habitats.length) {
+              let bestHab = null, bestD = Infinity;
+              for (let i = 0; i < habitats.length; i++) {
+                const h = habitats[i];
+                const d = Math.hypot(h.lat - e.detail.lat, h.lon - e.detail.lon);
+                if (d < bestD) { bestD = d; bestHab = h; }
+              }
+              if (bestHab && bestD < 32) {
+                uiState.selectedHabitatId = bestHab.id;
+                uiState.selectedSpeciesId = null;
+                refreshHabitatInspector();
+                document.getElementById('inspector-card').classList.add('open');
+                document.body.classList.add('inspector-open');
+              }
+            }
           });
           window.addEventListener('spherium:zoom', (e) => {
             if (!e.detail) return;

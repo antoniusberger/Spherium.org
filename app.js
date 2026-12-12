@@ -10,72 +10,139 @@
   document.documentElement.dataset.perf = PERF_TIER;
   const DPR_CAP = PERF_TIER === "low" ? 1.25 : Math.min(window.devicePixelRatio || 1, 1.75);
 
-  /* === 1. I18N (Synchronisiert mit SpheriumState) === */
+  /* === 1. START-ORTE & I18N (Live-Synchronisiert mit SpheriumState) === */
   const LANG_KEY = "spherium-lang";
+  const START_LOCATIONS = {
+    alps:       { id: "alps",       de: "Alpen",      en: "Alps",       lat: 46.55,  lon: 9.85,   zoom: 5.8 },
+    indonesia:  { id: "indonesia",  de: "Indonesien", en: "Indonesia",  lat: -2.50,  lon: 118.00, zoom: 4.8 },
+    madagascar: { id: "madagascar", de: "Madagaskar", en: "Madagascar", lat: -19.00, lon: 46.70,  zoom: 5.2 },
+    japan:      { id: "japan",      de: "Japan",      en: "Japan",      lat: 36.20,  lon: 138.25, zoom: 5.1 },
+    amazon:     { id: "amazon",     de: "Amazonas",   en: "Amazon",     lat: -3.45,  lon: -62.20, zoom: 4.6 }
+  };
+
   const I18N = {
     de: {
       pageTitle: "SPHERIUM — Die Erde als System erkunden",
-      heroKicker: "SPHERIUM.ORG · PLANETARES ATLAS- & 3D-DRUCK-PORTAL",
-      filterAll: "Alle Module",
-      filterBio: "Ozeane & Leben",
-      filterGeo: "Topografie & Planeten",
+      heroKicker: "SPHERIUM.ORG · SYNCHRONISIERTES GLOBUS- & 3D-DRUCK-SYSTEM",
+      filterAll: "Alle",
+      filterBio: "Leben",
+      filterGeo: "Relief",
       heroTitle: "Die Erde als System erkunden.",
-      heroSubtitle: "Synchronisierte 3D-Globen für Biodiversität, Schienennetze, Ozeane, Biosphären und Mars — direkt verbunden mit dem Geo-Relief Studio für STL- & 3MF-Druck.",
-      mobileHint: "Tipp: Für die volle 3D-Ansicht am besten am Desktop oder Tablet öffnen.",
-      tagRelief: "ZENTRALER 3D-DRUCK-HUB · STL / 3MF",
-      descRelief: "Empfängt Ausschnitte, Datenraster, Vektoren & Farbzonen aus allen Globen und erzeugt wasserdichte STL- & Multi-Color-3MF-Modelle.",
-      tagDuality: "BIODIVERSITÄT · RELIEF-DUALITÄT",
-      descDuality: "Artenreichtum und Endemismus im direkten Kontrast zum physischen Relief der Erde — mit GBIF-Telemetrie und Daten-Relief-Export.",
-      tagRail: "SCHIENENNETZ · 3D-GLOBUS",
-      descRail: "Globales Schienennetz, A*-Routing, Fahrzeugflotte und Vektor-Prägung direkt auf 3D-Relief.",
+      heroSubtitle: "Wähle einen Start-Ort, wechsle nahtlos zwischen wissenschaftlichen Globus-Linsen und exportiere jeden Ausschnitt direkt als 3D-Druck-Relief.",
+      startLocLabel: "START-ORT",
+      locReset: "↺ Reset",
+      step1: "Ort wählen",
+      step2: "Globus-Linse wechseln",
+      step3: "Als 3D-Relief exportieren",
+      tagRelief: "3D-DRUCK-HUB · STL / 3MF",
+      descRelief: "Verwandelt jeden Ausschnitt, Datenraster, Vektoren & Farbzonen in druckfertige STL- & 3MF-Reliefs.",
+      tagDuality: "BIODIVERSITÄT · RELIEF",
+      descDuality: "Artenreichtum und Endemismus im direkten Kontrast zum physischen Relief der Erde.",
+      tagRail: "SCHIENENNETZ · ROUTING",
+      descRail: "Globales Schienennetz, A*-Routing, Länder-Fokus und Vektor-Prägung für 3D-Druck.",
       tagOcean: "OZEANE · BELASTUNGS-ATLAS",
-      descOcean: "Plastikwirbel, Strömungen, Szenario-Regler und Küstenzonen als interaktiver Ozean-Globus.",
+      descOcean: "Meeresströmungen, Plastikwirbel, Schutz-Szenarien und Küstenzonen auf einem 3D-Relief-Globus.",
       tagBio: "ARTENNETZ · LEBENSBAUM",
-      descBio: "400+ Arten, Nahrungsnetze, ökologische Kaskaden und interaktiver phylogenetischer Lebensbaum.",
-      tagMars: "PLANETEN · MOLA & PALÄO-OZEAN",
-      descMars: "MOLA-Topografie von Olympus Mons bis Hellas Planitia, interaktiver Paläo-Ozean-Meeresspiegel und direkter Mars-3D-Druck.",
-      tagPixel: "IN ENTWICKLUNG · COMING SOON",
-      descPixel: "Interaktive Pixel-Simulation befindet sich in Entwicklung und wird in einer kommenden Version freigeschaltet.",
+      descBio: "400+ Arten, Nahrungsnetze, ökologische Kaskaden und interaktiver Stammbaum.",
+      tagMars: "PLANETEN · MOLA 3D-RELIEF",
+      descMars: "Hochauflösendes MOLA-Relief von Olympus Mons bis Hellas Planitia mit Paläo-Ozean.",
+      descPixel: "Interaktive Pixel-Simulation befindet sich in Entwicklung und wird separat freigeschaltet.",
       openBtn: "Öffnen →",
       soonBtn: "Demnächst",
       footerNote: "Offene Daten, Kartografie & planetare Ökologie",
       sources: "Quellen",
       imprint: "Impressum",
-      privacy: "Datenschutz"
+      privacy: "Datenschutz",
+      globalDefault: "Global"
     },
     en: {
       pageTitle: "SPHERIUM — Explore Earth as a System",
-      heroKicker: "SPHERIUM.ORG · PLANETARY ATLAS & 3D PRINT PORTAL",
-      filterAll: "All Modules",
-      filterBio: "Oceans & Life",
-      filterGeo: "Topography & Planets",
+      heroKicker: "SPHERIUM.ORG · SYNCHRONIZED GLOBE & 3D PRINT SYSTEM",
+      filterAll: "All",
+      filterBio: "Life",
+      filterGeo: "Relief",
       heroTitle: "Explore Earth as a System.",
-      heroSubtitle: "Synchronized 3D globes for biodiversity, global rail networks, oceans, biospheres, and Mars — bridged directly to Geo-Relief Studio for STL & 3MF printing.",
-      mobileHint: "Tip: Open on desktop or tablet for the full 3D experience.",
-      tagRelief: "CENTRAL 3D PRINT HUB · STL / 3MF",
-      descRelief: "Receives viewports, data grids, vectors & color zones from every globe and exports watertight STL & multi-color 3MF models.",
-      tagDuality: "BIODIVERSITY · RELIEF DUALITY",
-      descDuality: "Species richness and endemism contrasted against physical terrain — with live GBIF telemetry and data-relief handoff.",
-      tagRail: "RAIL NETWORK · 3D GLOBE",
-      descRail: "Global rail network, A* fastest-train routing, rolling stock fleet, and raised 3D vector embossing.",
+      heroSubtitle: "Pick a starting location, switch seamlessly across scientific globe lenses, and export any viewport directly as a 3D-printable relief.",
+      startLocLabel: "START POINT",
+      locReset: "↺ Reset",
+      step1: "Choose location",
+      step2: "Switch globe lens",
+      step3: "Export as 3D relief",
+      tagRelief: "3D PRINT HUB · STL / 3MF",
+      descRelief: "Turns any viewport, data grid, vector layer & color zones into watertight STL & 3MF reliefs.",
+      tagDuality: "BIODIVERSITY · RELIEF",
+      descDuality: "Species richness and endemism contrasted against physical terrain relief.",
+      tagRail: "RAIL NETWORK · ROUTING",
+      descRail: "Global rail network, A* routing, country focus, and raised 3D vector embossing.",
       tagOcean: "OCEANS · POLLUTION ATLAS",
-      descOcean: "Ocean gyres, marine plastics, scenario levers, and coastal stress zones on an interactive globe.",
+      descOcean: "Ocean currents, plastic gyres, conservation scenarios, and coastal zones on a 3D relief globe.",
       tagBio: "SPECIES WEB · TREE OF LIFE",
-      descBio: "400+ species, food webs, ecological cascades, and an interactive phylogenetic tree of life.",
-      tagMars: "PLANETARY · MOLA & PALEO-OCEAN",
-      descMars: "MOLA topography from Olympus Mons to Hellas Planitia, live Noachian paleo-ocean slider, and Mars 3D printing.",
-      tagPixel: "IN DEVELOPMENT · COMING SOON",
-      descPixel: "Interactive pixel simulation is currently in development and will unlock in an upcoming release.",
+      descBio: "400+ species, food webs, ecological cascades, and an interactive phylogenetic tree.",
+      tagMars: "PLANETARY · MOLA 3D RELIEF",
+      descMars: "High-resolution MOLA relief from Olympus Mons to Hellas Planitia with a live paleo-ocean.",
+      descPixel: "Interactive pixel simulation is currently in development and will unlock separately.",
       openBtn: "Open →",
       soonBtn: "Coming Soon",
       footerNote: "Open Data, Cartography & Planetary Ecology",
       sources: "Sources",
       imprint: "Imprint",
-      privacy: "Privacy"
+      privacy: "Privacy",
+      globalDefault: "Global"
     }
   };
 
   let currentLang = window.SpheriumState ? window.SpheriumState.getLang() : "de";
+  let selectedLocId = null;
+  let focusTarget = { lat: 24, lon: 15, active: false };
+
+  const headerPill = document.getElementById("headerCoordsPill");
+  const headerCoordsVal = document.getElementById("headerCoordsVal");
+  const headerRegionVal = document.getElementById("headerRegionVal");
+  const locBtns = Array.from(document.querySelectorAll(".loc-pill"));
+  const locResetBtn = document.getElementById("locResetBtn");
+
+  function fmtCoords(lat, lon) {
+    return `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? "N" : "S"} · ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? "E" : "W"}`;
+  }
+
+  function pulseHeaderCoords(lat, lon, regionLabel) {
+    if (headerCoordsVal) headerCoordsVal.textContent = fmtCoords(lat, lon);
+    if (headerRegionVal) headerRegionVal.textContent = regionLabel;
+    if (headerPill) {
+      headerPill.classList.remove("is-pulse");
+      void headerPill.offsetWidth;
+      headerPill.classList.add("is-pulse");
+      setTimeout(() => headerPill.classList.remove("is-pulse"), 420);
+    }
+  }
+
+  function applyStartLocation(locId, persist = true) {
+    selectedLocId = locId && START_LOCATIONS[locId] ? locId : null;
+    locBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.loc === selectedLocId));
+
+    if (selectedLocId) {
+      const loc = START_LOCATIONS[selectedLocId];
+      const name = currentLang === "en" ? loc.en : loc.de;
+      focusTarget = { lat: loc.lat, lon: loc.lon, active: true };
+      pulseHeaderCoords(loc.lat, loc.lon, name);
+      if (persist && window.SpheriumState) {
+        window.SpheriumState.saveView({
+          lat: loc.lat,
+          lon: loc.lon,
+          zoom: loc.zoom,
+          regionName: name,
+          planet: "earth"
+        }, true);
+      }
+    } else {
+      const def = { lat: 46.55, lon: 10.50, zoom: 2.8, regionName: currentLang === "en" ? "Alps / Global" : "Alpen / Global" };
+      focusTarget = { lat: 24, lon: 15, active: false };
+      pulseHeaderCoords(def.lat, def.lon, I18N[currentLang].globalDefault);
+      if (persist && window.SpheriumState) {
+        window.SpheriumState.saveView({ ...def, planet: "earth" }, true);
+      }
+    }
+  }
 
   function setLanguage(lang, persist = true) {
     const safeLang = I18N[lang] ? lang : "de";
@@ -88,6 +155,16 @@
       const key = el.dataset.i18n;
       if (dict[key]) el.textContent = dict[key];
     });
+    locBtns.forEach((b) => {
+      const loc = START_LOCATIONS[b.dataset.loc];
+      if (loc) b.textContent = safeLang === "en" ? loc.en : loc.de;
+    });
+    if (selectedLocId && START_LOCATIONS[selectedLocId]) {
+      const loc = START_LOCATIONS[selectedLocId];
+      if (headerRegionVal) headerRegionVal.textContent = safeLang === "en" ? loc.en : loc.de;
+    } else if (headerRegionVal) {
+      headerRegionVal.textContent = dict.globalDefault;
+    }
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       const active = btn.dataset.lang === safeLang;
@@ -96,77 +173,88 @@
     });
 
     if (persist) {
-      if (window.SpheriumState) {
-        window.SpheriumState.setLang(safeLang, true);
-      } else {
-        try { localStorage.setItem(LANG_KEY, safeLang); } catch {}
-      }
+      if (window.SpheriumState) window.SpheriumState.setLang(safeLang, true);
+      else { try { localStorage.setItem(LANG_KEY, safeLang); } catch {} }
     }
   }
 
+  // Restore saved Earth view if present
+  const savedInit = window.SpheriumState ? window.SpheriumState.getInitialView({ module: "home" }) : null;
   setLanguage(currentLang, false);
+  if (savedInit && Number.isFinite(savedInit.lat)) {
+    const matched = Object.values(START_LOCATIONS).find(
+      (l) => Math.abs(l.lat - savedInit.lat) < 1.5 && Math.abs(l.lon - savedInit.lon) < 2.5
+    );
+    if (matched) {
+      applyStartLocation(matched.id, false);
+    } else {
+      pulseHeaderCoords(savedInit.lat, savedInit.lon, savedInit.regionName || I18N[currentLang].globalDefault);
+      focusTarget = { lat: savedInit.lat, lon: savedInit.lon, active: false };
+    }
+  } else {
+    applyStartLocation("alps", false);
+  }
+
+  locBtns.forEach((b) => {
+    b.addEventListener("click", () => applyStartLocation(b.dataset.loc, true));
+  });
+  if (locResetBtn) {
+    locResetBtn.addEventListener("click", () => applyStartLocation(null, true));
+  }
 
   document.querySelectorAll(".lang-btn").forEach((btn) => {
     btn.addEventListener("click", () => setLanguage(btn.dataset.lang, true));
   });
 
   window.addEventListener("storage", (e) => {
-    if (e.key === LANG_KEY && (e.newValue === "de" || e.newValue === "en")) {
-      setLanguage(e.newValue, false);
-    }
+    if (e.key === LANG_KEY && (e.newValue === "de" || e.newValue === "en")) setLanguage(e.newValue, false);
   });
 
-  /* === 1b. SEAMLESS MODULE NAVIGATION VIA SpheriumState === */
+  /* === 1b. SEAMLESS MODULE NAVIGATION === */
   document.querySelectorAll("a[data-module-link]").forEach((link) => {
     link.addEventListener("click", (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const slug = link.dataset.moduleLink;
       if (slug && window.SpheriumState) {
         e.preventDefault();
-        window.SpheriumState.navigateTo(slug);
+        if (slug === "mars") {
+          window.location.href = `./mars/?lang=${encodeURIComponent(currentLang)}`;
+        } else {
+          window.SpheriumState.navigateTo(slug);
+        }
       }
     });
   });
 
-  /* === 2. FILTER PILLS & MODULZÄHLER === */
+  /* === 2. FILTER PILLS === */
   const grid = document.getElementById("moduleGrid");
   const activeCards = Array.from(document.querySelectorAll(".card[data-module-link]"));
   const allCards = Array.from(document.querySelectorAll(".card"));
   const filterPills = Array.from(document.querySelectorAll(".filter-pill"));
 
-  function updateFilterCounts() {
-    document.querySelectorAll("[data-count-for]").forEach((badge) => {
-      const cat = badge.dataset.countFor;
-      const count = cat === "all"
-        ? activeCards.length
-        : activeCards.filter((c) => c.dataset.category === cat).length;
-      badge.textContent = String(count);
-    });
-  }
-  updateFilterCounts();
-
-  function setFilter(filter) {
-    const safeFilter = filter || "all";
-    if (grid) grid.dataset.activeFilter = safeFilter;
-    filterPills.forEach((p) => {
-      const active = p.dataset.filter === safeFilter;
-      p.classList.toggle("is-active", active);
-      p.setAttribute("aria-pressed", String(active));
-    });
-    allCards.forEach((card) => {
-      const cat = card.dataset.category;
-      const visible = safeFilter === "all" || cat === safeFilter;
-      card.classList.toggle("is-hidden", !visible);
-    });
-  }
-
-  filterPills.forEach((pill) => {
-    pill.addEventListener("click", () => setFilter(pill.dataset.filter));
+  document.querySelectorAll("[data-count-for]").forEach((badge) => {
+    const cat = badge.dataset.countFor;
+    badge.textContent = String(cat === "all" ? activeCards.length : activeCards.filter((c) => c.dataset.category === cat).length);
   });
 
-  /* === 3. POINTER FX (High-Tier Desktop only) === */
-  let pausePointerFx = () => {};
+  filterPills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const f = pill.dataset.filter || "all";
+      if (grid) grid.dataset.activeFilter = f;
+      filterPills.forEach((p) => {
+        const active = p.dataset.filter === f;
+        p.classList.toggle("is-active", active);
+        p.setAttribute("aria-pressed", String(active));
+      });
+      allCards.forEach((card) => {
+        const cat = card.dataset.category;
+        card.classList.toggle("is-hidden", !(f === "all" || cat === f));
+      });
+    });
+  });
 
+  /* === 3. POINTER FX === */
+  let pausePointerFx = () => {};
   if (PERF_TIER === "high") {
     const root = document.documentElement;
     const cursorFx = document.getElementById("cursor-fx");
@@ -186,12 +274,6 @@
       }
       window.addEventListener("resize", resizeFx);
       resizeFx();
-
-      function formatGeo(x, y) {
-        const lon = (x / window.innerWidth) * 360 - 180;
-        const lat = 82 - (y / window.innerHeight) * 164;
-        return `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? "N" : "S"} · ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? "E" : "W"}`;
-      }
 
       function tickCursor() {
         if (document.hidden) { cursorRaf = null; return; }
@@ -224,16 +306,16 @@
       };
 
       window.addEventListener("mousemove", (e) => {
-        targetX = e.clientX;
-        targetY = e.clientY;
+        targetX = e.clientX; targetY = e.clientY;
         root.style.setProperty("--mx", `${targetX}px`);
         root.style.setProperty("--my", `${targetY}px`);
         if (!cursorFx.classList.contains("is-visible")) {
-          curX = targetX; curY = targetY;
-          cursorFx.classList.add("is-visible");
+          curX = targetX; curY = targetY; cursorFx.classList.add("is-visible");
         }
         if (!cursorRaf) cursorRaf = requestAnimationFrame(tickCursor);
-        coordsEl.textContent = lockedCoord || formatGeo(targetX, targetY);
+        const lon = (targetX / window.innerWidth) * 360 - 180;
+        const lat = 82 - (targetY / window.innerHeight) * 164;
+        coordsEl.textContent = lockedCoord || fmtCoords(lat, lon);
       });
 
       document.addEventListener("mouseleave", () => {
@@ -267,424 +349,490 @@
     }
   }
 
-  /* === 4. CANVAS HELPER (IntersectionObserver + DPR-Cap + Idle-Stop + Tab-Pause) === */
-  const allControllers = [];
+  /* === 4. REAL 3D ORTHOGRAPHIC RELIEF GLOBE ENGINE FOR ALL 6 MODULE CARDS === */
+  // Loads the real 2K Earth relief maps once and renders live, continuously rotating,
+  // mouse-reactive globes in identical scale & visual language across all 6 cards!
+  const MAP_W = 256;
+  const MAP_H = 128;
+  const earthElev = new Float32Array(MAP_W * MAP_H);
+  const earthLand = new Uint8Array(MAP_W * MAP_H);
+  const marsElev = new Float32Array(MAP_W * MAP_H);
+  let earthReady = false;
+
+  // Precompute crisp procedural Mars MOLA map for Mars preview globe
+  function buildMarsPreviewMap() {
+    for (let y = 0; y < MAP_H; y++) {
+      const lat = 90 - (y / (MAP_H - 1)) * 180;
+      for (let x = 0; x < MAP_W; x++) {
+        const lon = (x / (MAP_W - 1)) * 360 - 180;
+        const dich = 8 + 16 * Math.sin((lon + 35) * Math.PI / 180);
+        let e = lat < dich ? 0.55 : 0.24;
+        const dOly = Math.hypot(lat - 18.6, (lon + 133.8) * 0.9);
+        if (dOly < 18) e += 0.55 * Math.exp(-(dOly * dOly) / 48);
+        const dTh = Math.hypot(lat + 2, (lon + 108) * 0.9);
+        if (dTh < 35) e += 0.25 * Math.exp(-(dTh * dTh) / 420);
+        const dHel = Math.hypot(lat + 42.4, (lon - 70.5) * 0.74);
+        if (dHel < 28) e -= 0.42 * Math.exp(-(dHel * dHel) / 140);
+        if (lat > -22 && lat < 0 && lon > -98 && lon < -30) {
+          const sp = Math.abs(lat - (-11 - (lon + 70) * 0.1));
+          e -= 0.38 * Math.exp(-(sp * sp) / 6);
+        }
+        e += Math.sin(lon * 0.25) * Math.cos(lat * 0.25) * 0.06;
+        marsElev[y * MAP_W + x] = Math.max(0, Math.min(1, e));
+      }
+    }
+  }
+  buildMarsPreviewMap();
+
+  function loadImg(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  Promise.all([
+    loadImg("./trainworld/assets/earth-topology.png"),
+    loadImg("./trainworld/assets/earth-water.png")
+  ]).then(([topo, water]) => {
+    const c = document.createElement("canvas");
+    c.width = MAP_W; c.height = MAP_H;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(topo, 0, 0, MAP_W, MAP_H);
+    const td = ctx.getImageData(0, 0, MAP_W, MAP_H).data;
+    ctx.clearRect(0, 0, MAP_W, MAP_H);
+    ctx.drawImage(water, 0, 0, MAP_W, MAP_H);
+    const wd = ctx.getImageData(0, 0, MAP_W, MAP_H).data;
+    for (let i = 0; i < MAP_W * MAP_H; i++) {
+      const isWater = wd[i * 4] > 110;
+      earthLand[i] = isWater ? 0 : 1;
+      earthElev[i] = isWater ? 0 : td[i * 4] / 255;
+    }
+    earthReady = true;
+    bakeThemeTextures();
+  }).catch(() => {
+    // Fallback synthetic continents if offline without assets
+    for (let y = 0; y < MAP_H; y++) {
+      const lat = 90 - (y / (MAP_H - 1)) * 180;
+      for (let x = 0; x < MAP_W; x++) {
+        const lon = (x / (MAP_W - 1)) * 360 - 180;
+        const v = Math.sin(lon * 0.06) * Math.cos(lat * 0.07) + Math.cos((lon - 40) * 0.09) * 0.5;
+        earthLand[y * MAP_W + x] = v > 0.18 ? 1 : 0;
+        earthElev[y * MAP_W + x] = v > 0.18 ? Math.min(1, (v - 0.18) * 1.4) : 0;
+      }
+    }
+    earthReady = true;
+    bakeThemeTextures();
+  });
+
+  // Pre-baked equirectangular theme RGBA buffers (fast pixel orthographic projection!)
+  const THEMES = {
+    duality:    { rim: "rgba(16, 185, 129, 0.42)",  halo: "rgba(16, 185, 129, 0.22)",  accent: "#10B981", isMars: false },
+    trainworld: { rim: "rgba(200, 75, 49, 0.44)",   halo: "rgba(200, 75, 49, 0.22)",   accent: "#C84B31", isMars: false },
+    kora:       { rim: "rgba(6, 182, 212, 0.48)",   halo: "rgba(6, 182, 212, 0.25)",   accent: "#06B6D4", isMars: false },
+    lebensbaum: { rim: "rgba(232, 122, 84, 0.44)",  halo: "rgba(232, 122, 84, 0.22)",  accent: "#E87A54", isMars: false },
+    mars:       { rim: "rgba(217, 119, 6, 0.48)",   halo: "rgba(217, 119, 6, 0.26)",   accent: "#D97706", isMars: true  },
+    relief:     { rim: "rgba(243, 239, 230, 0.40)", halo: "rgba(243, 239, 230, 0.18)", accent: "#F3EFE6", isMars: false }
+  };
+
+  const bakedMaps = {};
+  function bakeThemeTextures() {
+    Object.keys(THEMES).forEach((key) => {
+      const buf = new Uint8ClampedArray(MAP_W * MAP_H * 4);
+      const isMars = THEMES[key].isMars;
+
+      for (let y = 0; y < MAP_H; y++) {
+        const lat = 90 - (y / (MAP_H - 1)) * 180;
+        const ym = Math.max(0, y - 1), yp = Math.min(MAP_H - 1, y + 1);
+        for (let x = 0; x < MAP_W; x++) {
+          const lon = (x / (MAP_W - 1)) * 360 - 180;
+          const xm = (x - 1 + MAP_W) % MAP_W, xp = (x + 1) % MAP_W;
+          const i = y * MAP_W + x;
+          const elevArr = isMars ? marsElev : earthElev;
+          const e = elevArr[i];
+          const land = isMars ? 1 : earthLand[i];
+
+          // Directional NW->SE hillshade
+          const dx = (elevArr[y * MAP_W + xp] - elevArr[y * MAP_W + xm]) * 3.8;
+          const dy = (elevArr[yp * MAP_W + x] - elevArr[ym * MAP_W + x]) * 3.8;
+          const shade = Math.max(0.62, Math.min(1.28, 1.0 - dx * 0.72 - dy * 0.65));
+
+          let r, g, b;
+          if (key === "mars") {
+            const ice = Math.abs(lat) > 80 ? 1 : 0;
+            r = ice ? 242 : (118 + e * 124) * shade;
+            g = ice ? 236 : (52 + e * 76) * shade;
+            b = ice ? 228 : (32 + e * 46) * shade;
+          } else if (key === "duality") {
+            if (!land) { r = 13; g = 29; b = 38; }
+            else {
+              const trop = Math.exp(-(lat * lat) / 480);
+              const bio = Math.min(1, trop * 0.72 + e * 0.45);
+              r = (212 * (1 - bio * 0.68) + 16 * bio * 0.68) * shade;
+              g = (206 * (1 - bio * 0.22) + 196 * bio * 0.22) * shade;
+              b = (194 * (1 - bio * 0.48) + 132 * bio * 0.48) * shade;
+              if (bio > 0.72) { r += 42; g -= 20; b -= 20; }
+            }
+          } else if (key === "trainworld") {
+            if (!land) { r = 21; g = 33; b = 44; }
+            else { r = (232 - e * 44) * shade; g = (224 - e * 46) * shade; b = (208 - e * 48) * shade; }
+          } else if (key === "kora") {
+            if (!land) {
+              // Deep turquoise bathymetry + smooth gyre hotspots
+              const gyre1 = Math.exp(-((lat - 30) ** 2 / 190 + ((lon + 145) ** 2) / 520));
+              const gyre2 = Math.exp(-((lat - 31) ** 2 / 180 + ((lon + 45) ** 2) / 480));
+              const gyre3 = Math.exp(-((lat + 2) ** 2 / 180 + ((lon - 118) ** 2) / 420));
+              const gyre4 = Math.exp(-((lat + 26) ** 2 / 210 + ((lon - 80) ** 2) / 500));
+              const hot = Math.min(1, gyre1 + gyre2 + gyre3 + gyre4);
+              r = 11 + hot * 222;
+              g = 56 + hot * 74;
+              b = 82 - hot * 14;
+            } else {
+              r = (194 - e * 32) * shade; g = (188 - e * 34) * shade; b = (174 - e * 36) * shade;
+            }
+          } else if (key === "lebensbaum") {
+            if (!land) { r = 9; g = 21; b = 17; }
+            else { r = (28 + e * 32) * shade; g = (64 + e * 52) * shade; b = (48 + e * 34) * shade; }
+          } else { // relief (Geo-Relief Studio sculpted porcelain clay)
+            if (!land) { r = 28; g = 43; b = 56; }
+            else {
+              r = (236 - e * 24) * shade;
+              g = (226 - e * 38) * shade;
+              b = (206 - e * 54) * shade;
+            }
+          }
+
+          const p = i * 4;
+          buf[p] = Math.max(0, Math.min(255, r));
+          buf[p + 1] = Math.max(0, Math.min(255, g));
+          buf[p + 2] = Math.max(0, Math.min(255, b));
+          buf[p + 3] = 255;
+        }
+      }
+      bakedMaps[key] = buf;
+    });
+  }
+  bakeThemeTextures();
+
+  // Geo overlays (great-circle arcs & nodes) for specific globe themes
+  const RAIL_ARCS = [
+    [[2.3, 48.8], [13.4, 52.5], [37.6, 55.7]],
+    [[8.5, 47.4], [12.5, 41.9]],
+    [[139.7, 35.7], [135.5, 34.7], [130.4, 33.6]],
+    [[-74.0, 40.7], [-87.6, 41.8], [-122.4, 37.7]],
+    [[116.4, 39.9], [121.5, 31.2], [114.1, 22.3]],
+    [[106.8, -6.2], [112.7, -7.2]]
+  ];
+  const BIO_ARCS = [
+    [[-62, -3], [18, 0]],
+    [[47, -19], [118, -2]],
+    [[118, -2], [138, 36]],
+    [[-122, 37], [-62, -3]],
+    [[10, 47], [47, -19]],
+    [[138, 36], [150, -22]]
+  ];
+
+  function projectOrtho(lonDeg, latDeg, centerLon, centerLat, cx, cy, R) {
+    const phi = latDeg * Math.PI / 180;
+    const phi0 = centerLat * Math.PI / 180;
+    const dLam = (lonDeg - centerLon) * Math.PI / 180;
+    const cosC = Math.sin(phi0) * Math.sin(phi) + Math.cos(phi0) * Math.cos(phi) * Math.cos(dLam);
+    if (cosC < 0) return null;
+    const x = cx + R * Math.cos(phi) * Math.sin(dLam);
+    const y = cy - R * (Math.cos(phi0) * Math.sin(phi) - Math.sin(phi0) * Math.cos(phi) * Math.cos(dLam));
+    return { x, y, z: cosC };
+  }
+
+  // Per-canvas offscreen sphere buffer for ultra-fast smooth pixel rendering (~96px radius)
+  const globeControllers = [];
   const io = typeof IntersectionObserver !== "undefined"
     ? new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
-          const ctrl = entry.target._sphCtrl;
+          const ctrl = entry.target._globeCtrl;
           if (!ctrl) return;
           ctrl.inView = entry.isIntersecting;
-          if (!entry.isIntersecting) ctrl.stop();
+          if (entry.isIntersecting && !document.hidden) ctrl.wake();
         });
       }, { threshold: 0.05 })
     : null;
 
-  function setupCanvas(canvas, drawFn) {
-    if (!canvas) return null;
+  document.querySelectorAll("canvas[data-globe-theme]").forEach((canvas, idx) => {
+    const themeKey = canvas.dataset.globeTheme;
+    const theme = THEMES[themeKey] || THEMES.relief;
     const ctx = canvas.getContext("2d");
     const card = canvas.closest(".card");
-    if (!ctx || !card) return null;
+    if (!ctx || !card) return;
 
-    const state = { w: 0, h: 0, hover: false, time: 0, mx: 0.5, my: 0.5, raf: null };
+    const BUF = PERF_TIER === "low" ? 132 : 168;
+    const off = document.createElement("canvas");
+    off.width = BUF; off.height = BUF;
+    const offCtx = off.getContext("2d");
+    const offImg = offCtx.createImageData(BUF, BUF);
+
+    const st = {
+      w: 0, h: 0, hover: false, mx: 0.5, my: 0.5,
+      lon: theme.isMars ? -95 : (10 + idx * 14),
+      lat: theme.isMars ? -6 : 24,
+      spinOffset: idx * 0.8,
+      time: idx * 1.1,
+      inView: true,
+      raf: null
+    };
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
       if (rect.width < 1 || rect.height < 1) return;
-      state.w = rect.width;
-      state.h = rect.height;
+      st.w = rect.width; st.h = rect.height;
       canvas.width = Math.max(1, Math.floor(rect.width * DPR_CAP));
       canvas.height = Math.max(1, Math.floor(rect.height * DPR_CAP));
       ctx.setTransform(DPR_CAP, 0, 0, DPR_CAP, 0, 0);
-      drawFn(ctx, state);
+      renderFrame();
     }
 
-    function loop() {
-      if (document.hidden || !state.hover || !ctrl.inView) {
-        state.raf = null;
-        return;
+    function renderSphereBuffer(centerLon, centerLat, lx, ly) {
+      const src = bakedMaps[themeKey];
+      if (!src) return;
+      const dst = offImg.data;
+      const half = BUF * 0.5;
+      const invR = 1 / (half - 1.5);
+      const phi0 = centerLat * Math.PI / 180;
+      const sinP0 = Math.sin(phi0), cosP0 = Math.cos(phi0);
+      const lam0 = centerLon * Math.PI / 180;
+      const lz = 0.72;
+      const lLen = Math.hypot(lx, ly, lz);
+      const nlx = lx / lLen, nly = ly / lLen, nlz = lz / lLen;
+
+      for (let py = 0; py < BUF; py++) {
+        const ny = (half - py) * invR;
+        const ny2 = ny * ny;
+        const rowOff = py * BUF;
+        for (let px = 0; px < BUF; px++) {
+          const nx = (px - half) * invR;
+          const r2 = nx * nx + ny2;
+          const p = (rowOff + px) * 4;
+          if (r2 > 1.0) {
+            dst[p + 3] = 0;
+            continue;
+          }
+          const nz = Math.sqrt(1.0 - r2);
+          // Orthographic inverse to lat/lon
+          const sinLat = ny * cosP0 + nz * sinP0;
+          const lat = Math.asin(Math.max(-1, Math.min(1, sinLat)));
+          const lon = lam0 + Math.atan2(nx, nz * cosP0 - ny * sinP0);
+
+          let u = (lon / (Math.PI * 2) + 0.5) % 1;
+          if (u < 0) u += 1;
+          const v = 0.5 - lat / Math.PI;
+          const tx = Math.min(MAP_W - 1, Math.max(0, (u * (MAP_W - 1)) | 0));
+          const ty = Math.min(MAP_H - 1, Math.max(0, (v * (MAP_H - 1)) | 0));
+          const si = (ty * MAP_W + tx) * 4;
+
+          // Smooth Lambert + subtle atmospheric Fresnel rim
+          const diff = Math.max(0.18, nx * nlx + ny * nly + nz * nlz);
+          const lit = 0.36 + diff * 0.76;
+          const rim = Math.pow(1 - nz, 2.4) * 0.28;
+
+          // Anti-aliased outer edge
+          const edgeAlpha = r2 > 0.96 ? Math.max(0, (1.0 - r2) / 0.04) : 1.0;
+
+          dst[p]     = Math.min(255, src[si] * lit + rim * 165);
+          dst[p + 1] = Math.min(255, src[si + 1] * lit + rim * 200);
+          dst[p + 2] = Math.min(255, src[si + 2] * lit + rim * 220);
+          dst[p + 3] = (edgeAlpha * 255) | 0;
+        }
       }
-      state.time += 0.022;
-      drawFn(ctx, state);
-      state.raf = requestAnimationFrame(loop);
+      offCtx.putImageData(offImg, 0, 0);
+    }
+
+    function renderFrame() {
+      const { w, h } = st;
+      if (w < 10 || h < 10) return;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      // IDENTICAL globe size across ALL 6 cards
+      const R = Math.min(w, h) * 0.43;
+
+      // Ambient radial halo matching module accent
+      const halo = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.26);
+      halo.addColorStop(0, theme.halo);
+      halo.addColorStop(1, "rgba(8, 17, 21, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 1.26, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dynamic mouse-responsive light & tilt
+      const mxOff = st.hover ? (st.mx - 0.5) : 0;
+      const myOff = st.hover ? (st.my - 0.5) : 0;
+      const lx = -0.45 + mxOff * 0.7;
+      const ly = 0.42 - myOff * 0.6;
+
+      renderSphereBuffer(st.lon + mxOff * 38, Math.max(-68, Math.min(68, st.lat - myOff * 28)), lx, ly);
+      ctx.drawImage(off, cx - R, cy - R, R * 2, R * 2);
+
+      const viewLon = st.lon + mxOff * 38;
+      const viewLat = Math.max(-68, Math.min(68, st.lat - myOff * 28));
+
+      // Module-specific live vector/pulse overlays on top of the 3D relief sphere
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R - 0.5, 0, Math.PI * 2);
+      ctx.clip();
+
+      if (themeKey === "trainworld") {
+        ctx.lineCap = "round";
+        RAIL_ARCS.forEach((line, li) => {
+          ctx.strokeStyle = li % 2 === 0 ? "rgba(200, 75, 49, 0.92)" : "rgba(59, 123, 184, 0.85)";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          let started = false;
+          for (let k = 0; k < line.length; k++) {
+            const pt = projectOrtho(line[k][0], line[k][1], viewLon, viewLat, cx, cy, R);
+            if (!pt) { started = false; continue; }
+            if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
+        });
+      } else if (themeKey === "lebensbaum") {
+        BIO_ARCS.forEach((arc, ai) => {
+          const p0 = projectOrtho(arc[0][0], arc[0][1], viewLon, viewLat, cx, cy, R);
+          const p1 = projectOrtho(arc[1][0], arc[1][1], viewLon, viewLat, cx, cy, R);
+          if (!p0 || !p1) return;
+          const mxA = (p0.x + p1.x) * 0.5 + ((p0.x + p1.x) * 0.5 - cx) * 0.22;
+          const myA = (p0.y + p1.y) * 0.5 + ((p0.y + p1.y) * 0.5 - cy) * 0.22;
+          ctx.strokeStyle = ai % 2 === 0 ? "rgba(232, 122, 84, 0.72)" : "rgba(184, 233, 70, 0.65)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.quadraticCurveTo(mxA, myA, p1.x, p1.y);
+          ctx.stroke();
+          ctx.fillStyle = ai % 2 === 0 ? "#E87A54" : "#B8E946";
+          ctx.beginPath();
+          ctx.arc(p0.x, p0.y, 2.4, 0, Math.PI * 2);
+          ctx.arc(p1.x, p1.y, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (themeKey === "kora") {
+        // Subtle animated ocean current flow rings
+        const gyres = [[-145, 30], [-45, 31], [118, -2], [80, -26]];
+        gyres.forEach(([glon, glat], gi) => {
+          const p = projectOrtho(glon, glat, viewLon, viewLat, cx, cy, R);
+          if (!p) return;
+          const rad = 10 + ((st.time * 8 + gi * 5) % 14);
+          ctx.strokeStyle = `rgba(6, 182, 212, ${(0.55 * (1 - (rad - 10) / 14)).toFixed(2)})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+      } else if (themeKey === "relief") {
+        // Precision crop-frame reticle on the selected Start-Ort
+        const p = projectOrtho(focusTarget.lon, focusTarget.lat, viewLon, viewLat, cx, cy, R);
+        if (p) {
+          ctx.strokeStyle = "rgba(243, 239, 230, 0.86)";
+          ctx.lineWidth = 1.3;
+          ctx.strokeRect(p.x - 13, p.y - 9, 26, 18);
+        }
+      }
+
+      // Live Start-Ort pulsing marker on all Earth globes when a Start-Ort is active
+      if (!theme.isMars && focusTarget.active) {
+        const fp = projectOrtho(focusTarget.lon, focusTarget.lat, viewLon, viewLat, cx, cy, R);
+        if (fp) {
+          const pulse = 4 + (Math.sin(st.time * 3.2) * 0.5 + 0.5) * 6;
+          ctx.strokeStyle = theme.accent;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(fp.x, fp.y, pulse, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.arc(fp.x, fp.y, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+
+      // Subtle architectural rim ring
+      ctx.strokeStyle = theme.rim;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    let lastTs = 0;
+    function tick(ts) {
+      if (document.hidden || !st.inView) { st.raf = null; return; }
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) * 0.001) : 0.016;
+      lastTs = ts;
+      st.time += dt;
+
+      if (!theme.isMars && focusTarget.active) {
+        // Smoothly orient globe toward selected Start-Ort + gentle breathing oscillation
+        const targetLon = focusTarget.lon + Math.sin(st.time * 0.55 + st.spinOffset) * 7.5;
+        let dLon = targetLon - st.lon;
+        if (dLon > 180) dLon -= 360;
+        if (dLon < -180) dLon += 360;
+        st.lon += dLon * Math.min(1, dt * 3.4);
+        st.lat += (focusTarget.lat - st.lat) * Math.min(1, dt * 3.4);
+      } else {
+        // Continuous calm globe rotation
+        const speed = st.hover ? 18.0 : 9.5;
+        st.lon = ((st.lon + dt * speed + 180) % 360 + 360) % 360 - 180;
+        const baseLat = theme.isMars ? -6 : 22;
+        st.lat += (baseLat - st.lat) * Math.min(1, dt * 2.0);
+      }
+
+      renderFrame();
+      if (!reducedMotion) {
+        st.raf = requestAnimationFrame(tick);
+      } else {
+        st.raf = null;
+      }
     }
 
     const ctrl = {
       inView: true,
-      start() {
-        if (reducedMotion || document.hidden || !ctrl.inView) return;
-        state.hover = true;
-        if (!state.raf) state.raf = requestAnimationFrame(loop);
+      wake() {
+        if (document.hidden) return;
+        if (reducedMotion) { renderFrame(); return; }
+        if (!st.raf) { lastTs = 0; st.raf = requestAnimationFrame(tick); }
       },
       stop() {
-        state.hover = false;
-        if (state.raf) { cancelAnimationFrame(state.raf); state.raf = null; }
-        if (state.w > 0 && state.h > 0) drawFn(ctx, state);
+        if (st.raf) { cancelAnimationFrame(st.raf); st.raf = null; }
       }
     };
 
-    card._sphCtrl = ctrl;
+    card._globeCtrl = ctrl;
     if (io) io.observe(card);
 
-    card.addEventListener("mouseenter", ctrl.start);
-    card.addEventListener("mouseleave", ctrl.stop);
+    card.addEventListener("mouseenter", () => { st.hover = true; ctrl.wake(); });
+    card.addEventListener("mouseleave", () => { st.hover = false; st.mx = 0.5; st.my = 0.5; });
     card.addEventListener("mousemove", (e) => {
       const r = card.getBoundingClientRect();
-      state.mx = (e.clientX - r.left) / r.width;
-      state.my = (e.clientY - r.top) / r.height;
+      st.mx = (e.clientX - r.left) / r.width;
+      st.my = (e.clientY - r.top) / r.height;
     });
 
     new ResizeObserver(resize).observe(canvas);
     resize();
-    allControllers.push(ctrl);
-    return ctrl;
-  }
+    ctrl.wake();
+    globeControllers.push(ctrl);
+  });
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      allControllers.forEach((c) => c.stop());
+      globeControllers.forEach((c) => c.stop());
       pausePointerFx();
+    } else {
+      globeControllers.forEach((c) => { if (c.inView) c.wake(); });
     }
-  });
-
-  /* === 5. DUALITY PREVIEW (Clay Relief vs. Emerald Biodiversity Globe) === */
-  setupCanvas(document.getElementById("canvas-duality"), (ctx, s) => {
-    const { w, h, time, mx, hover } = s;
-    ctx.clearRect(0, 0, w, h);
-    const cx = w / 2, cy = h / 2 + 2;
-    const R = Math.min(w, h) * 0.42;
-
-    const halo = ctx.createRadialGradient(cx, cy, R * 0.65, cx, cy, R * 1.25);
-    halo.addColorStop(0, "rgba(16, 185, 129, 0.24)");
-    halo.addColorStop(1, "rgba(8, 17, 21, 0)");
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R * 1.25, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.clip();
-
-    const sphereGrad = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.25, R * 0.08, cx, cy, R);
-    sphereGrad.addColorStop(0, "#1E2F36");
-    sphereGrad.addColorStop(0.68, "#0F1D23");
-    sphereGrad.addColorStop(1, "#071014");
-    ctx.fillStyle = sphereGrad;
-    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-
-    const rot = time * 0.42 + (hover ? (mx - 0.5) * 0.6 : 0);
-    // Porcelain landmasses
-    ctx.fillStyle = "rgba(234, 228, 215, 0.24)";
-    ctx.beginPath();
-    ctx.ellipse(cx - R * 0.24 + Math.sin(rot) * R * 0.14, cy + R * 0.08, R * 0.26, R * 0.36, 0.2, 0, Math.PI * 2);
-    ctx.ellipse(cx + R * 0.28 + Math.sin(rot) * R * 0.14, cy - R * 0.12, R * 0.30, R * 0.24, -0.15, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Glowing biodiversity & endemism hotspots
-    const spots = [
-      { x: -0.26, y: 0.10, r: 0.34, col: "rgba(16, 185, 129, 0.85)" },
-      { x: 0.34, y: 0.14, r: 0.30, col: "rgba(52, 211, 153, 0.80)" },
-      { x: 0.18, y: 0.34, r: 0.22, col: "rgba(232, 93, 74, 0.85)" }
-    ];
-    spots.forEach((sp, i) => {
-      const px = cx + (sp.x + Math.sin(rot + i) * 0.12) * R;
-      const py = cy + sp.y * R;
-      const rad = R * sp.r * (1 + (hover ? Math.sin(time * 2.4 + i) * 0.12 : 0));
-      const g = ctx.createRadialGradient(px, py, 2, px, py, rad);
-      g.addColorStop(0, sp.col);
-      g.addColorStop(1, "rgba(16, 185, 129, 0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(px, py, rad, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    ctx.restore();
-
-    ctx.strokeStyle = "rgba(16, 185, 129, 0.42)";
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.stroke();
-  });
-
-  /* === 6. PROJECT KORA PREVIEW (Ocean Gyres & Pollution Globe) === */
-  const oceanHotspots = [
-    { a: -0.65, y: -0.22, r: 0.40, phase: 0.0 },
-    { a: 0.30, y: -0.28, r: 0.30, phase: 1.4 },
-    { a: 0.82, y: 0.08, r: 0.34, phase: 2.3 },
-    { a: -0.30, y: 0.42, r: 0.35, phase: 3.7 }
-  ];
-
-  setupCanvas(document.getElementById("canvas-ocean"), (ctx, s) => {
-    const { w, h, time, mx, my, hover } = s;
-    ctx.clearRect(0, 0, w, h);
-    const cx = w / 2, cy = h / 2 + 2;
-    const R = Math.min(w, h) * 0.42;
-
-    const halo = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.24);
-    halo.addColorStop(0, "rgba(6, 182, 212, 0.26)");
-    halo.addColorStop(1, "rgba(8, 17, 21, 0)");
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R * 1.24, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.clip();
-
-    const sphereGrad = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.28, R * 0.1, cx, cy, R);
-    sphereGrad.addColorStop(0, "#154A5E");
-    sphereGrad.addColorStop(0.65, "#0B2938");
-    sphereGrad.addColorStop(1, "#06151E");
-    ctx.fillStyle = sphereGrad;
-    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-
-    const rot = time * 0.45 + (hover ? (mx - 0.5) * 0.55 : 0);
-    const tiltY = hover ? (my - 0.5) * 12 : 0;
-
-    oceanHotspots.forEach((hp) => {
-      const ang = hp.a + rot;
-      const hx = cx + Math.sin(ang) * R * 0.72;
-      const hy = cy + hp.y * R + tiltY * 0.6;
-      const hr = R * hp.r * (1 + (hover ? Math.sin(time * 2.4 + hp.phase) * 0.14 : 0));
-      const g = ctx.createRadialGradient(hx, hy, 2, hx, hy, hr);
-      g.addColorStop(0, "rgba(232, 106, 88, 0.90)");
-      g.addColorStop(0.48, "rgba(230, 173, 71, 0.55)");
-      g.addColorStop(1, "rgba(6, 182, 212, 0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(hx, hy, hr, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    ctx.restore();
-
-    ctx.strokeStyle = "rgba(6, 182, 212, 0.38)";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.stroke();
-  });
-
-  /* === 7. LEBENSBAUM PREVIEW (Species Network Globe) === */
-  const nodeCount = PERF_TIER === "low" ? 14 : 22;
-  const bioNodes = Array.from({ length: nodeCount }, (_, i) => ({
-    phi: Math.acos(1 - (2 * (i + 0.5)) / nodeCount),
-    theta: Math.PI * (1 + Math.sqrt(5)) * i,
-    warm: i % 4 === 0
-  }));
-
-  setupCanvas(document.getElementById("canvas-biosphere"), (ctx, s) => {
-    const { w, h, time, mx, my, hover } = s;
-    ctx.clearRect(0, 0, w, h);
-    const cx = w / 2, cy = h / 2 + 2;
-    const R = Math.min(w, h) * 0.42;
-
-    const glow = ctx.createRadialGradient(cx, cy, R * 0.55, cx, cy, R * 1.22);
-    glow.addColorStop(0, "rgba(232, 122, 84, 0.20)");
-    glow.addColorStop(1, "rgba(8, 17, 21, 0)");
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R * 1.22, 0, Math.PI * 2);
-    ctx.fill();
-
-    const core = ctx.createRadialGradient(cx + R * 0.16, cy - R * 0.16, R * 0.08, cx, cy, R);
-    core.addColorStop(0, "#24342C");
-    core.addColorStop(0.7, "#0E1C17");
-    core.addColorStop(1, "#07100C");
-    ctx.fillStyle = core;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.fill();
-
-    const rotY = time * 0.52 + (hover ? (mx - 0.5) * 0.7 : 0);
-    const rotX = hover ? (my - 0.5) * 0.45 : 0.15;
-
-    const projected = bioNodes.map((n) => {
-      const x0 = Math.sin(n.phi) * Math.cos(n.theta + rotY);
-      const y0 = Math.cos(n.phi);
-      const z0 = Math.sin(n.phi) * Math.sin(n.theta + rotY);
-      const y1 = y0 * Math.cos(rotX) - z0 * Math.sin(rotX);
-      const z1 = y0 * Math.sin(rotX) + z0 * Math.cos(rotX);
-      return { x: cx + x0 * R * 0.92, y: cy + y1 * R * 0.92, z: z1, warm: n.warm };
-    });
-
-    for (let i = 0; i < projected.length; i++) {
-      for (let j = i + 1; j < projected.length; j++) {
-        if ((i + j) % 5 !== 0) continue;
-        const a = projected[i], b = projected[j];
-        const depth = (a.z + b.z) * 0.5;
-        if (depth < -0.3) continue;
-        const mxArc = (a.x + b.x) / 2 + ((a.x + b.x) / 2 - cx) * 0.16;
-        const myArc = (a.y + b.y) / 2 + ((a.y + b.y) / 2 - cy) * 0.16;
-        ctx.strokeStyle = a.warm
-          ? `rgba(232, 122, 84, ${0.18 + Math.max(0, depth) * 0.34})`
-          : `rgba(184, 233, 70, ${0.14 + Math.max(0, depth) * 0.28})`;
-        ctx.lineWidth = hover ? 1.15 : 0.85;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.quadraticCurveTo(mxArc, myArc, b.x, b.y);
-        ctx.stroke();
-      }
-    }
-
-    projected.forEach((p) => {
-      if (p.z < -0.25) return;
-      const alpha = 0.42 + Math.max(0, p.z) * 0.58;
-      ctx.fillStyle = p.warm ? `rgba(232, 122, 84, ${alpha})` : `rgba(184, 233, 70, ${alpha})`;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.warm ? 4.0 : 3.0, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    ctx.strokeStyle = "rgba(232, 122, 84, 0.38)";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.stroke();
-  });
-
-  /* === 8. MARS PREVIEW (MOLA Terracotta Globe + Olympus Mons & Valles Marineris) === */
-  setupCanvas(document.getElementById("canvas-mars"), (ctx, s) => {
-    const { w, h, time, mx, hover } = s;
-    ctx.clearRect(0, 0, w, h);
-    const cx = w / 2, cy = h / 2 + 2;
-    const R = Math.min(w, h) * 0.42;
-
-    const halo = ctx.createRadialGradient(cx, cy, R * 0.68, cx, cy, R * 1.25);
-    halo.addColorStop(0, "rgba(217, 119, 6, 0.28)");
-    halo.addColorStop(1, "rgba(8, 17, 21, 0)");
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R * 1.25, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.clip();
-
-    const marsGrad = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.26, R * 0.08, cx, cy, R);
-    marsGrad.addColorStop(0, "#E08742");
-    marsGrad.addColorStop(0.58, "#A64B24");
-    marsGrad.addColorStop(1, "#43190D");
-    ctx.fillStyle = marsGrad;
-    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-
-    const rot = Math.sin(time * 0.5 + (hover ? (mx - 0.5) * 1.2 : 0)) * R * 0.16;
-    // Polar ice cap
-    ctx.fillStyle = "rgba(248, 244, 236, 0.72)";
-    ctx.beginPath();
-    ctx.ellipse(cx, cy - R * 0.90, R * 0.34, R * 0.12, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Valles Marineris scar
-    ctx.strokeStyle = "rgba(58, 18, 9, 0.65)";
-    ctx.lineWidth = 4.2;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(cx - R * 0.24 + rot, cy + R * 0.06);
-    ctx.quadraticCurveTo(cx + R * 0.04 + rot, cy + R * 0.12, cx + R * 0.34 + rot, cy + R * 0.05);
-    ctx.stroke();
-
-    // Olympus Mons highlight
-    const ox = cx - R * 0.36 + rot, oy = cy - R * 0.20;
-    const og = ctx.createRadialGradient(ox, oy, 1, ox, oy, R * 0.22);
-    og.addColorStop(0, "rgba(255, 226, 184, 0.85)");
-    og.addColorStop(1, "rgba(217, 119, 6, 0)");
-    ctx.fillStyle = og;
-    ctx.beginPath();
-    ctx.arc(ox, oy, R * 0.22, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-
-    ctx.strokeStyle = "rgba(217, 119, 6, 0.45)";
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.stroke();
-  });
-
-  /* === 9. GEO-RELIEF STUDIO (3D Tilt + Dynamic Sun) === */
-  if (PERF_TIER === "high") {
-    const reliefCard = document.querySelector('[data-card="relief"]');
-    const reliefTilt = document.getElementById("relief-tilt");
-    const reliefLight = document.getElementById("relief-light");
-    if (reliefCard && reliefTilt && reliefLight) {
-      reliefCard.addEventListener("mousemove", (e) => {
-        const r = reliefCard.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width;
-        const y = (e.clientY - r.top) / r.height;
-        reliefTilt.style.transform = `rotateX(${((0.5 - y) * 12).toFixed(2)}deg) rotateY(${((x - 0.5) * 16).toFixed(2)}deg) scale(1.03)`;
-        reliefLight.style.background = `radial-gradient(circle at ${(x * 100).toFixed(0)}% ${(y * 100).toFixed(0)}%, rgba(255, 249, 235, 0.32), transparent 52%)`;
-      });
-      reliefCard.addEventListener("mouseleave", () => {
-        reliefTilt.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
-      });
-    }
-  }
-
-  /* === 10. TRAINWORLD PREVIEW === */
-  const corridors = [
-    { color: "#C84B31", pts: [[0.14, 0.44], [0.32, 0.46], [0.46, 0.40], [0.60, 0.34], [0.78, 0.38]] },
-    { color: "#C84B31", pts: [[0.44, 0.22], [0.47, 0.41], [0.50, 0.58], [0.54, 0.76], [0.60, 0.88]] },
-    { color: "#224E78", pts: [[0.32, 0.46], [0.36, 0.64], [0.28, 0.80], [0.16, 0.84]] },
-    { color: "#1A664B", pts: [[0.50, 0.58], [0.62, 0.56], [0.76, 0.64]] }
-  ];
-
-  setupCanvas(document.getElementById("canvas-rail"), (ctx, s) => {
-    const { w, h, time, hover } = s;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#E4DFD4";
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.fillStyle = "#F4F1EA";
-    ctx.strokeStyle = "#C7C0B3";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(w * 0.08, h * 0.86);
-    ctx.lineTo(w * 0.14, h * 0.58);
-    ctx.lineTo(w * 0.26, h * 0.34);
-    ctx.lineTo(w * 0.46, h * 0.14);
-    ctx.lineTo(w * 0.84, h * 0.18);
-    ctx.lineTo(w * 0.90, h * 0.72);
-    ctx.lineTo(w * 0.62, h * 0.90);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    corridors.forEach((c, idx) => {
-      ctx.strokeStyle = c.color;
-      ctx.lineWidth = idx < 2 ? 2.4 : 1.7;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      c.pts.forEach(([px, py], i) => {
-        if (i === 0) ctx.moveTo(px * w, py * h);
-        else ctx.lineTo(px * w, py * h);
-      });
-      ctx.stroke();
-
-      if (hover) {
-        const prog = ((time * 0.45 + idx * 0.27) % 1) * (c.pts.length - 1);
-        const seg = Math.min(c.pts.length - 2, Math.floor(prog));
-        const t = prog - seg;
-        const rx = (c.pts[seg][0] + (c.pts[seg + 1][0] - c.pts[seg][0]) * t) * w;
-        const ry = (c.pts[seg][1] + (c.pts[seg + 1][1] - c.pts[seg][1]) * t) * h;
-        ctx.fillStyle = "#FFFDF8";
-        ctx.strokeStyle = c.color;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(rx, ry, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-    });
   });
 })();
