@@ -13,11 +13,11 @@
   /* === 1. START-ORTE & I18N (Live-Synchronisiert mit SpheriumState) === */
   const LANG_KEY = "spherium-lang";
   const START_LOCATIONS = {
-    alps:       { id: "alps",       de: "Alpen",      en: "Alps",       lat: 46.55,  lon: 9.85,   zoom: 5.8 },
-    indonesia:  { id: "indonesia",  de: "Indonesien", en: "Indonesia",  lat: -2.50,  lon: 118.00, zoom: 4.8 },
-    madagascar: { id: "madagascar", de: "Madagaskar", en: "Madagascar", lat: -19.00, lon: 46.70,  zoom: 5.2 },
-    japan:      { id: "japan",      de: "Japan",      en: "Japan",      lat: 36.20,  lon: 138.25, zoom: 5.1 },
-    amazon:     { id: "amazon",     de: "Amazonas",   en: "Amazon",     lat: -3.45,  lon: -62.20, zoom: 4.6 }
+    alps:       { id: "alps",       de: "Alpen",      en: "Alps",       lat: 46.55,  lon: 9.85,   zoom: 5.8, isCountry: false },
+    indonesia:  { id: "indonesia",  de: "Indonesien", en: "Indonesia",  lat: -2.50,  lon: 118.00, zoom: 4.8, isCountry: true },
+    madagascar: { id: "madagascar", de: "Madagaskar", en: "Madagascar", lat: -19.00, lon: 46.70,  zoom: 5.2, isCountry: true },
+    japan:      { id: "japan",      de: "Japan",      en: "Japan",      lat: 36.20,  lon: 138.25, zoom: 5.1, isCountry: true },
+    amazon:     { id: "amazon",     de: "Amazonas",   en: "Amazon",     lat: -3.45,  lon: -62.20, zoom: 4.6, isCountry: false }
   };
 
   const I18N = {
@@ -34,19 +34,14 @@
       step1: "Ort wählen",
       step2: "Globus-Linse wechseln",
       step3: "Als 3D-Relief exportieren",
-      tagRelief: "3D-DRUCK-HUB · STL / 3MF",
-      descRelief: "Verwandelt jeden Ausschnitt, Datenraster, Vektoren & Farbzonen in druckfertige STL- & 3MF-Reliefs.",
-      tagDuality: "BIODIVERSITÄT · RELIEF",
-      descDuality: "Artenreichtum und Endemismus im direkten Kontrast zum physischen Relief der Erde.",
-      tagRail: "SCHIENENNETZ · ROUTING",
-      descRail: "Globales Schienennetz, A*-Routing, Länder-Fokus und Vektor-Prägung für 3D-Druck.",
-      tagOcean: "OZEANE · BELASTUNGS-ATLAS",
-      descOcean: "Meeresströmungen, Plastikwirbel, Schutz-Szenarien und Küstenzonen auf einem 3D-Relief-Globus.",
-      tagBio: "ARTENNETZ · LEBENSBAUM",
-      descBio: "400+ Arten, Nahrungsnetze, ökologische Kaskaden und interaktiver Stammbaum.",
-      tagMars: "PLANETEN · MOLA 3D-RELIEF",
-      descMars: "Hochauflösendes MOLA-Relief von Olympus Mons bis Hellas Planitia mit Paläo-Ozean.",
-      descPixel: "Interaktive Pixel-Simulation befindet sich in Entwicklung und wird separat freigeschaltet.",
+      descRelief: "3D-Druck-Studio · STL / 3MF — Ländergrenzen, Datenraster, Vektoren & Farbzonen direkt drucken.",
+      descDuality: "Biodiversität vs. Gelände — Artenreichtum und Endemismus im Kontrast zum physischen Relief.",
+      descRail: "Globales Schienennetz — A*-Routing, Länder-Fokus und 3D-Vektor-Prägung für den 3D-Druck.",
+      descOcean: "Ozean-Belastungs-Atlas — Plastikwirbel, Strömungen, Schutz-Szenarien und Küstenzonen.",
+      descBio: "400+ Arten & Kaskaden — Nahrungsnetze, Schlüsselarten und interaktiver Lebensbaum.",
+      descMars: "MOLA-Relief & Paläo-Ozean — Hochauflösendes 3D-Relief von Olympus Mons bis Hellas Planitia.",
+      descHydro: "Wasserkreislauf & Gezeiten",
+      descKora: "Expedition & Ozean-Simulation",
       openBtn: "Öffnen →",
       soonBtn: "Demnächst",
       footerNote: "Offene Daten, Kartografie & planetare Ökologie",
@@ -68,19 +63,14 @@
       step1: "Choose location",
       step2: "Switch globe lens",
       step3: "Export as 3D relief",
-      tagRelief: "3D PRINT HUB · STL / 3MF",
-      descRelief: "Turns any viewport, data grid, vector layer & color zones into watertight STL & 3MF reliefs.",
-      tagDuality: "BIODIVERSITY · RELIEF",
-      descDuality: "Species richness and endemism contrasted against physical terrain relief.",
-      tagRail: "RAIL NETWORK · ROUTING",
-      descRail: "Global rail network, A* routing, country focus, and raised 3D vector embossing.",
-      tagOcean: "OCEANS · POLLUTION ATLAS",
-      descOcean: "Ocean currents, plastic gyres, conservation scenarios, and coastal zones on a 3D relief globe.",
-      tagBio: "SPECIES WEB · TREE OF LIFE",
-      descBio: "400+ species, food webs, ecological cascades, and an interactive phylogenetic tree.",
-      tagMars: "PLANETARY · MOLA 3D RELIEF",
-      descMars: "High-resolution MOLA relief from Olympus Mons to Hellas Planitia with a live paleo-ocean.",
-      descPixel: "Interactive pixel simulation is currently in development and will unlock separately.",
+      descRelief: "3D Print Studio · STL / 3MF — Print country borders, data grids, vectors & color zones.",
+      descDuality: "Biodiversity vs. Terrain — Species richness and endemism contrasted against physical relief.",
+      descRail: "Global Rail Network — A* routing, country focus, and raised 3D vector embossing.",
+      descOcean: "Ocean Pollution Atlas — Plastic gyres, currents, mitigation scenarios, and coastal zones.",
+      descBio: "400+ Species & Cascades — Food webs, keystone species, and an interactive tree of life.",
+      descMars: "MOLA Relief & Paleo-Ocean — High-resolution 3D Mars relief from Olympus Mons to Hellas.",
+      descHydro: "Water Cycle & Tides",
+      descKora: "Expedition & Ocean Simulation",
       openBtn: "Open →",
       soonBtn: "Coming Soon",
       footerNote: "Open Data, Cartography & Planetary Ecology",
@@ -131,11 +121,12 @@
           lon: loc.lon,
           zoom: loc.zoom,
           regionName: name,
+          countryName: loc.isCountry ? name : "",
           planet: "earth"
         }, true);
       }
     } else {
-      const def = { lat: 46.55, lon: 10.50, zoom: 2.8, regionName: currentLang === "en" ? "Alps / Global" : "Alpen / Global" };
+      const def = { lat: 46.55, lon: 10.50, zoom: 2.8, regionName: currentLang === "en" ? "Alps / Global" : "Alpen / Global", countryName: "" };
       focusTarget = { lat: 24, lon: 15, active: false };
       pulseHeaderCoords(def.lat, def.lon, I18N[currentLang].globalDefault);
       if (persist && window.SpheriumState) {
@@ -394,8 +385,8 @@
   }
 
   Promise.all([
-    loadImg("./trainworld/assets/earth-topology.png"),
-    loadImg("./trainworld/assets/earth-water.png")
+    loadImg("./rail/assets/earth-topology.png"),
+    loadImg("./rail/assets/earth-water.png")
   ]).then(([topo, water]) => {
     const c = document.createElement("canvas");
     c.width = MAP_W; c.height = MAP_H;

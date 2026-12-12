@@ -12,6 +12,6 @@ node_modules/
 PixelGame (ausstehend)/
 
 # Large local raw assets (not needed for static GitHub Pages serving)
-kora/AssetsKora*/
-trainworld/data/raw/
-lebensbaum/*.pdf
+ocean/AssetsKora*/
+rail/data/raw/
+nexus/*.pdf

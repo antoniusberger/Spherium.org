@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de" data-module="lebensbaum">
+<html lang="de" data-module="nexus">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPHERIUM · Lebensbaum (Biosphäre OS)</title>
+  <title>SPHERIUM · Nexus — 400+ Arten &amp; Kaskaden</title>
 
   <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1329,13 +1329,14 @@
       .tree-legend { display: none; }
     }
 
-    /* SPHERIUM Unified Shell Harmonization */
+    /* SPHERIUM Single-Search & Unified Shell Harmonization */
     .brand-badge,
+    .top-center-bar .search-wrap,
     .top-right-controls .lang-switch {
       display: none !important;
     }
     .top-center-bar {
-      top: 100px !important;
+      top: 94px !important;
     }
     .top-right-controls {
       top: 68px !important;
@@ -1351,6 +1352,39 @@
     }
     @media (max-width: 1180px) {
       .bottom-bento { display: none !important; }
+    }
+    @media (max-width: 780px) {
+      .top-center-bar {
+        top: 132px !important;
+        left: 10px !important;
+        right: 10px !important;
+        width: calc(100vw - 20px) !important;
+        transform: none !important;
+      }
+      .filter-pills {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        justify-content: flex-start !important;
+        scrollbar-width: none;
+      }
+      .top-right-controls, .layer-pills, .bottom-bento { display: none !important; }
+      .nav-rail {
+        left: 10px !important;
+        top: auto !important;
+        bottom: 58px !important;
+        transform: none !important;
+        flex-direction: row !important;
+        padding: 4px !important;
+      }
+      .inspector-card {
+        top: auto !important;
+        bottom: 58px !important;
+        left: 10px !important;
+        right: 10px !important;
+        width: auto !important;
+        max-height: 44vh !important;
+        overflow-y: auto !important;
+      }
     }
   </style>
 </head>
@@ -6964,9 +6998,10 @@
               lon >= west - dLon * 0.25 && lon <= east + dLon * 0.25;
 
             // Collect species connection arcs intersecting current region
+            const allLinks = (Engine && Engine.links) || (Data && Data.links) || [];
             const vectors = [];
-            for (let i = 0; i < links.length && vectors.length < 400; i++) {
-              const l = links[i];
+            for (let i = 0; i < allLinks.length && vectors.length < 400; i++) {
+              const l = allLinks[i];
               const s = speciesMap.get(l.source);
               const t = speciesMap.get(l.target);
               if (!s || !t) continue;
@@ -6978,7 +7013,7 @@
                 const u = k / steps;
                 pts.push([s.lon + (t.lon - s.lon) * u, s.lat + (t.lat - s.lat) * u]);
               }
-              vectors.push({ cls, weight: l.strength || 1.0, pts });
+              vectors.push({ cls, weight: l.weight || l.strength || 1.0, pts });
             }
 
             // Build 64x64 habitat density + biome colorZones raster
@@ -7002,7 +7037,7 @@
                   const contrib = Math.exp(-(dist * dist) / (2 * rad * rad));
                   if (contrib > bestV) {
                     bestV = contrib;
-                    if (contrib > 0.14) bestZone = biomeIdx[hab.biome] || 2;
+                    if (contrib > 0.14) bestZone = biomeIdx[hab.biome || hab.category] || 2;
                   }
                 }
                 gridData[r * GW + c] = Math.min(1, bestV);
@@ -7010,16 +7045,19 @@
               }
             }
 
+            const curSaved = window.SpheriumState.getCurrentView();
+            const countryName = uiState.activeCountryName || curSaved.countryName || '';
             const nearestHab = localHabs[0];
-            const regionName = nearestHab
-              ? (I18n.getLang() === 'en' ? (nearestHab.nameEn || nearestHab.name) : nearestHab.name)
-              : (window.SpheriumState.getCurrentView().regionName || window.SpheriumState.formatCoords(cam.lat, cam.lon));
+            const regionName = countryName || (nearestHab
+              ? I18n.nameOf(nearestHab)
+              : (curSaved.regionName || window.SpheriumState.formatCoords(cam.lat, cam.lon)));
 
             window.SpheriumBridge.sendToRelief({
-              origin: 'lebensbaum',
-              moduleTitle: 'Lebensbaum',
+              origin: 'nexus',
+              moduleTitle: 'Nexus',
               accentColor: '#E87A54',
               regionName,
+              countryName,
               lat: cam.lat,
               lon: cam.lon,
               zoom: cam.zoom,
@@ -7046,16 +7084,73 @@
             });
           };
 
+          uiState.activeCountryName = (window.SpheriumState.getInitialView({ module: 'nexus' }).countryName) || '';
           window.SpheriumShell.mount({
-            module: 'lebensbaum',
-            title: 'LEBENSBAUM',
+            module: 'nexus',
+            title: 'NEXUS',
             metricLabel: 'ARTENNETZ',
             initialMetric: `${species.length} Arten`,
+            searchPlaceholder: I18n.getLang() === 'en' ? 'Search species, habitat, country or place…' : 'Art, Habitat, Land oder Ort suchen…',
+            customSearch: (q) => {
+              const ql = q.trim().toLowerCase();
+              if (!ql) return [];
+              const spHits = [];
+              for (let i = 0; i < species.length; i++) {
+                const sp = species[i];
+                const de = (sp.nameDe || '').toLowerCase();
+                const en = (sp.nameEn || '').toLowerCase();
+                const sci = (sp.sci || '').toLowerCase();
+                if (de.includes(ql) || en.includes(ql) || sci.includes(ql)) {
+                  const score = (de === ql || en === ql) ? 0 : (de.startsWith(ql) || en.startsWith(ql) ? 1 : 2);
+                  spHits.push({ sp, score });
+                }
+              }
+              spHits.sort((a, b) => a.score - b.score);
+              const out = [];
+              for (let i = 0; i < spHits.length && out.length < 4; i++) {
+                const sp = spHits[i].sp;
+                out.push({
+                  name: I18n.nameOf(sp),
+                  sub: sp.sci || (I18n.getLang() === 'en' ? 'Species' : 'Art'),
+                  lat: sp.lat, lon: sp.lon,
+                  onSelect: () => {
+                    selectSpecies(sp.id);
+                    if (Globe.setFocusSpot) Globe.setFocusSpot(sp.lat, sp.lon);
+                  }
+                });
+              }
+              const habHits = [];
+              for (let i = 0; i < habitats.length; i++) {
+                const h = habitats[i];
+                const de = (h.nameDe || '').toLowerCase();
+                const en = (h.nameEn || '').toLowerCase();
+                const reg = (h.region || '').toLowerCase();
+                if (de.includes(ql) || en.includes(ql) || reg.includes(ql)) {
+                  const score = (de === ql || en === ql) ? 0 : (de.startsWith(ql) || en.startsWith(ql) ? 1 : 2);
+                  habHits.push({ h, score });
+                }
+              }
+              habHits.sort((a, b) => a.score - b.score);
+              for (let i = 0; i < habHits.length && out.length < 7; i++) {
+                const h = habHits[i].h;
+                out.push({
+                  name: I18n.nameOf(h),
+                  sub: h.region ? `Habitat · ${h.region}` : 'Habitat',
+                  lat: h.lat, lon: h.lon,
+                  onSelect: () => {
+                    selectHabitat(h.id);
+                    if (Globe.setFocusSpot) Globe.setFocusSpot(h.lat, h.lon);
+                  }
+                });
+              }
+              return out;
+            },
             onSendToRelief: sendLebensbaumToRelief
           });
 
           window.addEventListener('spherium:flyto', (e) => {
             if (!e.detail) return;
+            uiState.activeCountryName = e.detail.countryName || '';
             const b = Globe.CAM_BOUNDS;
             const dist = window.SpheriumState.zoomToDistance(e.detail.zoom || 5.0, b.minDist, b.maxDist, b.defaultDist);
             Globe.flyTo(e.detail.lat, e.detail.lon, dist);

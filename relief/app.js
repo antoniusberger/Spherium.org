@@ -2607,8 +2607,8 @@
     // Mount unified SPHERIUM top-left animated dropdown + bottom-left module switcher dock
     if (global.SpheriumShell) {
       global.SpheriumShell.mount({
-        module: 'geo-relief-studio',
-        title: 'GEO-RELIEF',
+        module: 'relief',
+        title: 'RELIEF',
         showBrand: true,
         showSearch: false,
         showTopRight: false,
@@ -2661,17 +2661,18 @@
       map.invalidateSize();
 
       const incomingHandoff = global.SpheriumBridge ? global.SpheriumBridge.receiveReliefHandoff() : null;
-      const initView = global.SpheriumState ? global.SpheriumState.getInitialView({ module: 'geo-relief-studio' }) : null;
+      const initView = global.SpheriumState ? global.SpheriumState.getInitialView({ module: 'relief' }) : null;
 
       if (incomingHandoff) {
         state.handoff = incomingHandoff;
         state.reliefMode = incomingHandoff.reliefMode || 'dem';
-        state.placeName = incomingHandoff.regionName || incomingHandoff.moduleTitle || 'SPHERIUM';
+        state.placeName = incomingHandoff.countryName || incomingHandoff.regionName || incomingHandoff.moduleTitle || 'SPHERIUM';
         if (incomingHandoff.planet === 'mars' || incomingHandoff.reliefMode === 'data') {
           state.seaCut = false;
         }
         const spanKm = Math.max(18, Math.min(2800, incomingHandoff.spanKm || 650));
-        state.bounds = GT.buildBoundsFromCenter(incomingHandoff.lat, incomingHandoff.lon, spanKm, 1.5);
+        const fallbackBounds = GT.buildBoundsFromCenter(incomingHandoff.lat, incomingHandoff.lon, spanKm, 1.5);
+        state.bounds = fallbackBounds;
         setWorkspace(incomingHandoff.planet === 'mars' ? 'relief' : 'split', { lat: incomingHandoff.lat, lon: incomingHandoff.lon });
         map.fitBounds(
           [[state.bounds.south, state.bounds.west], [state.bounds.north, state.bounds.east]],
@@ -2680,8 +2681,44 @@
         updateHandoffBadge();
         syncReliefModeUI();
         syncControlValuesFromState();
+
+        // Automatically render with Country Border (Ländergrenze) when a country was selected!
+        if (incomingHandoff.planet !== 'mars' && Array.isArray(incomingHandoff.countryRings) && incomingHandoff.countryRings.length > 0) {
+          const geojson = {
+            type: 'MultiPolygon',
+            coordinates: incomingHandoff.countryRings.map((ring) => [ring])
+          };
+          const extracted = GT.extractCleanPolygons(geojson);
+          if (extracted) {
+            state.selectionMode = 'country';
+            applyCountryPolygon(extracted, state.placeName, false);
+            return;
+          }
+        }
+        if (incomingHandoff.planet !== 'mars' && incomingHandoff.countryName) {
+          state.selectionMode = 'country';
+          syncSelectionUI();
+          fetchBoundaryByQuery(incomingHandoff.countryName, fallbackBounds, incomingHandoff.countryName);
+          return;
+        }
+
         syncSelectionUI();
         fetchElevationAndBuild();
+      } else if (initView && initView.countryName) {
+        const spanKm = Math.max(18, Math.min(2800, global.SpheriumState.zoomToSpanKm(initView.zoom)));
+        const fallbackBounds = GT.buildBoundsFromCenter(initView.lat, initView.lon, spanKm, 1.5);
+        state.placeName = initView.countryName;
+        state.bounds = fallbackBounds;
+        state.selectionMode = 'country';
+        setWorkspace('split', { lat: initView.lat, lon: initView.lon });
+        map.fitBounds(
+          [[state.bounds.south, state.bounds.west], [state.bounds.north, state.bounds.east]],
+          { padding: [46, 46], animate: false }
+        );
+        syncReliefModeUI();
+        syncControlValuesFromState();
+        syncSelectionUI();
+        fetchBoundaryByQuery(initView.countryName, fallbackBounds, initView.countryName);
       } else if (initView && initView.fromUrl) {
         const spanKm = Math.max(18, Math.min(2800, global.SpheriumState.zoomToSpanKm(initView.zoom)));
         state.placeName = initView.regionName || global.SpheriumState.formatCoords(initView.lat, initView.lon);

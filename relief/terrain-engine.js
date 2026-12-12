@@ -1276,22 +1276,35 @@
       return zones[y * gw + x] || 0;
     }
 
-    // Mode 2: Daten-Relief (Z-Achse aus übergebenem gridData)
+    // Mode 2: Daten-Relief (Z-Achse aus übergebenem gridData mit automatischer Kontrast-Streckung)
     if (reliefMode === 'data' && handoff && Array.isArray(handoff.gridData) && handoff.gridData.length >= 4) {
       const gw = handoff.gridWidth || Math.round(Math.sqrt(handoff.gridData.length));
       const gh = handoff.gridHeight || Math.round(handoff.gridData.length / gw);
-      const dataPeakMm = Math.max(6, Math.min(36, 13.5 * Math.max(0.6, (opts.zExag || 2.0) * 0.55)));
-      maxTotalHeightMm = floorBaseMm;
+      const dataPeakMm = Math.max(8, Math.min(36, 15.0 * Math.max(0.65, (opts.zExag || 2.0) * 0.55)));
+      const sampled = new Float32Array(nx * ny);
+      let minV = Infinity, maxV = -Infinity;
       for (let r = 0; r < ny; r++) {
         const v = ny > 1 ? r / (ny - 1) : 0;
         for (let c = 0; c < nx; c++) {
           const i = r * nx + c;
           const u = nx > 1 ? c / (nx - 1) : 0;
           const val = sampleHandoffGrid(handoff.gridData, gw, gh, u, v);
-          zMm[i] = floorBaseMm + val * dataPeakMm;
-          normGray[i] = Math.round(Math.max(0, Math.min(255, val * 255)));
-          if (vertActive[i] && zMm[i] > maxTotalHeightMm) maxTotalHeightMm = zMm[i];
+          sampled[i] = val;
+          if (vertActive[i]) {
+            if (val < minV) minV = val;
+            if (val > maxV) maxV = val;
+          }
         }
+      }
+      const vSpan = maxV - minV > 0.04 ? (maxV - minV) : 1.0;
+      maxTotalHeightMm = floorBaseMm;
+      for (let i = 0; i < nx * ny; i++) {
+        const stretched = Math.max(0, Math.min(1, (sampled[i] - (vSpan < 1 ? minV : 0)) / vSpan));
+        const demHint = (handoff.planet !== 'mars') ? (normGray[i] / 255) * 0.22 : 0;
+        const combined = Math.max(0, Math.min(1, stretched * 0.84 + demHint));
+        zMm[i] = floorBaseMm + combined * dataPeakMm;
+        normGray[i] = Math.round(combined * 255);
+        if (vertActive[i] && zMm[i] > maxTotalHeightMm) maxTotalHeightMm = zMm[i];
       }
     }
 

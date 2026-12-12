@@ -993,28 +993,62 @@ body {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 780px) {
   .page-shell {
-    padding: 16px 16px 32px;
+    padding: 14px 12px 28px;
   }
   .topbar {
     flex-wrap: wrap;
+    gap: 10px;
   }
-  .filter-bar {
+  .header-coords-pill {
     order: 3;
     width: 100%;
     justify-content: center;
+    min-height: 36px;
+    font-size: 0.72rem;
   }
-  .filter-pill {
-    min-height: 40px;
-    padding: 0 11px;
-    font-size: 0.78rem;
+  .topbar-actions {
+    gap: 6px;
+  }
+  .filter-bar {
+    display: none;
   }
   .nav-meta-link {
     display: none;
   }
-  .mobile-hint {
-    display: inline-block;
+  .hero {
+    margin: 20px auto 16px;
+  }
+  .start-loc-bar {
+    width: 100%;
+    border-radius: 18px;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .start-loc-pills {
+    width: 100%;
+    justify-content: center;
+  }
+  .loc-pill {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 0.76rem;
+  }
+  .process-strip {
+    width: 100%;
+    border-radius: 14px;
+    padding: 8px 12px;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .proc-step {
+    font-size: 0.72rem;
+  }
+  .stage--globe {
+    height: 205px;
+    min-height: 205px;
+    flex: 0 0 205px;
   }
   .card,
   .card--third,
@@ -1022,7 +1056,7 @@ body {
   .bento-grid[data-active-filter="bio"] .card--third,
   .bento-grid[data-active-filter="geo"] .card--third {
     grid-column: span 6;
-    min-height: 320px;
+    min-height: 300px;
   }
   .footer {
     flex-direction: column;

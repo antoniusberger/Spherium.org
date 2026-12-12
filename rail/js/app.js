@@ -549,6 +549,14 @@
     const c = STATE.countryLookup[iso];
     if (c) {
       TW.focusCameraOn(c.lon, c.lat, 1.66);
+      if (window.SpheriumState) {
+        window.SpheriumState.saveView({
+          lat: c.lat, lon: c.lon, zoom: 5.5,
+          regionName: countryName(c),
+          countryName: countryName(c),
+          planet: 'earth'
+        }, true);
+      }
     } else if (rings && rings[0] && rings[0].length) {
       const p = rings[0][Math.floor(rings[0].length / 2)];
       TW.focusCameraOn(p[0], p[1], 1.72);
@@ -666,11 +674,20 @@
   }
 
   function closeInspector() {
+    const hadCountry = Boolean(STATE.selectedCountryIso);
     STATE.selectedCountryIso = null;
     STATE.selectedTrack = null;
     document.getElementById('inspector').classList.add('hidden');
     TW.clearCountryHighlight();
     TW.clearTrackHighlight();
+    if (window.SpheriumState) {
+      window.SpheriumState.saveView({ countryName: '' });
+    }
+    // Smoothly animate camera back out to full globe view when closing country info panel
+    if (hadCountry && TW.getCameraState && TW.CAM_BOUNDS) {
+      const cam = TW.getCameraState();
+      TW.focusCameraOn(cam.lon, Math.max(-42, Math.min(42, cam.lat * 0.55)), TW.CAM_BOUNDS.defaultDist);
+    }
     renderCountryList();
   }
 
@@ -1230,16 +1247,21 @@
       vectors.unshift({ cls: 0, weight: 1.5, pts: STATE.lastRoute.pathLonLat });
     }
 
-    const activeCountry = STATE.selectedCountryIso && STATE.countryLookup[STATE.selectedCountryIso]
-      ? countryName(STATE.countryLookup[STATE.selectedCountryIso])
-      : '';
+    const activeCountryObj = STATE.selectedCountryIso ? STATE.countryLookup[STATE.selectedCountryIso] : null;
+    const activeCountry = activeCountryObj ? countryName(activeCountryObj) : '';
+    const activeCountryRings = (STATE.selectedCountryIso && STATE.meta && STATE.meta.countryPolys)
+      ? STATE.meta.countryPolys[STATE.selectedCountryIso]
+      : null;
     const regionName = activeCountry || window.SpheriumState.getCurrentView().regionName || window.SpheriumState.formatCoords(cam.lat, cam.lon);
 
     window.SpheriumBridge.sendToRelief({
-      origin: 'trainworld',
-      moduleTitle: 'TrainWorld',
+      origin: 'rail',
+      moduleTitle: 'Rail',
       accentColor: '#C84B31',
       regionName,
+      countryName: activeCountry,
+      countryIso: STATE.selectedCountryIso || '',
+      countryRings: activeCountryRings,
       lat: cam.lat,
       lon: cam.lon,
       zoom: cam.zoom,
@@ -1258,12 +1280,63 @@
     if (!window.SpheriumShell || !window.SpheriumState) return;
     const totalKm = STATE.meta && STATE.meta.global ? fmtShortKm(STATE.meta.global.total_km) : '1.3M km';
     window.SpheriumShell.mount({
-      module: 'trainworld',
-      title: 'TRAINWORLD',
+      module: 'rail',
+      title: 'RAIL',
       metricLabel: 'SCHIENENNETZ',
       initialMetric: totalKm,
+      searchPlaceholder: STATE.lang === 'en' ? 'Search country, station or train…' : 'Land, Bahnhof oder Zug suchen…',
+      customSearch: (q) => {
+        const ql = q.trim().toLowerCase();
+        if (!ql || !STATE.meta) return [];
+        const out = [];
+        STATE.meta.countries.forEach((c) => {
+          if (out.length < 4 && (c.name_de.toLowerCase().includes(ql) || c.name_en.toLowerCase().includes(ql))) {
+            out.push({
+              name: countryName(c),
+              sub: t('typeCountry'),
+              lat: c.lat, lon: c.lon,
+              isCountry: true,
+              countryName: countryName(c),
+              onSelect: () => selectCountryByIso(c.iso)
+            });
+          }
+        });
+        searchStations(ql).slice(0, 3).forEach((s) => {
+          out.push({
+            name: s.name,
+            sub: `${t('typeStation')} · ${s.country}`,
+            lat: s.lat, lon: s.lon,
+            onSelect: () => {
+              TW.setAutoRotate(false);
+              TW.focusCameraOn(s.lon, s.lat, 1.58);
+              setView('route');
+              setEndpoint('A', s);
+            }
+          });
+        });
+        if (TW.searchVehiclesAndMans) {
+          TW.searchVehiclesAndMans(ql, 3).forEach((v) => {
+            out.push({
+              name: v.label,
+              sub: v.sub,
+              onSelect: () => {
+                if (v.kind === 'man') TW.openFleetFilteredByMan(v.data.name);
+                else if (v.kind === 'vehicle') TW.openVehicleDetail(v.data.id);
+              }
+            });
+          });
+        }
+        return out;
+      },
       onSendToRelief: sendTrainWorldToRelief
     });
+
+    // If opened with a country parameter from Landingpage or another module, focus it cleanly
+    const initV = window.SpheriumState.getInitialView({ module: 'rail' });
+    if (initV && initV.countryName) {
+      const c = findCountryByQuery(initV.countryName);
+      if (c) setTimeout(() => selectCountryByIso(c.iso), 260);
+    }
 
     window.addEventListener('spherium:flyto', (e) => {
       if (!e.detail) return;

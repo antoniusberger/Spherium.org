@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de" data-module="kora">
+<html lang="de" data-module="ocean">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPHERIUM · Project Kora — 3D Ozean-Belastungs-Atlas</title>
+  <title>SPHERIUM · Ocean — Ozean-Belastungs-Atlas</title>
   <meta name="description" content="Interaktiver 3D-Relief-Globus zu globaler Meeresverschmutzung, Plastikwirbeln, Strömungen und Schutz-Szenarien." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -242,13 +242,13 @@
     }
   </style>
 </head>
-<body data-module="kora">
+<body data-module="ocean">
   <canvas id="kora-canvas" aria-label="SPHERIUM Project Kora 3D Ocean Pollution Relief Globe"></canvas>
 
   <!-- Left Controls & Scenario Panel -->
   <aside class="sph-glass kora-panel" aria-label="Ozean-Atlas Steuerung">
     <div>
-      <div class="kicker" data-i18n="kicker">EXPEDITION KORA · 3D RELIEF-ATLAS</div>
+      <div class="kicker" data-i18n="kicker">SPHERIUM OCEAN · 3D RELIEF-ATLAS</div>
       <div class="panel-title" data-i18n="panelTitle">Meeresbelastung &amp; Szenarien</div>
     </div>
 
@@ -337,7 +337,7 @@
 
     const I18N = {
       de: {
-        kicker: 'EXPEDITION KORA · 3D RELIEF-ATLAS',
+        kicker: 'SPHERIUM OCEAN · 3D RELIEF-ATLAS',
         panelTitle: 'Meeresbelastung & Szenarien',
         lTotal: 'Gesamt-Belastung',
         lPlastic: 'Plastikwirbel',
@@ -360,7 +360,7 @@
         globalDesc: 'Wähle einen Hotspot, klicke auf den Globus oder suche eine Region, um Belastung, Quellen und Schutzpotenzial zu analysieren.'
       },
       en: {
-        kicker: 'EXPEDITION KORA · 3D RELIEF ATLAS',
+        kicker: 'SPHERIUM OCEAN · 3D RELIEF ATLAS',
         panelTitle: 'Marine Pollution & Scenarios',
         lTotal: 'Combined Burden',
         lPlastic: 'Plastic Gyres',
@@ -726,8 +726,8 @@
     async function loadEarthRelief() {
       try {
         const [topo, water] = await Promise.all([
-          loadImg('../trainworld/assets/earth-topology.png'),
-          loadImg('../trainworld/assets/earth-water.png')
+          loadImg('../rail/assets/earth-topology.png'),
+          loadImg('../rail/assets/earth-water.png')
         ]);
         const c = document.createElement('canvas');
         c.width = TEX_W; c.height = TEX_H;
@@ -1037,15 +1037,18 @@
         }
       }
 
-      const regionName = state.activeZone
+      const curSaved = window.SpheriumState.getCurrentView();
+      const countryName = state.activeCountryName || curSaved.countryName || '';
+      const regionName = countryName || (state.activeZone
         ? (state.lang === 'en' ? state.activeZone.nameEn : state.activeZone.nameDe)
-        : (window.SpheriumState.getCurrentView().regionName || window.SpheriumState.formatCoords(ll.lat, ll.lon));
+        : (curSaved.regionName || window.SpheriumState.formatCoords(ll.lat, ll.lon)));
 
       window.SpheriumBridge.sendToRelief({
-        origin: 'kora',
-        moduleTitle: 'Project Kora',
+        origin: 'ocean',
+        moduleTitle: 'Ocean',
         accentColor: '#06B6D4',
         regionName,
+        countryName,
         lat: ll.lat,
         lon: ll.lon,
         zoom,
@@ -1067,9 +1070,10 @@
       });
     }
 
+    state.activeCountryName = initView.countryName || '';
     const sphShell = window.SpheriumShell ? window.SpheriumShell.mount({
-      module: 'kora',
-      title: 'PROJECT KORA',
+      module: 'ocean',
+      title: 'OCEAN',
       metricLabel: 'OZEAN-INDEX',
       initialMetric: 'LIVE',
       searchLandmarks: ZONES.map((z) => ({ name: state.lang === 'en' ? z.nameEn : z.nameDe, alt: z.nameDe + ' ' + z.nameEn, lat: z.lat, lon: z.lon, zoom: z.zoom })),
@@ -1093,6 +1097,7 @@
 
     window.addEventListener('spherium:flyto', (e) => {
       if (!e.detail) return;
+      state.activeCountryName = e.detail.countryName || '';
       const matched = ZONES.find((z) => angularDistDeg(z.lat, z.lon, e.detail.lat, e.detail.lon) < 16);
       if (matched) {
         focusZone(matched);

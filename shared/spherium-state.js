@@ -1,6 +1,11 @@
 /* ============================================================================
  * SPHERIUM · Shared State, Viewport/Language Sync & Unified Shell HUD
  * (shared/spherium-state.js)
+ * Subdomain Nomenclature:
+ *   relief.spherium.org — Relief   | bios.spherium.org  — Duality
+ *   rail.spherium.org   — Rail     | ocean.spherium.org — Ocean
+ *   nexus.spherium.org  — Nexus    | mars.spherium.org  — Mars
+ *   (later: hydro.spherium.org — Hydro, kora.spherium.org — Kora)
  * ============================================================================ */
 (function (global) {
   'use strict';
@@ -10,83 +15,72 @@
   const LANG_KEY = 'spherium-lang';
 
   const MODULES = [
-    { slug: 'duality',           name: 'Duality',           short: 'Duality',    color: '#10B981', rgb: '16, 185, 129',  planet: 'earth', subDe: 'Biodiversität vs. Relief',       subEn: 'Biodiversity vs. Relief' },
-    { slug: 'trainworld',        name: 'TrainWorld',        short: 'TrainWorld', color: '#C84B31', rgb: '200, 75, 49',   planet: 'earth', subDe: 'Globales Schienennetz',          subEn: 'Global Rail Network' },
-    { slug: 'kora',              name: 'Project Kora',      short: 'Kora',       color: '#06B6D4', rgb: '6, 182, 212',   planet: 'earth', subDe: 'Ozean-Belastungs-Atlas',         subEn: 'Ocean Pollution Atlas' },
-    { slug: 'lebensbaum',        name: 'Lebensbaum',        short: 'Lebensbaum', color: '#E87A54', rgb: '232, 122, 84',  planet: 'earth', subDe: '400+ Arten & Kaskaden',          subEn: '400+ Species & Cascades' },
-    { slug: 'mars',              name: 'Mars',              short: 'Mars',       color: '#D97706', rgb: '217, 119, 6',   planet: 'mars',  subDe: 'MOLA-Relief & Paläo-Ozean',      subEn: 'MOLA Relief & Paleo-Ocean' },
-    { slug: 'geo-relief-studio', name: 'Geo-Relief Studio', short: 'Relief',     color: '#94A3B8', rgb: '148, 163, 184', planet: 'earth', subDe: '3D-Druck-Hub (STL / 3MF)',       subEn: '3D Print Hub (STL / 3MF)' }
+    { slug: 'bios',   domain: 'bios.spherium.org',   name: 'Duality', short: 'Duality', color: '#10B981', rgb: '16, 185, 129',  planet: 'earth', subDe: 'Biodiversität vs. Gelände',  subEn: 'Biodiversity vs. Terrain' },
+    { slug: 'rail',   domain: 'rail.spherium.org',   name: 'Rail',    short: 'Rail',    color: '#C84B31', rgb: '200, 75, 49',   planet: 'earth', subDe: 'Globales Schienennetz',      subEn: 'Global Rail Network' },
+    { slug: 'ocean',  domain: 'ocean.spherium.org',  name: 'Ocean',   short: 'Ocean',   color: '#06B6D4', rgb: '6, 182, 212',   planet: 'earth', subDe: 'Ozean-Belastungs-Atlas',     subEn: 'Ocean Pollution Atlas' },
+    { slug: 'nexus',  domain: 'nexus.spherium.org',  name: 'Nexus',   short: 'Nexus',   color: '#E87A54', rgb: '232, 122, 84',  planet: 'earth', subDe: '400+ Arten & Kaskaden',      subEn: '400+ Species & Cascades' },
+    { slug: 'mars',   domain: 'mars.spherium.org',   name: 'Mars',    short: 'Mars',    color: '#D97706', rgb: '217, 119, 6',   planet: 'mars',  subDe: 'MOLA-Relief & Paläo-Ozean',  subEn: 'MOLA Relief & Paleo-Ocean' },
+    { slug: 'relief', domain: 'relief.spherium.org', name: 'Relief',  short: 'Relief',  color: '#94A3B8', rgb: '148, 163, 184', planet: 'earth', subDe: '3D-Druck-Studio · STL / 3MF', subEn: '3D Print Studio · STL / 3MF' }
   ];
 
+  const UPCOMING_MODULES = [
+    { slug: 'hydro', domain: 'hydro.spherium.org', name: 'Hydro', color: '#38BDF8', rgb: '56, 189, 248', subDe: 'Wasserkreislauf & Gezeiten', subEn: 'Water Cycle & Tides' },
+    { slug: 'kora',  domain: 'kora.spherium.org',  name: 'Kora',  color: '#2DD4BF', rgb: '45, 212, 191', subDe: 'Expedition & Ozean-Simulation', subEn: 'Expedition & Ocean Simulation' }
+  ];
+
+  const LEGACY_SLUG_MAP = {
+    duality: 'bios',
+    trainworld: 'rail',
+    kora: 'ocean',
+    lebensbaum: 'nexus',
+    'geo-relief-studio': 'relief'
+  };
+
+  function normalizeSlug(slug) {
+    return LEGACY_SLUG_MAP[slug] || slug;
+  }
+
   const EARTH_PRESETS = [
-    { id: 'indonesia',  de: 'Indonesien', en: 'Indonesia',  lat: -2.50,  lon: 118.00, zoom: 4.8, spanKm: 1850 },
-    { id: 'alps',       de: 'Alpen',      en: 'Alps',       lat: 46.55,  lon: 9.85,   zoom: 5.8, spanKm: 420  },
-    { id: 'amazon',     de: 'Amazonas',   en: 'Amazon',     lat: -3.45,  lon: -62.20, zoom: 4.6, spanKm: 1650 },
-    { id: 'madagascar', de: 'Madagaskar', en: 'Madagascar', lat: -19.00, lon: 46.70,  zoom: 5.2, spanKm: 1100 },
-    { id: 'japan',      de: 'Japan',      en: 'Japan',      lat: 36.20,  lon: 138.25, zoom: 5.1, spanKm: 1150 }
+    { id: 'indonesia',  de: 'Indonesien', en: 'Indonesia',  lat: -2.50,  lon: 118.00, zoom: 4.8, spanKm: 1850, isCountry: true },
+    { id: 'alps',       de: 'Alpen',      en: 'Alps',       lat: 46.55,  lon: 9.85,   zoom: 5.8, spanKm: 420,  isCountry: false },
+    { id: 'amazon',     de: 'Amazonas',   en: 'Amazon',     lat: -3.45,  lon: -62.20, zoom: 4.6, spanKm: 1650, isCountry: false },
+    { id: 'madagascar', de: 'Madagaskar', en: 'Madagascar', lat: -19.00, lon: 46.70,  zoom: 5.2, spanKm: 1100, isCountry: true },
+    { id: 'japan',      de: 'Japan',      en: 'Japan',      lat: 36.20,  lon: 138.25, zoom: 5.1, spanKm: 1150, isCountry: true }
   ];
 
   const MARS_PRESETS = [
-    { id: 'olympus',  de: 'Olympus Mons',     en: 'Olympus Mons',     lat: 18.65,  lon: -133.80, zoom: 5.2, spanKm: 920  },
-    { id: 'valles',   de: 'Valles Marineris', en: 'Valles Marineris', lat: -13.90, lon: -59.20,  zoom: 4.5, spanKm: 1900 },
-    { id: 'jezero',   de: 'Jezero',           en: 'Jezero',           lat: 18.38,  lon: 77.58,   zoom: 6.0, spanKm: 320  },
-    { id: 'hellas',   de: 'Hellas Planitia',  en: 'Hellas Planitia',  lat: -42.40, lon: 70.50,   zoom: 4.4, spanKm: 2100 },
-    { id: 'elysium',  de: 'Elysium Mons',     en: 'Elysium Mons',     lat: 25.02,  lon: 147.21,  zoom: 5.2, spanKm: 960  }
+    { id: 'olympus', de: 'Olympus Mons',     en: 'Olympus Mons',     lat: 18.65,  lon: -133.80, zoom: 5.2, spanKm: 920 },
+    { id: 'valles',  de: 'Valles Marineris', en: 'Valles Marineris', lat: -13.90, lon: -59.20,  zoom: 4.5, spanKm: 1900 },
+    { id: 'jezero',  de: 'Jezero',           en: 'Jezero',           lat: 18.38,  lon: 77.58,   zoom: 6.0, spanKm: 320 },
+    { id: 'hellas',  de: 'Hellas Planitia',  en: 'Hellas Planitia',  lat: -42.40, lon: 70.50,   zoom: 4.4, spanKm: 2100 },
+    { id: 'elysium', de: 'Elysium Mons',     en: 'Elysium Mons',     lat: 25.02,  lon: 147.21,  zoom: 5.2, spanKm: 960 }
   ];
 
   const DEFAULT_EARTH_VIEW = {
-    lat: 46.55,
-    lon: 10.50,
-    zoom: 2.8,
-    pitch: 0,
-    bearing: 0,
-    regionName: 'Europa / Alpen',
-    planet: 'earth'
+    lat: 46.55, lon: 10.50, zoom: 2.8, pitch: 0, bearing: 0, regionName: 'Alpen', countryName: '', planet: 'earth'
   };
-
   const DEFAULT_MARS_VIEW = {
-    lat: -8.0,
-    lon: -88.0,
-    zoom: 2.8,
-    pitch: 0,
-    bearing: 0,
-    regionName: 'Tharsis & Valles Marineris',
-    planet: 'mars'
+    lat: -8.0, lon: -88.0, zoom: 2.8, pitch: 0, bearing: 0, regionName: 'Tharsis & Valles Marineris', countryName: '', planet: 'mars'
   };
 
-  function clamp(v, lo, hi) {
-    return Math.max(lo, Math.min(hi, v));
-  }
-
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function normalizeLon(lon) {
     let x = ((lon + 180) % 360 + 360) % 360 - 180;
     return x === -180 ? 180 : x;
   }
-
-  function safeNum(val, fallback) {
-    const n = Number(val);
-    return Number.isFinite(n) ? n : fallback;
-  }
+  function safeNum(val, fallback) { const n = Number(val); return Number.isFinite(n) ? n : fallback; }
 
   function readStorageJson(key) {
-    try {
-      const raw = global.localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : null;
-    } catch (_) {
-      return null;
-    }
+    try { const raw = global.localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
   }
-
   function writeStorageJson(key, obj) {
-    try {
-      global.localStorage.setItem(key, JSON.stringify(obj));
-    } catch (_) {}
+    try { global.localStorage.setItem(key, JSON.stringify(obj)); } catch (_) {}
   }
 
   function detectCurrentModule() {
     const attr = document.documentElement.getAttribute('data-module') ||
                  (document.body && document.body.getAttribute('data-module'));
-    if (attr) return attr;
+    if (attr) return normalizeSlug(attr);
     const p = (global.location && global.location.pathname || '').toLowerCase();
     for (const m of MODULES) {
       if (p.includes('/' + m.slug + '/') || p.endsWith('/' + m.slug)) return m.slug;
@@ -94,125 +88,91 @@
     return 'home';
   }
 
-  function isRootPage() {
-    return detectCurrentModule() === 'home';
-  }
-
+  function isRootPage() { return detectCurrentModule() === 'home'; }
   function getModuleUrlPrefix(targetSlug) {
-    if (isRootPage()) {
-      return targetSlug === 'home' ? './index.html' : './' + targetSlug + '/';
-    }
-    return targetSlug === 'home' ? '../index.html' : '../' + targetSlug + '/';
+    const slug = normalizeSlug(targetSlug);
+    if (isRootPage()) return slug === 'home' ? './index.html' : './' + slug + '/';
+    return slug === 'home' ? '../index.html' : '../' + slug + '/';
   }
 
-  // Standard logarithmic zoom <-> camera distance mapping across all globes
-  // zoom = 2.8 corresponds to default framing (~78% viewport height)
   function zoomToDistance(zoom, minDist, maxDist, defaultDist) {
     const z = clamp(safeNum(zoom, 2.8), 1.0, 12.0);
     const refDist = defaultDist || ((minDist + maxDist) * 0.5);
-    const t = (z - 2.8) / 5.2; // positive = zoom in, negative = zoom out
-    const dist = refDist * Math.pow(0.55, t);
-    return clamp(dist, minDist, maxDist);
+    const t = (z - 2.8) / 5.2;
+    return clamp(refDist * Math.pow(0.55, t), minDist, maxDist);
   }
-
   function distanceToZoom(dist, minDist, maxDist, defaultDist) {
     const refDist = defaultDist || ((minDist + maxDist) * 0.5);
     const safeD = clamp(safeNum(dist, refDist), minDist * 0.5, maxDist * 1.5);
-    const t = Math.log(safeD / refDist) / Math.log(0.55);
-    return clamp(2.8 + t * 5.2, 1.0, 12.0);
+    return clamp(2.8 + (Math.log(safeD / refDist) / Math.log(0.55)) * 5.2, 1.0, 12.0);
   }
-
   function zoomToSpanKm(zoom) {
-    const z = clamp(safeNum(zoom, 2.8), 1.0, 12.0);
-    return Math.round(clamp(6400 * Math.pow(0.54, z - 1.5), 10, 4800));
+    return Math.round(clamp(6400 * Math.pow(0.54, clamp(safeNum(zoom, 2.8), 1.0, 12.0) - 1.5), 10, 4800));
   }
-
   function spanKmToZoom(spanKm) {
-    const km = clamp(safeNum(spanKm, 1200), 10, 4800);
-    const z = 1.5 + Math.log(km / 6400) / Math.log(0.54);
-    return clamp(z, 1.2, 11.5);
+    return clamp(1.5 + Math.log(clamp(safeNum(spanKm, 1200), 10, 4800) / 6400) / Math.log(0.54), 1.2, 11.5);
   }
-
   function formatCoords(lat, lon) {
-    const ns = lat >= 0 ? 'N' : 'S';
-    const ew = lon >= 0 ? 'E' : 'W';
-    return `${Math.abs(lat).toFixed(2)}° ${ns} · ${Math.abs(lon).toFixed(2)}° ${ew}`;
+    return `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? 'N' : 'S'} · ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? 'E' : 'W'}`;
   }
-
   function formatAltFromZoom(zoom, planet) {
-    const R = planet === 'mars' ? 3389 : 6371;
     const span = zoomToSpanKm(zoom);
     const altKm = Math.round(Math.max(40, span * (planet === 'mars' ? 1.15 : 1.55)));
-    if (altKm >= 1000) return `${(altKm / 1000).toFixed(1)}k km`;
-    return `${altKm} km`;
+    return altKm >= 1000 ? `${(altKm / 1000).toFixed(1)}k km` : `${altKm} km`;
   }
 
-  /* ==========================================================================
-   * LANGUAGE SYNC
-   * ========================================================================== */
+  /* === LANGUAGE SYNC === */
   function getLang() {
     try {
-      const params = new URLSearchParams(global.location.search);
-      const qLang = params.get('lang');
-      if (qLang === 'de' || qLang === 'en') {
-        global.localStorage.setItem(LANG_KEY, qLang);
-        return qLang;
-      }
+      const qLang = new URLSearchParams(global.location.search).get('lang');
+      if (qLang === 'de' || qLang === 'en') { global.localStorage.setItem(LANG_KEY, qLang); return qLang; }
       const stored = global.localStorage.getItem(LANG_KEY);
       if (stored === 'de' || stored === 'en') return stored;
     } catch (_) {}
     return 'de';
   }
-
   function setLang(lang, emit = true) {
     const safe = lang === 'en' ? 'en' : 'de';
-    try {
-      global.localStorage.setItem(LANG_KEY, safe);
-    } catch (_) {}
+    try { global.localStorage.setItem(LANG_KEY, safe); } catch (_) {}
     document.documentElement.lang = safe;
-    if (emit) {
-      global.dispatchEvent(new CustomEvent('spherium:langchange', { detail: { lang: safe } }));
-    }
+    if (emit) global.dispatchEvent(new CustomEvent('spherium:langchange', { detail: { lang: safe } }));
     return safe;
   }
 
-  /* ==========================================================================
-   * VIEWPORT SYNC (URL Parameters + localStorage, Mars-safe Earth preservation)
-   * ========================================================================== */
+  /* === VIEWPORT & COUNTRY SYNC === */
   let latestView = null;
   let saveTimer = null;
 
   function parseViewFromUrl() {
     try {
       const params = new URLSearchParams(global.location.search);
-      if (!params.has('lat') && !params.has('lon')) return null;
-      const lat = clamp(safeNum(params.get('lat'), 46.55), -85, 85);
-      const lon = normalizeLon(safeNum(params.get('lon'), 10.5));
-      const zoom = clamp(safeNum(params.get('zoom'), 3.2), 1.0, 12.0);
-      const pitch = clamp(safeNum(params.get('pitch'), 0), 0, 85);
-      const bearing = safeNum(params.get('bearing'), 0);
-      const regionName = params.get('region') || '';
-      const planet = params.get('planet') || '';
-      return { lat, lon, zoom, pitch, bearing, regionName, planet, fromUrl: true };
-    } catch (_) {
-      return null;
-    }
+      if (!params.has('lat') && !params.has('lon') && !params.has('country')) return null;
+      return {
+        lat: clamp(safeNum(params.get('lat'), 46.55), -85, 85),
+        lon: normalizeLon(safeNum(params.get('lon'), 10.5)),
+        zoom: clamp(safeNum(params.get('zoom'), 3.2), 1.0, 12.0),
+        pitch: clamp(safeNum(params.get('pitch'), 0), 0, 85),
+        bearing: safeNum(params.get('bearing'), 0),
+        regionName: params.get('region') || params.get('country') || '',
+        countryName: params.get('country') || '',
+        planet: params.get('planet') || '',
+        fromUrl: true
+      };
+    } catch (_) { return null; }
   }
 
   function getInitialView(opts) {
     const o = opts || {};
-    const mod = o.module || detectCurrentModule();
+    const mod = normalizeSlug(o.module || detectCurrentModule());
     const isMars = o.planet === 'mars' || mod === 'mars';
     const urlView = parseViewFromUrl();
 
     if (urlView) {
       const resolved = {
-        lat: urlView.lat,
-        lon: urlView.lon,
-        zoom: urlView.zoom,
-        pitch: urlView.pitch,
-        bearing: urlView.bearing,
+        lat: urlView.lat, lon: urlView.lon, zoom: urlView.zoom,
+        pitch: urlView.pitch, bearing: urlView.bearing,
         regionName: urlView.regionName || (isMars ? DEFAULT_MARS_VIEW.regionName : ''),
+        countryName: urlView.countryName || '',
         planet: urlView.planet || (isMars ? 'mars' : 'earth'),
         fromUrl: true
       };
@@ -229,6 +189,7 @@
         pitch: clamp(safeNum(stored.pitch, 0), 0, 85),
         bearing: safeNum(stored.bearing, 0),
         regionName: stored.regionName || '',
+        countryName: stored.countryName || '',
         planet: isMars ? 'mars' : 'earth',
         fromUrl: false
       };
@@ -252,24 +213,21 @@
       pitch: Number(clamp(safeNum(view.pitch, 0), 0, 85).toFixed(1)),
       bearing: Number(safeNum(view.bearing, 0).toFixed(1)),
       regionName: view.regionName || '',
+      countryName: view.countryName || '',
       planet: isMars ? 'mars' : 'earth',
       updatedAt: Date.now()
     };
 
-    // Never overwrite Earth coordinates when saving Mars coordinates
     writeStorageJson(isMars ? MARS_VIEWPORT_KEY : VIEWPORT_KEY, clean);
 
-    // Sync query params cleanly without disturbing hashes or handoff params
     try {
       const url = new URL(global.location.href);
       url.searchParams.set('lat', clean.lat.toFixed(3));
       url.searchParams.set('lon', clean.lon.toFixed(3));
       url.searchParams.set('zoom', clean.zoom.toFixed(2));
-      if (clean.pitch) url.searchParams.set('pitch', clean.pitch.toFixed(1));
-      else url.searchParams.delete('pitch');
-      if (clean.bearing) url.searchParams.set('bearing', clean.bearing.toFixed(1));
-      else url.searchParams.delete('bearing');
       if (clean.regionName) url.searchParams.set('region', clean.regionName);
+      if (clean.countryName) url.searchParams.set('country', clean.countryName);
+      else url.searchParams.delete('country');
       global.history.replaceState(null, '', url.toString());
     } catch (_) {}
   }
@@ -285,64 +243,48 @@
       pitch: clamp(safeNum(view.pitch, 0), 0, 85),
       bearing: safeNum(view.bearing, 0),
       regionName: view.regionName !== undefined ? view.regionName : (latestView ? latestView.regionName : ''),
+      countryName: view.countryName !== undefined ? view.countryName : (latestView ? latestView.countryName : ''),
       planet: isMars ? 'mars' : 'earth'
     };
 
-    // Live-update shared telemetry pill if mounted
-    if (shellTelemetryUpdater) {
-      shellTelemetryUpdater(latestView);
-    }
-
+    if (shellTelemetryUpdater) shellTelemetryUpdater(latestView);
     if (immediate) {
       if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
       flushView(latestView);
       return;
     }
-
     if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      saveTimer = null;
-      flushView(latestView);
-    }, 180);
+    saveTimer = setTimeout(() => { saveTimer = null; flushView(latestView); }, 180);
   }
 
-  function getCurrentView() {
-    return latestView ? { ...latestView } : getInitialView();
-  }
+  function getCurrentView() { return latestView ? { ...latestView } : getInitialView(); }
 
   function navigateTo(moduleSlug, extraParams) {
+    const slug = normalizeSlug(moduleSlug);
     const currentMod = detectCurrentModule();
     if (latestView) flushView(latestView);
 
-    const targetBase = getModuleUrlPrefix(moduleSlug);
-    if (moduleSlug === 'home') {
-      const lang = getLang();
-      global.location.href = `${targetBase}?lang=${encodeURIComponent(lang)}`;
+    const targetBase = getModuleUrlPrefix(slug);
+    if (slug === 'home') {
+      global.location.href = `${targetBase}?lang=${encodeURIComponent(getLang())}`;
       return;
     }
 
-    const targetIsMars = moduleSlug === 'mars';
+    const targetIsMars = slug === 'mars';
     const leavingMars = currentMod === 'mars' && !targetIsMars;
 
-    // When leaving Mars back to Earth, restore preserved Earth coordinates!
-    // When entering Mars from Earth, transfer Earth's lat/lon/zoom to Mars seamlessly.
     let viewToSend = getCurrentView();
     if (leavingMars) {
       const savedEarth = readStorageJson(VIEWPORT_KEY);
-      if (savedEarth && Number.isFinite(Number(savedEarth.lat))) {
-        viewToSend = savedEarth;
-      } else {
-        viewToSend = { ...DEFAULT_EARTH_VIEW };
-      }
+      viewToSend = (savedEarth && Number.isFinite(Number(savedEarth.lat))) ? savedEarth : { ...DEFAULT_EARTH_VIEW };
     }
 
     const params = new URLSearchParams();
     params.set('lat', Number(viewToSend.lat).toFixed(3));
     params.set('lon', Number(viewToSend.lon).toFixed(3));
     params.set('zoom', Number(safeNum(viewToSend.zoom, 2.8)).toFixed(2));
-    if (viewToSend.pitch) params.set('pitch', Number(viewToSend.pitch).toFixed(1));
-    if (viewToSend.bearing) params.set('bearing', Number(viewToSend.bearing).toFixed(1));
     if (viewToSend.regionName && !targetIsMars) params.set('region', viewToSend.regionName);
+    if (viewToSend.countryName && !targetIsMars) params.set('country', viewToSend.countryName);
     params.set('lang', getLang());
 
     if (extraParams && typeof extraParams === 'object') {
@@ -350,16 +292,13 @@
         if (v !== undefined && v !== null && v !== '') params.set(k, String(v));
       }
     }
-
     global.location.href = `${targetBase}?${params.toString()}`;
   }
 
-  global.addEventListener('pagehide', () => {
-    if (latestView) flushView(latestView);
-  });
+  global.addEventListener('pagehide', () => { if (latestView) flushView(latestView); });
 
   /* ==========================================================================
-   * UNIFIED MATTE-GLASS SHELL HUD (SpheriumShell.mount)
+   * UNIFIED MATTE-GLASS SHELL HUD (Single Global Search + Animated Top-Left Dropdown)
    * ========================================================================== */
   let shellTelemetryUpdater = null;
   let shellMetricEl = null;
@@ -371,43 +310,41 @@
       searchPlaceholder: 'Land, Insel oder Ort suchen…',
       searchMarsPlaceholder: 'Mars-Region oder Krater suchen…',
       searchBtn: 'Suchen',
-      sendToRelief: 'An Geo-Relief Studio senden',
+      sendToRelief: 'An Relief Studio senden',
       coordsLbl: 'KOORDINATEN',
       altLbl: 'HÖHE / ZOOM',
       searching: 'Suche…',
       noResults: 'Kein Ergebnis gefunden',
       backHome: 'Zur SPHERIUM Startseite',
-      switchModuleHead: 'GLOBUS-LINSE WECHSELN'
+      switchModuleHead: 'SUBDOMAINS & MODULE',
+      upcomingHead: 'DEMNÄCHST'
     },
     en: {
       searchPlaceholder: 'Search country, island or place…',
       searchMarsPlaceholder: 'Search Mars region or crater…',
       searchBtn: 'Go',
-      sendToRelief: 'Send to Geo-Relief Studio',
+      sendToRelief: 'Send to Relief Studio',
       coordsLbl: 'COORDINATES',
       altLbl: 'ALT / ZOOM',
       searching: 'Searching…',
       noResults: 'No results found',
       backHome: 'Back to SPHERIUM Portal',
-      switchModuleHead: 'SWITCH GLOBE LENS'
+      switchModuleHead: 'SUBDOMAINS & MODULES',
+      upcomingHead: 'COMING SOON'
     }
   };
 
-  function getShellDict() {
-    return SHELL_I18N[getLang()] || SHELL_I18N.de;
-  }
+  function getShellDict() { return SHELL_I18N[getLang()] || SHELL_I18N.de; }
 
   function mountShell(config) {
     const cfg = config || {};
-    const modSlug = cfg.module || detectCurrentModule();
+    const modSlug = normalizeSlug(cfg.module || detectCurrentModule());
     const modMeta = MODULES.find((m) => m.slug === modSlug) || MODULES[0];
     const isMars = modSlug === 'mars';
     const presets = isMars ? MARS_PRESETS : EARTH_PRESETS;
 
     document.documentElement.setAttribute('data-module', modSlug);
     if (document.body) document.body.setAttribute('data-module', modSlug);
-
-    // Avoid double mounting
     if (shellRootEl) shellRootEl.remove();
 
     const root = document.createElement('div');
@@ -418,7 +355,7 @@
     const dict = getShellDict();
     const lang = getLang();
 
-    // 1. TOP-LEFT BRAND PILL + ANIMATED MODULE-SWITCHER DROPDOWN
+    // 1. TOP-LEFT BRAND PILL + ANIMATED SUBDOMAIN DROPDOWN
     if (cfg.showBrand !== false) {
       const brandWrap = document.createElement('div');
       brandWrap.className = 'sph-brand-wrap sph-interactive';
@@ -432,7 +369,7 @@
         `<span class="sph-brand-dot"></span>` +
         `<span class="sph-brand-home">SPHERIUM</span>` +
         `<span class="sph-brand-sep">·</span>` +
-        `<span class="sph-brand-module">${cfg.title || modMeta.name}</span>` +
+        `<span class="sph-brand-module">${cfg.title || modMeta.name.toUpperCase()}</span>` +
         `<svg class="sph-brand-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5"/></svg>`;
 
       const menu = document.createElement('div');
@@ -456,7 +393,7 @@
         item.innerHTML =
           `<span class="sph-brand-menu-dot"></span>` +
           `<span class="sph-brand-menu-text">` +
-            `<span class="sph-brand-menu-name">${m.name}</span>` +
+            `<span class="sph-brand-menu-name">${m.name} <span class="sph-brand-menu-domain">${m.domain}</span></span>` +
             `<span class="sph-brand-menu-sub" data-mod-sub="${m.slug}">${lang === 'en' ? m.subEn : m.subDe}</span>` +
           `</span>` +
           (m.slug === modSlug ? `<span class="sph-brand-menu-check">●</span>` : '');
@@ -466,6 +403,28 @@
           if (m.slug !== modSlug) navigateTo(m.slug);
         });
         menu.appendChild(item);
+      });
+
+      // Upcoming subdomains section (Hydro & Kora)
+      const upHead = document.createElement('div');
+      upHead.className = 'sph-brand-menu-head';
+      upHead.style.marginTop = '4px';
+      upHead.dataset.sphI18n = 'upcomingHead';
+      upHead.textContent = dict.upcomingHead;
+      menu.appendChild(upHead);
+
+      UPCOMING_MODULES.forEach((u) => {
+        const row = document.createElement('div');
+        row.className = 'sph-brand-menu-item is-disabled';
+        row.style.setProperty('--mod-color', u.color);
+        row.style.setProperty('--mod-rgb', u.rgb);
+        row.innerHTML =
+          `<span class="sph-brand-menu-dot"></span>` +
+          `<span class="sph-brand-menu-text">` +
+            `<span class="sph-brand-menu-name">${u.name} <span class="sph-brand-menu-domain">${u.domain}</span></span>` +
+            `<span class="sph-brand-menu-sub" data-up-sub="${u.slug}">${lang === 'en' ? u.subEn : u.subDe}</span>` +
+          `</span>`;
+        menu.appendChild(row);
       });
 
       const sep = document.createElement('div');
@@ -487,25 +446,16 @@
         brandWrap.classList.toggle('is-open', next);
         brandBtn.setAttribute('aria-expanded', String(next));
       };
-
-      brandBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        toggleMenu();
-      });
-
-      document.addEventListener('click', (e) => {
-        if (!brandWrap.contains(e.target)) toggleMenu(false);
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') toggleMenu(false);
-      });
+      brandBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
+      document.addEventListener('click', (e) => { if (!brandWrap.contains(e.target)) toggleMenu(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleMenu(false); });
 
       brandWrap.appendChild(brandBtn);
       brandWrap.appendChild(menu);
       root.appendChild(brandWrap);
     }
 
-    // 2. TOP-CENTER SEARCH + PRESETS + OPTIONAL MODE PILL
+    // 2. TOP-CENTER SINGLE UNIFIED GLOBAL SEARCH + COMPACT PRESETS
     if (cfg.showSearch !== false) {
       const center = document.createElement('div');
       center.className = 'sph-center-stack';
@@ -513,6 +463,7 @@
       const searchRow = document.createElement('div');
       searchRow.className = 'sph-search-row';
 
+      const placeholderTxt = cfg.searchPlaceholder || (isMars ? dict.searchMarsPlaceholder : dict.searchPlaceholder);
       const searchWrap = document.createElement('div');
       searchWrap.className = 'sph-search-wrap sph-interactive';
       searchWrap.innerHTML =
@@ -520,55 +471,44 @@
           `<svg class="sph-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">` +
             `<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>` +
           `</svg>` +
-          `<input type="text" class="sph-search-input" id="sphSearchInput" autocomplete="off" placeholder="${isMars ? dict.searchMarsPlaceholder : dict.searchPlaceholder}" />` +
+          `<input type="text" class="sph-search-input" id="sphSearchInput" autocomplete="off" placeholder="${placeholderTxt}" />` +
           `<button type="button" class="sph-search-btn" id="sphSearchBtn">${dict.searchBtn}</button>` +
         `</div>` +
         `<div class="sph-glass sph-search-dropdown" id="sphSearchDropdown"></div>`;
       searchRow.appendChild(searchWrap);
-
-      if (cfg.modeButton) {
-        const modeBtn = document.createElement('button');
-        modeBtn.type = 'button';
-        modeBtn.className = 'sph-glass sph-mode-pill sph-interactive';
-        modeBtn.id = 'sphModePill';
-        modeBtn.textContent = cfg.modeButton.label || '';
-        modeBtn.addEventListener('click', () => {
-          if (typeof cfg.modeButton.onClick === 'function') cfg.modeButton.onClick(modeBtn);
-        });
-        searchRow.appendChild(modeBtn);
-      }
-
       center.appendChild(searchRow);
 
-      // Quick Presets Bar
-      const presetBar = document.createElement('div');
-      presetBar.className = 'sph-glass sph-preset-row sph-interactive';
-      presets.forEach((p) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'sph-preset-btn';
-        b.dataset.presetId = p.id;
-        b.textContent = lang === 'en' ? p.en : p.de;
-        b.addEventListener('click', () => {
-          presetBar.querySelectorAll('.sph-preset-btn').forEach((el) => el.classList.remove('is-active'));
-          b.classList.add('is-active');
-          const detail = {
-            lat: p.lat,
-            lon: p.lon,
-            zoom: p.zoom,
-            spanKm: p.spanKm,
-            regionName: getLang() === 'en' ? p.en : p.de,
-            planet: isMars ? 'mars' : 'earth'
-          };
-          saveView(detail, true);
-          global.dispatchEvent(new CustomEvent('spherium:flyto', { detail }));
+      if (cfg.showPresets !== false) {
+        const presetBar = document.createElement('div');
+        presetBar.className = 'sph-glass sph-preset-row sph-interactive';
+        presets.forEach((p) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'sph-preset-btn';
+          b.dataset.presetId = p.id;
+          b.textContent = lang === 'en' ? p.en : p.de;
+          b.addEventListener('click', () => {
+            presetBar.querySelectorAll('.sph-preset-btn').forEach((el) => el.classList.remove('is-active'));
+            b.classList.add('is-active');
+            const name = getLang() === 'en' ? p.en : p.de;
+            const detail = {
+              lat: p.lat, lon: p.lon, zoom: p.zoom, spanKm: p.spanKm,
+              regionName: name,
+              countryName: p.isCountry ? name : '',
+              query: name,
+              autoOpenInfo: true,
+              planet: isMars ? 'mars' : 'earth'
+            };
+            saveView(detail, true);
+            global.dispatchEvent(new CustomEvent('spherium:flyto', { detail }));
+          });
+          presetBar.appendChild(b);
         });
-        presetBar.appendChild(b);
-      });
-      center.appendChild(presetBar);
+        center.appendChild(presetBar);
+      }
+
       root.appendChild(center);
 
-      // Nominatim / Mars Search logic
       const inputEl = searchWrap.querySelector('#sphSearchInput');
       const goBtn = searchWrap.querySelector('#sphSearchBtn');
       const ddEl = searchWrap.querySelector('#sphSearchDropdown');
@@ -581,12 +521,16 @@
       function selectFlyTarget(item, autoOpenInfo = true) {
         closeDropdown();
         inputEl.value = item.name;
+        if (typeof item.onSelect === 'function') {
+          item.onSelect();
+          return;
+        }
         const detail = {
-          lat: item.lat,
-          lon: item.lon,
+          lat: item.lat, lon: item.lon,
           zoom: item.zoom || 5.2,
           spanKm: item.spanKm || zoomToSpanKm(item.zoom || 5.2),
           regionName: item.name,
+          countryName: item.countryName || (item.isCountry ? item.name : ''),
           query: item.query || item.name,
           autoOpenInfo: Boolean(autoOpenInfo),
           planet: isMars ? 'mars' : 'earth'
@@ -595,61 +539,81 @@
         global.dispatchEvent(new CustomEvent('spherium:flyto', { detail }));
       }
 
+      function renderHits(hits) {
+        ddEl.innerHTML = '';
+        if (!hits.length) {
+          ddEl.classList.remove('is-open');
+          return;
+        }
+        hits.slice(0, 7).forEach((hit) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sph-search-item';
+          const sub = hit.sub || (Number.isFinite(hit.lat) ? formatCoords(hit.lat, hit.lon) : '');
+          btn.innerHTML = `<span>${hit.name}</span><span class="sph-search-item-sub">${sub}</span>`;
+          btn.addEventListener('mousedown', (e) => { e.preventDefault(); selectFlyTarget(hit, true); });
+          ddEl.appendChild(btn);
+        });
+        ddEl.classList.add('is-open');
+      }
+
+      function collectLocalHits(q) {
+        const qLower = q.toLowerCase();
+        const customHits = typeof cfg.customSearch === 'function' ? (cfg.customSearch(q) || []) : [];
+        const extraLandmarks = Array.isArray(cfg.searchLandmarks) ? cfg.searchLandmarks : [];
+        const presetPool = [
+          ...presets.map((p) => ({
+            name: getLang() === 'en' ? p.en : p.de,
+            alt: p.de + ' ' + p.en,
+            lat: p.lat, lon: p.lon, zoom: p.zoom, spanKm: p.spanKm,
+            isCountry: Boolean(p.isCountry),
+            countryName: p.isCountry ? (getLang() === 'en' ? p.en : p.de) : ''
+          })),
+          ...extraLandmarks
+        ];
+        const presetHits = presetPool.filter((it) =>
+          (it.name && it.name.toLowerCase().includes(qLower)) ||
+          (it.alt && it.alt.toLowerCase().includes(qLower))
+        );
+        return [...customHits, ...presetHits];
+      }
+
+      // Live autocomplete while typing for custom module items (species, stations, countries, trains)
+      inputEl.addEventListener('input', () => {
+        const q = inputEl.value.trim();
+        if (!q) { closeDropdown(); return; }
+        const local = collectLocalHits(q);
+        if (local.length) renderHits(local);
+        else closeDropdown();
+      });
+
       async function runSearch(autoSelectFirst = false) {
         const q = inputEl.value.trim();
         if (!q) return;
 
-        // Match built-in presets or custom landmarks first
-        const extraLandmarks = Array.isArray(cfg.searchLandmarks) ? cfg.searchLandmarks : [];
-        const localPool = [
-          ...presets.map((p) => ({ name: getLang() === 'en' ? p.en : p.de, alt: p.de + ' ' + p.en, lat: p.lat, lon: p.lon, zoom: p.zoom, spanKm: p.spanKm })),
-          ...extraLandmarks
-        ];
-        const qLower = q.toLowerCase();
-        const localHits = localPool.filter((it) =>
-          (it.name && it.name.toLowerCase().includes(qLower)) ||
-          (it.alt && it.alt.toLowerCase().includes(qLower))
-        );
-
-        // Coordinate direct entry: e.g. "-2.5, 118.0"
+        // Coordinate direct entry
         const coordMatch = q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/);
         if (coordMatch) {
           selectFlyTarget({
             name: formatCoords(parseFloat(coordMatch[1]), parseFloat(coordMatch[2])),
             lat: clamp(parseFloat(coordMatch[1]), -85, 85),
             lon: normalizeLon(parseFloat(coordMatch[2])),
-            zoom: 5.5,
-            query: q
+            zoom: 5.5, query: q
           }, true);
           return;
         }
 
+        const localHits = collectLocalHits(q);
+        if (localHits.length > 0 && (autoSelectFirst || localHits.length === 1)) {
+          selectFlyTarget({ ...localHits[0], query: q }, true);
+          return;
+        }
         if (isMars) {
-          ddEl.innerHTML = '';
-          if (localHits.length > 0 && (autoSelectFirst || localHits.length === 1)) {
-            selectFlyTarget({ ...localHits[0], query: q }, true);
-            return;
-          }
-          if (localHits.length > 0) {
-            localHits.slice(0, 6).forEach((hit) => {
-              const btn = document.createElement('button');
-              btn.type = 'button';
-              btn.className = 'sph-search-item';
-              btn.innerHTML = `<span>${hit.name}</span><span class="sph-search-item-sub">${formatCoords(hit.lat, hit.lon)}</span>`;
-              btn.addEventListener('click', () => selectFlyTarget({ ...hit, query: q }, true));
-              ddEl.appendChild(btn);
-            });
-            ddEl.classList.add('is-open');
-          } else {
+          if (localHits.length > 0) renderHits(localHits);
+          else {
             ddEl.innerHTML = `<div class="sph-search-item"><span>${getShellDict().noResults}</span></div>`;
             ddEl.classList.add('is-open');
           }
-          return;
-        }
-
-        // Immediate focus on Enter if exact or strong local match
-        if (localHits.length > 0 && (autoSelectFirst || (localHits.length === 1 && localHits[0].name.toLowerCase() === qLower))) {
-          selectFlyTarget({ ...localHits[0], query: q }, true);
           return;
         }
 
@@ -661,7 +625,7 @@
           const res = await fetch(url, { headers: { Accept: 'application/json' } });
           const rows = res.ok ? await res.json() : [];
           const combined = [
-            ...localHits.slice(0, 2),
+            ...localHits.slice(0, 3),
             ...rows.map((r) => {
               const bb = r.boundingbox ? r.boundingbox.map(Number) : null;
               let spanKm = 450;
@@ -670,51 +634,32 @@
                 const dLonKm = Math.abs(bb[3] - bb[2]) * 111.3 * Math.max(0.2, Math.cos(Number(r.lat) * Math.PI / 180));
                 spanKm = clamp(Math.max(dLatKm, dLonKm) * 1.15, 25, 3200);
               }
+              const shortName = (r.display_name || q).split(',')[0].trim();
+              const isCountry = r.addresstype === 'country' || r.type === 'country' || r.class === 'boundary';
               return {
-                name: (r.display_name || q).split(',').slice(0, 2).join(', '),
+                name: shortName,
+                sub: (r.display_name || '').split(',').slice(1, 2).join('').trim() || formatCoords(Number(r.lat), Number(r.lon)),
                 lat: Number(r.lat),
                 lon: Number(r.lon),
                 zoom: spanKmToZoom(spanKm),
                 spanKm,
+                isCountry,
+                countryName: isCountry ? shortName : '',
                 query: q
               };
             })
           ];
-
-          ddEl.innerHTML = '';
           if (combined.length === 0) {
-            // Still notify module so country-local search (e.g., TrainWorld country polygons) can match offline
             global.dispatchEvent(new CustomEvent('spherium:search-enter', { detail: { query: q } }));
             ddEl.innerHTML = `<div class="sph-search-item"><span>${getShellDict().noResults}</span></div>`;
             return;
           }
-          if (autoSelectFirst) {
-            selectFlyTarget(combined[0], true);
-            return;
-          }
-          combined.slice(0, 6).forEach((hit) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'sph-search-item';
-            btn.innerHTML = `<span>${hit.name}</span><span class="sph-search-item-sub">${formatCoords(hit.lat, hit.lon)}</span>`;
-            btn.addEventListener('click', () => selectFlyTarget(hit, true));
-            ddEl.appendChild(btn);
-          });
+          if (autoSelectFirst) { selectFlyTarget(combined[0], true); return; }
+          renderHits(combined);
         } catch (_) {
-          ddEl.innerHTML = '';
           if (localHits.length > 0) {
-            if (autoSelectFirst) {
-              selectFlyTarget({ ...localHits[0], query: q }, true);
-              return;
-            }
-            localHits.forEach((hit) => {
-              const btn = document.createElement('button');
-              btn.type = 'button';
-              btn.className = 'sph-search-item';
-              btn.innerHTML = `<span>${hit.name}</span><span class="sph-search-item-sub">${formatCoords(hit.lat, hit.lon)}</span>`;
-              btn.addEventListener('click', () => selectFlyTarget({ ...hit, query: q }, true));
-              ddEl.appendChild(btn);
-            });
+            if (autoSelectFirst) { selectFlyTarget({ ...localHits[0], query: q }, true); return; }
+            renderHits(localHits);
           } else {
             global.dispatchEvent(new CustomEvent('spherium:search-enter', { detail: { query: q } }));
             ddEl.innerHTML = `<div class="sph-search-item"><span>${getShellDict().noResults}</span></div>`;
@@ -727,9 +672,7 @@
         if (e.key === 'Enter') { e.preventDefault(); runSearch(true); }
         else if (e.key === 'Escape') closeDropdown();
       });
-      document.addEventListener('click', (e) => {
-        if (!searchWrap.contains(e.target)) closeDropdown();
-      });
+      document.addEventListener('click', (e) => { if (!searchWrap.contains(e.target)) closeDropdown(); });
     }
 
     // 3. TOP-RIGHT: ZOOM PILL (+ / -) & LANGUAGE TOGGLE (DE / EN)
@@ -759,16 +702,13 @@
         `<button type="button" class="sph-lang-btn ${lang === 'de' ? 'is-active' : ''}" data-sph-lang="de">DE</button>` +
         `<button type="button" class="sph-lang-btn ${lang === 'en' ? 'is-active' : ''}" data-sph-lang="en">EN</button>`;
       langPill.querySelectorAll('.sph-lang-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          setLang(btn.dataset.sphLang, true);
-        });
+        btn.addEventListener('click', () => setLang(btn.dataset.sphLang, true));
       });
       topRight.appendChild(langPill);
-
       root.appendChild(topRight);
     }
 
-    // 4. BOTTOM-LEFT: MODULE SWITCHER DOCK
+    // 4. BOTTOM-LEFT: MODULE SWITCHER DOCK (Desktop; mobile uses top-left dropdown cleanly)
     if (cfg.showDock !== false) {
       const dock = document.createElement('nav');
       dock.className = 'sph-glass sph-module-dock sph-interactive';
@@ -782,35 +722,26 @@
         btn.style.setProperty('--mod-color', m.color);
         btn.style.setProperty('--mod-rgb', m.rgb);
         btn.innerHTML = `<span class="sph-mod-dot"></span><span class="sph-mod-label">${m.name}</span>`;
-        btn.addEventListener('click', () => {
-          if (m.slug === modSlug) return;
-          navigateTo(m.slug);
-        });
+        btn.addEventListener('click', () => { if (m.slug !== modSlug) navigateTo(m.slug); });
         dock.appendChild(btn);
       });
-
       root.appendChild(dock);
     }
 
-    // 5. BOTTOM-RIGHT: SEND TO GEO-RELIEF STUDIO + TELEMETRY CARD
+    // 5. BOTTOM-RIGHT: RELIEF BRIDGE CTA + TELEMETRY CARD
     if (cfg.showBottomRight !== false) {
       const br = document.createElement('div');
       br.className = 'sph-bottom-right';
 
-      if (cfg.showSendToRelief !== false && modSlug !== 'geo-relief-studio') {
+      if (cfg.showSendToRelief !== false && modSlug !== 'relief') {
         const sendBtn = document.createElement('button');
         sendBtn.type = 'button';
         sendBtn.className = 'sph-send-relief-btn sph-interactive';
         sendBtn.id = 'sphSendReliefBtn';
-        sendBtn.innerHTML =
-          `<span class="sph-send-text">${dict.sendToRelief}</span>` +
-          `<span class="sph-send-icon" aria-hidden="true">↗</span>`;
+        sendBtn.innerHTML = `<span class="sph-send-text">${dict.sendToRelief}</span><span class="sph-send-icon" aria-hidden="true">↗</span>`;
         sendBtn.addEventListener('click', () => {
-          if (typeof cfg.onSendToRelief === 'function') {
-            cfg.onSendToRelief();
-          } else {
-            global.dispatchEvent(new CustomEvent('spherium:send-relief'));
-          }
+          if (typeof cfg.onSendToRelief === 'function') cfg.onSendToRelief();
+          else global.dispatchEvent(new CustomEvent('spherium:send-relief'));
         });
         br.appendChild(sendBtn);
       }
@@ -820,20 +751,11 @@
         tel.className = 'sph-glass sph-telemetry-card sph-interactive';
         const initV = getCurrentView();
         tel.innerHTML =
-          `<div class="sph-tel-col">` +
-            `<span class="sph-tel-lbl" data-sph-tel="coords">${dict.coordsLbl}</span>` +
-            `<span class="sph-tel-val" id="sphTelCoords">${formatCoords(initV.lat, initV.lon)}</span>` +
-          `</div>` +
+          `<div class="sph-tel-col"><span class="sph-tel-lbl" data-sph-tel="coords">${dict.coordsLbl}</span><span class="sph-tel-val" id="sphTelCoords">${formatCoords(initV.lat, initV.lon)}</span></div>` +
           `<span class="sph-tel-divider"></span>` +
-          `<div class="sph-tel-col">` +
-            `<span class="sph-tel-lbl" data-sph-tel="alt">${dict.altLbl}</span>` +
-            `<span class="sph-tel-val" id="sphTelAlt">Z${Number(initV.zoom).toFixed(1)} · ${formatAltFromZoom(initV.zoom, initV.planet)}</span>` +
-          `</div>` +
+          `<div class="sph-tel-col"><span class="sph-tel-lbl" data-sph-tel="alt">${dict.altLbl}</span><span class="sph-tel-val" id="sphTelAlt">Z${Number(initV.zoom).toFixed(1)} · ${formatAltFromZoom(initV.zoom, initV.planet)}</span></div>` +
           `<span class="sph-tel-divider"></span>` +
-          `<div class="sph-tel-col">` +
-            `<span class="sph-tel-lbl" id="sphTelMetricLbl">${cfg.metricLabel || modMeta.short.toUpperCase()}</span>` +
-            `<span class="sph-tel-val sph-tel-val--accent" id="sphTelMetricVal">${cfg.initialMetric || 'LIVE'}</span>` +
-          `</div>`;
+          `<div class="sph-tel-col"><span class="sph-tel-lbl" id="sphTelMetricLbl">${cfg.metricLabel || modMeta.short.toUpperCase()}</span><span class="sph-tel-val sph-tel-val--accent" id="sphTelMetricVal">${cfg.initialMetric || 'LIVE'}</span></div>`;
         br.appendChild(tel);
 
         const coordsEl = tel.querySelector('#sphTelCoords');
@@ -847,20 +769,16 @@
           if (altEl) altEl.textContent = `Z${Number(v.zoom).toFixed(1)} · ${formatAltFromZoom(v.zoom, v.planet)}`;
         };
       }
-
       root.appendChild(br);
     }
 
     document.body.appendChild(root);
 
-    // Sync language UI updates across tabs and shell
     function applyShellLang(newLang) {
       const d = SHELL_I18N[newLang] || SHELL_I18N.de;
-      root.querySelectorAll('.sph-lang-btn').forEach((b) => {
-        b.classList.toggle('is-active', b.dataset.sphLang === newLang);
-      });
+      root.querySelectorAll('.sph-lang-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.sphLang === newLang));
       const inp = root.querySelector('#sphSearchInput');
-      if (inp) inp.placeholder = isMars ? d.searchMarsPlaceholder : d.searchPlaceholder;
+      if (inp && !cfg.searchPlaceholder) inp.placeholder = isMars ? d.searchMarsPlaceholder : d.searchPlaceholder;
       const sb = root.querySelector('#sphSearchBtn');
       if (sb) sb.textContent = d.searchBtn;
       const sendTxt = root.querySelector('.sph-send-text');
@@ -871,11 +789,17 @@
       if (aLbl) aLbl.textContent = d.altLbl;
       const headEl = root.querySelector('[data-sph-i18n="switchModuleHead"]');
       if (headEl) headEl.textContent = d.switchModuleHead;
+      const upEl = root.querySelector('[data-sph-i18n="upcomingHead"]');
+      if (upEl) upEl.textContent = d.upcomingHead;
       const backEl = root.querySelector('[data-sph-i18n="backHome"]');
       if (backEl) backEl.textContent = `← ${d.backHome}`;
       root.querySelectorAll('[data-mod-sub]').forEach((el) => {
         const m = MODULES.find((x) => x.slug === el.dataset.modSub);
         if (m) el.textContent = newLang === 'en' ? m.subEn : m.subDe;
+      });
+      root.querySelectorAll('[data-up-sub]').forEach((el) => {
+        const u = UPCOMING_MODULES.find((x) => x.slug === el.dataset.upSub);
+        if (u) el.textContent = newLang === 'en' ? u.subEn : u.subDe;
       });
       root.querySelectorAll('.sph-preset-btn').forEach((b) => {
         const p = presets.find((x) => x.id === b.dataset.presetId);
@@ -883,9 +807,7 @@
       });
     }
 
-    global.addEventListener('spherium:langchange', (e) => {
-      if (e.detail && e.detail.lang) applyShellLang(e.detail.lang);
-    });
+    global.addEventListener('spherium:langchange', (e) => { if (e.detail && e.detail.lang) applyShellLang(e.detail.lang); });
     global.addEventListener('storage', (e) => {
       if (e.key === LANG_KEY && (e.newValue === 'de' || e.newValue === 'en')) {
         applyShellLang(e.newValue);
@@ -899,9 +821,9 @@
         if (shellMetricEl && val !== undefined) shellMetricEl.textContent = String(val);
         if (shellMetricLblEl && label !== undefined) shellMetricLblEl.textContent = String(label);
       },
-      setModeLabel(label) {
-        const mb = root.querySelector('#sphModePill');
-        if (mb) mb.textContent = label;
+      setSearchPlaceholder(txt) {
+        const inp = root.querySelector('#sphSearchInput');
+        if (inp) inp.placeholder = txt;
       }
     };
   }
@@ -912,25 +834,10 @@
   }
 
   global.SpheriumState = {
-    MODULES,
-    EARTH_PRESETS,
-    MARS_PRESETS,
-    getInitialView,
-    getCurrentView,
-    saveView,
-    navigateTo,
-    getLang,
-    setLang,
-    detectCurrentModule,
-    zoomToDistance,
-    distanceToZoom,
-    zoomToSpanKm,
-    spanKmToZoom,
-    formatCoords
+    MODULES, UPCOMING_MODULES, EARTH_PRESETS, MARS_PRESETS,
+    getInitialView, getCurrentView, saveView, navigateTo,
+    getLang, setLang, detectCurrentModule,
+    zoomToDistance, distanceToZoom, zoomToSpanKm, spanKmToZoom, formatCoords
   };
-
-  global.SpheriumShell = {
-    mount: mountShell,
-    updateMetric
-  };
+  global.SpheriumShell = { mount: mountShell, updateMetric };
 })(window);

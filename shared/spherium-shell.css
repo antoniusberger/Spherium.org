@@ -26,24 +26,28 @@
 }
 
 /* Module-specific Accent Color Tokens */
+[data-module="bios"],
 [data-module="duality"] {
   --accent: #10B981;
   --accent-soft: rgba(16, 185, 129, 0.18);
   --accent-rgb: 16, 185, 129;
 }
 
+[data-module="rail"],
 [data-module="trainworld"] {
   --accent: #C84B31;
   --accent-soft: rgba(200, 75, 49, 0.22);
   --accent-rgb: 200, 75, 49;
 }
 
+[data-module="ocean"],
 [data-module="kora"] {
   --accent: #06B6D4;
   --accent-soft: rgba(6, 182, 212, 0.20);
   --accent-rgb: 6, 182, 212;
 }
 
+[data-module="nexus"],
 [data-module="lebensbaum"] {
   --accent: #E87A54;
   --accent-soft: rgba(232, 122, 84, 0.20);
@@ -56,6 +60,7 @@
   --accent-rgb: 217, 119, 6;
 }
 
+[data-module="relief"],
 [data-module="geo-relief-studio"] {
   --accent: #94A3B8;
   --accent-light: #F3EFE6;
@@ -74,9 +79,10 @@
   font-family: var(--sph-font-sans);
 }
 
-/* Light-surface override when geo-relief-studio uses bright clay atelier */
+/* Light-surface override when Relief Studio uses bright clay atelier */
+[data-module="relief"] .sph-glass,
 [data-module="geo-relief-studio"] .sph-glass {
-  background: rgba(17, 23, 27, 0.86);
+  background: rgba(17, 23, 27, 0.88);
   border-color: rgba(243, 239, 230, 0.16);
 }
 
@@ -278,6 +284,19 @@
   margin: 5px 6px;
 }
 
+.sph-brand-menu-item.is-disabled {
+  opacity: 0.46;
+  cursor: default;
+  pointer-events: none;
+}
+
+.sph-brand-menu-domain {
+  font-family: var(--sph-font-mono);
+  font-size: 9.5px;
+  color: var(--sph-text-dim);
+  letter-spacing: 0.02em;
+}
+
 .sph-brand-menu-home {
   width: 100%;
   border: 0;
@@ -301,18 +320,18 @@
 }
 
 /* ============================================================================
- * 2. TOP-CENTER: GLOBAL SEARCH + QUICK PRESETS + MODULE MODE SLOT
+ * 2. TOP-CENTER: SINGLE UNIFIED SEARCH + COMPACT PRESETS + MODE SLOT
  * ============================================================================ */
 .sph-center-stack {
   position: fixed;
-  top: 16px;
+  top: 14px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
-  max-width: min(640px, calc(100vw - 440px));
+  gap: 5px;
+  max-width: min(620px, calc(100vw - 410px));
 }
 
 .sph-search-row {
@@ -325,14 +344,14 @@
 
 .sph-search-wrap {
   position: relative;
-  width: 320px;
+  width: 380px;
   max-width: 100%;
 }
 
 .sph-search-pill {
-  height: 42px;
+  height: 40px;
   border-radius: 999px;
-  padding: 0 6px 0 14px;
+  padding: 0 5px 0 14px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -808,28 +827,78 @@
 }
 
 @media (max-width: 780px) {
-  .sph-brand-pill {
+  .sph-brand-wrap {
     top: 10px;
     left: 10px;
+  }
+  .sph-brand-pill {
     height: 36px;
-    padding: 0 11px 0 9px;
+    padding: 0 10px 0 9px;
+    gap: 6px;
+  }
+  .sph-brand-home {
+    font-size: 10px;
+  }
+  .sph-brand-module {
+    font-size: 10px;
+  }
+  .sph-brand-menu {
+    width: min(290px, calc(100vw - 20px));
   }
   .sph-top-right {
     top: 10px;
     right: 10px;
+    gap: 5px;
+  }
+  .sph-zoom-pill {
+    display: none;
+  }
+  .sph-lang-pill {
+    height: 36px;
+  }
+  .sph-lang-btn {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 10px;
   }
   .sph-center-stack {
-    top: 54px;
-    max-width: calc(100vw - 20px);
+    top: 52px;
+    left: 10px;
+    right: 10px;
+    transform: none;
+    max-width: none;
+    width: calc(100vw - 20px);
+    gap: 4px;
+  }
+  .sph-search-wrap {
+    width: 100%;
+  }
+  .sph-search-pill {
+    height: 38px;
+  }
+  .sph-preset-row {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 3px 5px;
+  }
+  .sph-preset-btn {
+    font-size: 10.5px;
+    padding: 3px 9px;
   }
   .sph-module-dock {
-    left: 10px;
-    bottom: 10px;
-    max-width: calc(100vw - 20px);
+    display: none;
   }
   .sph-bottom-right {
-    right: 10px;
-    bottom: 58px;
+    left: 50%;
+    right: auto;
+    bottom: 12px;
+    transform: translateX(-50%);
+    align-items: center;
+  }
+  .sph-send-relief-btn {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 11.5px;
   }
   .sph-telemetry-card {
     display: none;

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de" data-module="duality">
+<html lang="de" data-module="bios">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPHERIUM · DUALITY — Topographie vs. Biodiversität</title>
+  <title>SPHERIUM · Duality — Biodiversität vs. Gelände</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -1010,8 +1010,8 @@ html, body {
   display: none !important;
 }
 .top-deck {
-  top: 100px !important;
-  min-width: 268px !important;
+  top: 94px !important;
+  min-width: 260px !important;
 }
 .control-panel {
   top: 76px !important;
@@ -1023,6 +1023,14 @@ html, body {
 .telemetry-card {
   right: 16px !important;
   bottom: 124px !important;
+}
+@media (max-width: 1020px) {
+  .telemetry-card { bottom: 168px !important; }
+}
+@media (max-width: 780px) {
+  .top-deck { top: 132px !important; max-width: calc(100vw - 20px) !important; }
+  .control-panel { display: none !important; }
+  .telemetry-card { display: none !important; }
 }
   </style>
 </head>
@@ -3667,15 +3675,18 @@ function sendDualityToRelief() {
     }
   }
 
-  const regionName = EARTH.findRegionName(lat, lon, state.lang) || (window.SpheriumState ? window.SpheriumState.formatCoords(lat, lon) : 'Duality');
+  const curSaved = window.SpheriumState ? window.SpheriumState.getCurrentView() : {};
+  const countryName = state.activeCountryName || curSaved.countryName || '';
+  const regionName = countryName || EARTH.findRegionName(lat, lon, state.lang) || (window.SpheriumState ? window.SpheriumState.formatCoords(lat, lon) : 'Duality');
   const sample = state.lastSample || EARTH.sampleAt(lat, lon);
 
   if (window.SpheriumBridge) {
     window.SpheriumBridge.sendToRelief({
-      origin: 'duality',
+      origin: 'bios',
       moduleTitle: 'Duality',
       accentColor: '#10B981',
       regionName,
+      countryName,
       lat,
       lon,
       zoom,
@@ -3829,7 +3840,7 @@ function animate() {
 // Non-blocking upgrade to real 2K SRTM global topography & coastlines (graceful offline fallback)
 function loadHighResTopography() {
   const bases = [
-    '../trainworld/assets/',
+    '../rail/assets/',
     'https://cdn.jsdelivr.net/npm/three-globe/example/img/',
     'https://unpkg.com/three-globe/example/img/'
   ];
@@ -3877,8 +3888,9 @@ applyLanguage(state.lang);
 updateTelemetry(INIT_VIEW.lat, INIT_VIEW.lon, false);
 
 // Mount SPHERIUM Unified Shell & Viewport Sync
+state.activeCountryName = INIT_VIEW.countryName || '';
 const sphShell = window.SpheriumShell ? window.SpheriumShell.mount({
-  module: 'duality',
+  module: 'bios',
   title: 'DUALITY',
   metricLabel: 'BIO-INDEX',
   initialMetric: 'LIVE',
@@ -3902,6 +3914,7 @@ function syncDualityViewToSpherium() {
 controls.addEventListener('change', syncDualityViewToSpherium);
 window.addEventListener('spherium:flyto', (e) => {
   if (!e.detail) return;
+  state.activeCountryName = e.detail.countryName || '';
   focusVeilUniforms.uFocusDir.value.copy(latLonToVec3(e.detail.lat, e.detail.lon, 1.0).normalize());
   targetFocusStrength = 1.0;
   flyToLatLon(e.detail.lat, e.detail.lon, e.detail.zoom || 5.0, e.detail.regionName || '');

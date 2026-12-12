@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SPHERIUM — Die Erde als System erkunden</title>
-  <meta name="description" content="Synchronisierte 3D-Globen für Biodiversität, Schienennetze, Ozeane, Biosphären, Mars-Topografie und 3D-Druck-Reliefs direkt im Browser." />
+  <meta name="description" content="Synchronisierte 3D-Globen für Biodiversität, Schienennetze, Ozeane, Artennetze, Mars-Topografie und 3D-Druck-Reliefs direkt im Browser." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -95,9 +95,9 @@
     <section class="hero" id="top">
       <div class="hero-kicker" data-i18n="heroKicker">SPHERIUM.ORG · SYNCHRONISIERTES GLOBUS- &amp; 3D-DRUCK-SYSTEM</div>
       <h1 data-i18n="heroTitle">Die Erde als System erkunden.</h1>
-      <p data-i18n="heroSubtitle">Wähle einen Start-Ort, wechsle nahtlos zwischen wissenschaftlichen Globus-Linsen und exportiere jeden Ausschnitt direkt als 3D-Druck-Relief.</p>
+      <p data-i18n="heroSubtitle">Wähle einen Start-Ort, wechsle nahtlos zwischen wissenschaftlichen Globus-Linsen und exportiere jedes Land oder Gebiet direkt als 3D-Druck-Relief.</p>
 
-      <!-- 1. Interaktive Start-Ort-Pillen unter dem Hero -->
+      <!-- Interaktive Start-Ort-Pillen unter dem Hero -->
       <div class="start-loc-bar" role="group" aria-label="Start-Ort wählen">
         <span class="start-loc-label" data-i18n="startLocLabel">START-ORT</span>
         <div class="start-loc-pills" id="startLocPills">
@@ -129,20 +129,20 @@
       </div>
     </div>
 
-    <!-- Einheitliches Globus-Bento-Grid (alle 6 aktiven Module mit drehendem 3D-Relief-Globus in identischer Größe) -->
+    <!-- Einheitliches Globus-Bento-Grid (alle 6 aktiven Subdomains) -->
     <main class="bento-grid" id="moduleGrid" data-active-filter="all">
 
-      <!-- 01. Duality -->
-      <a class="card card--third" href="./duality/" data-module-link="duality" data-category="bio" data-card="duality" data-coord="-2.50° S · 118.00° E · Duality">
+      <!-- 01. Duality (bios.spherium.org) -->
+      <a class="card card--third" href="./bios/" data-module-link="bios" data-category="bio" data-card="duality" data-coord="bios.spherium.org · Duality">
         <div class="card-head">
           <div class="card-title-group">
             <div class="card-meta">
               <span class="module-index">01</span>
               <span class="accent-dot" style="background:#10B981"></span>
-              <span class="tag" data-i18n="tagDuality">BIODIVERSITÄT · RELIEF</span>
+              <span class="tag">bios.spherium.org</span>
             </div>
             <h2>Duality</h2>
-            <p class="card-desc" data-i18n="descDuality">Artenreichtum und Endemismus im direkten Kontrast zum physischen Relief der Erde.</p>
+            <p class="card-desc" data-i18n="descDuality">Biodiversität vs. Gelände — Artenreichtum und Endemismus im Kontrast zum physischen Relief.</p>
           </div>
           <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
         </div>
@@ -151,17 +151,17 @@
         </div>
       </a>
 
-      <!-- 02. TrainWorld -->
-      <a class="card card--third" href="./trainworld/" data-module-link="trainworld" data-category="geo" data-card="rail" data-coord="46.55° N · 9.85° E · TrainWorld">
+      <!-- 02. Rail (rail.spherium.org) -->
+      <a class="card card--third" href="./rail/" data-module-link="rail" data-category="geo" data-card="rail" data-coord="rail.spherium.org · Rail">
         <div class="card-head">
           <div class="card-title-group">
             <div class="card-meta">
               <span class="module-index">02</span>
               <span class="accent-dot" style="background:#C84B31"></span>
-              <span class="tag" data-i18n="tagRail">SCHIENENNETZ · ROUTING</span>
+              <span class="tag">rail.spherium.org</span>
             </div>
-            <h2>TrainWorld</h2>
-            <p class="card-desc" data-i18n="descRail">Globales Schienennetz, A*-Routing, Länder-Fokus und Vektor-Prägung für 3D-Druck.</p>
+            <h2>Rail</h2>
+            <p class="card-desc" data-i18n="descRail">Globales Schienennetz — A*-Routing, Länder-Fokus und 3D-Vektor-Prägung für den 3D-Druck.</p>
           </div>
           <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
         </div>
@@ -170,17 +170,17 @@
         </div>
       </a>
 
-      <!-- 03. Project Kora -->
-      <a class="card card--third" href="./kora/" data-module-link="kora" data-category="bio" data-card="ocean" data-coord="30.60° N · 47.20° W · Project Kora">
+      <!-- 03. Ocean (ocean.spherium.org) -->
+      <a class="card card--third" href="./ocean/" data-module-link="ocean" data-category="bio" data-card="ocean" data-coord="ocean.spherium.org · Ocean">
         <div class="card-head">
           <div class="card-title-group">
             <div class="card-meta">
               <span class="module-index">03</span>
               <span class="accent-dot" style="background:#06B6D4"></span>
-              <span class="tag" data-i18n="tagOcean">OZEANE · BELASTUNGS-ATLAS</span>
+              <span class="tag">ocean.spherium.org</span>
             </div>
-            <h2>Project Kora</h2>
-            <p class="card-desc" data-i18n="descOcean">Meeresströmungen, Plastikwirbel, Schutz-Szenarien und Küstenzonen auf einem 3D-Relief-Globus.</p>
+            <h2>Ocean</h2>
+            <p class="card-desc" data-i18n="descOcean">Ozean-Belastungs-Atlas — Plastikwirbel, Strömungen, Schutz-Szenarien und Küstenzonen.</p>
           </div>
           <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
         </div>
@@ -189,17 +189,17 @@
         </div>
       </a>
 
-      <!-- 04. Lebensbaum -->
-      <a class="card card--third" href="./lebensbaum/" data-module-link="lebensbaum" data-category="bio" data-card="biosphere" data-coord="-3.45° S · 62.20° W · Lebensbaum">
+      <!-- 04. Nexus (nexus.spherium.org) -->
+      <a class="card card--third" href="./nexus/" data-module-link="nexus" data-category="bio" data-card="biosphere" data-coord="nexus.spherium.org · Nexus">
         <div class="card-head">
           <div class="card-title-group">
             <div class="card-meta">
               <span class="module-index">04</span>
               <span class="accent-dot" style="background:#E87A54"></span>
-              <span class="tag" data-i18n="tagBio">ARTENNETZ · LEBENSBAUM</span>
+              <span class="tag">nexus.spherium.org</span>
             </div>
-            <h2>Lebensbaum</h2>
-            <p class="card-desc" data-i18n="descBio">400+ Arten, Nahrungsnetze, ökologische Kaskaden und interaktiver Stammbaum.</p>
+            <h2>Nexus</h2>
+            <p class="card-desc" data-i18n="descBio">400+ Arten &amp; Kaskaden — Nahrungsnetze, Schlüsselarten und interaktiver Lebensbaum.</p>
           </div>
           <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
         </div>
@@ -208,17 +208,17 @@
         </div>
       </a>
 
-      <!-- 05. Mars -->
-      <a class="card card--third" href="./mars/" data-module-link="mars" data-category="geo" data-card="mars" data-coord="18.65° N · 133.80° W · Olympus Mons">
+      <!-- 05. Mars (mars.spherium.org) -->
+      <a class="card card--third" href="./mars/" data-module-link="mars" data-category="geo" data-card="mars" data-coord="mars.spherium.org · Mars">
         <div class="card-head">
           <div class="card-title-group">
             <div class="card-meta">
               <span class="module-index">05</span>
               <span class="accent-dot" style="background:#D97706"></span>
-              <span class="tag" data-i18n="tagMars">PLANETEN · MOLA 3D-RELIEF</span>
+              <span class="tag">mars.spherium.org</span>
             </div>
             <h2>Mars</h2>
-            <p class="card-desc" data-i18n="descMars">Hochauflösendes MOLA-Relief von Olympus Mons bis Hellas Planitia mit Paläo-Ozean.</p>
+            <p class="card-desc" data-i18n="descMars">MOLA-Relief &amp; Paläo-Ozean — Hochauflösendes 3D-Relief von Olympus Mons bis Hellas Planitia.</p>
           </div>
           <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
         </div>
@@ -227,17 +227,17 @@
         </div>
       </a>
 
-      <!-- 06. Geo-Relief Studio (Zentraler 3D-Druck-Hub) -->
-      <a class="card card--third card--featured" href="./geo-relief-studio/" data-module-link="geo-relief-studio" data-category="geo" data-card="relief" data-coord="47.42° N · 10.98° E · 3D-Druck-Hub">
+      <!-- 06. Relief (relief.spherium.org — Zentraler 3D-Druck-Hub) -->
+      <a class="card card--third card--featured" href="./relief/" data-module-link="relief" data-category="geo" data-card="relief" data-coord="relief.spherium.org · Relief">
         <div class="card-head">
           <div class="card-title-group">
             <div class="card-meta">
               <span class="module-index">HUB</span>
               <span class="accent-dot" style="background:#F3EFE6"></span>
-              <span class="tag" data-i18n="tagRelief">3D-DRUCK-HUB · STL / 3MF</span>
+              <span class="tag">relief.spherium.org</span>
             </div>
-            <h2>Geo-Relief Studio</h2>
-            <p class="card-desc" data-i18n="descRelief">Verwandelt jeden Ausschnitt, Datenraster, Vektoren &amp; Farbzonen in druckfertige STL- &amp; 3MF-Reliefs.</p>
+            <h2>Relief</h2>
+            <p class="card-desc" data-i18n="descRelief">3D-Druck-Studio · STL / 3MF — Ländergrenzen, Datenraster, Vektoren &amp; Farbzonen direkt drucken.</p>
           </div>
           <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
         </div>
@@ -247,14 +247,28 @@
         </div>
       </a>
 
-      <!-- Coming Soon: PixelGame (dezent, nicht klickbar, Ordner unberührt) -->
-      <article class="card card--full card--coming-soon" data-category="coming-soon" data-card="pixel" aria-disabled="true">
+      <!-- Kommende Subdomains: Hydro & Kora (nicht klickbar) -->
+      <article class="card card--half card--coming-soon" data-category="coming-soon" aria-disabled="true">
         <div class="soon-inline">
           <div class="soon-left">
             <span class="module-index">SOON</span>
-            <span class="accent-dot" style="background:#64748B"></span>
-            <strong class="soon-title">PixelGame</strong>
-            <span class="soon-desc" data-i18n="descPixel">Interaktive Pixel-Simulation befindet sich in Entwicklung und wird separat freigeschaltet.</span>
+            <span class="accent-dot" style="background:#38BDF8"></span>
+            <strong class="soon-title">Hydro</strong>
+            <span class="tag">hydro.spherium.org</span>
+            <span class="soon-desc" data-i18n="descHydro">Wasserkreislauf &amp; Gezeiten</span>
+          </div>
+          <span class="soon-pill" data-i18n="soonBtn">Demnächst</span>
+        </div>
+      </article>
+
+      <article class="card card--half card--coming-soon" data-category="coming-soon" aria-disabled="true">
+        <div class="soon-inline">
+          <div class="soon-left">
+            <span class="module-index">SOON</span>
+            <span class="accent-dot" style="background:#2DD4BF"></span>
+            <strong class="soon-title">Kora</strong>
+            <span class="tag">kora.spherium.org</span>
+            <span class="soon-desc" data-i18n="descKora">Expedition &amp; Ozean-Simulation</span>
           </div>
           <span class="soon-pill" data-i18n="soonBtn">Demnächst</span>
         </div>

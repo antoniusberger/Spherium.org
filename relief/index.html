@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de" data-module="geo-relief-studio">
+<html lang="de" data-module="relief">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPHERIUM · Geo-Relief Studio — 3D-Druck-Hub</title>
+  <title>SPHERIUM · Relief — 3D-Druck-Studio · STL / 3MF</title>
 
   <!-- Typografie: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -73,6 +73,59 @@
     #sphBackHomeLink {
       visibility: hidden;
       pointer-events: none;
+    }
+    /* Tighter, calmer top bar (no vertical clutter in split/relief modes) */
+    .os-shell[data-workspace="split"] #subbarGlobe,
+    .os-shell[data-workspace="relief"] #subbarGlobe,
+    .os-shell[data-workspace="split"] #selectionModeGroup {
+      display: none !important;
+    }
+    .top-center-stack {
+      gap: 5px !important;
+    }
+    @media (max-width: 1180px) {
+      .coord-pill { display: none !important; }
+    }
+    @media (max-width: 780px) {
+      .os-topbar {
+        top: 52px !important;
+        padding: 0 10px !important;
+        flex-direction: column;
+        align-items: stretch !important;
+      }
+      .top-right-actions {
+        position: fixed !important;
+        top: 10px !important;
+        right: 10px !important;
+        gap: 4px !important;
+      }
+      #saveProjectBtn, #loadProjectBtn, #resetCamBtn, .coord-pill, .os-right-pills, .map-telemetry-pill {
+        display: none !important;
+      }
+      .top-center-stack {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .context-pill-bar {
+        overflow-x: auto;
+        justify-content: flex-start !important;
+        scrollbar-width: none;
+      }
+      .os-left-dock {
+        left: 10px !important;
+        top: auto !important;
+        bottom: 10px !important;
+        transform: none !important;
+        flex-direction: row !important;
+        padding: 4px !important;
+      }
+      .os-bottom-deck {
+        bottom: 64px !important;
+        left: 10px !important;
+        right: 10px !important;
+        max-height: 36vh;
+        overflow-y: auto;
+      }
     }
   </style>
 
