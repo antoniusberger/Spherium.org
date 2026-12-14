@@ -11,9 +11,9 @@ Interaktives WebGL- & Kartografie-Portal zur Erkundung planetarer Systeme — ge
 | `rail.spherium.org` | `./rail/` | **Rail** | Globales Schienennetz, A*-Routing & Länder-Fokus |
 | `ocean.spherium.org` | `./ocean/` | **Ocean** | Ozean-Belastungs-Atlas (3D-Relief & Szenarien) |
 | `nexus.spherium.org` | `./nexus/` | **Nexus** | 400+ Arten, ökologische Kaskaden & Lebensbaum |
-| `mars.spherium.org` | `./mars/` | **Mars** | Hochauflösendes MOLA-Relief & Paläo-Ozean |
+| `kora.spherium.org` | `./kora/` | **Kora** | Expedition & Ozean-Simulation (3D-Forschungsschiff, U-Boot & Relief-Brücke) |
 
-*Geplant / Demnächst:* `hydro.spherium.org` (**Hydro** — Wasserkreislauf & Gezeiten) · `kora.spherium.org` (**Kora** — Expedition & Ozean-Simulation)
+*Geplant / Demnächst:* `hydro.spherium.org` (**Hydro** — Wasserkreislauf & Gezeiten)
 
 ## Lokale Vorschau
 

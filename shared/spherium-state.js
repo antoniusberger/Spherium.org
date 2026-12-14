@@ -4,8 +4,8 @@
  * Subdomain Nomenclature:
  *   relief.spherium.org — Relief   | bios.spherium.org  — Duality
  *   rail.spherium.org   — Rail     | ocean.spherium.org — Ocean
- *   nexus.spherium.org  — Nexus    | mars.spherium.org  — Mars
- *   (later: hydro.spherium.org — Hydro, kora.spherium.org — Kora)
+ *   nexus.spherium.org  — Nexus    | kora.spherium.org  — Kora
+ *   (later: hydro.spherium.org — Hydro)
  * ============================================================================ */
 (function (global) {
   'use strict';
@@ -15,23 +15,21 @@
   const LANG_KEY = 'spherium-lang';
 
   const MODULES = [
-    { slug: 'bios',   domain: 'bios.spherium.org',   name: 'Duality', short: 'Duality', color: '#10B981', rgb: '16, 185, 129',  planet: 'earth', subDe: 'Biodiversität vs. Gelände',  subEn: 'Biodiversity vs. Terrain' },
-    { slug: 'rail',   domain: 'rail.spherium.org',   name: 'Rail',    short: 'Rail',    color: '#C84B31', rgb: '200, 75, 49',   planet: 'earth', subDe: 'Globales Schienennetz',      subEn: 'Global Rail Network' },
-    { slug: 'ocean',  domain: 'ocean.spherium.org',  name: 'Ocean',   short: 'Ocean',   color: '#06B6D4', rgb: '6, 182, 212',   planet: 'earth', subDe: 'Ozean-Belastungs-Atlas',     subEn: 'Ocean Pollution Atlas' },
-    { slug: 'nexus',  domain: 'nexus.spherium.org',  name: 'Nexus',   short: 'Nexus',   color: '#E87A54', rgb: '232, 122, 84',  planet: 'earth', subDe: '400+ Arten & Kaskaden',      subEn: '400+ Species & Cascades' },
-    { slug: 'mars',   domain: 'mars.spherium.org',   name: 'Mars',    short: 'Mars',    color: '#D97706', rgb: '217, 119, 6',   planet: 'mars',  subDe: 'MOLA-Relief & Paläo-Ozean',  subEn: 'MOLA Relief & Paleo-Ocean' },
-    { slug: 'relief', domain: 'relief.spherium.org', name: 'Relief',  short: 'Relief',  color: '#94A3B8', rgb: '148, 163, 184', planet: 'earth', subDe: '3D-Druck-Studio · STL / 3MF', subEn: '3D Print Studio · STL / 3MF' }
+    { slug: 'bios',   domain: 'bios.spherium.org',   name: 'Duality', short: 'Duality', color: '#10B981', rgb: '16, 185, 129',  planet: 'earth', subDe: 'Biodiversität vs. Gelände',      subEn: 'Biodiversity vs. Terrain' },
+    { slug: 'rail',   domain: 'rail.spherium.org',   name: 'Rail',    short: 'Rail',    color: '#C84B31', rgb: '200, 75, 49',   planet: 'earth', subDe: 'Globales Schienennetz',          subEn: 'Global Rail Network' },
+    { slug: 'ocean',  domain: 'ocean.spherium.org',  name: 'Ocean',   short: 'Ocean',   color: '#06B6D4', rgb: '6, 182, 212',   planet: 'earth', subDe: 'Ozean-Belastungs-Atlas',         subEn: 'Ocean Pollution Atlas' },
+    { slug: 'nexus',  domain: 'nexus.spherium.org',  name: 'Nexus',   short: 'Nexus',   color: '#E87A54', rgb: '232, 122, 84',  planet: 'earth', subDe: '400+ Arten & Kaskaden',          subEn: '400+ Species & Cascades' },
+    { slug: 'kora',   domain: 'kora.spherium.org',   name: 'Kora',    short: 'Kora',    color: '#2DD4BF', rgb: '45, 212, 191',  planet: 'earth', subDe: 'Expedition & Ozean-Simulation',  subEn: 'Expedition & Ocean Simulation' },
+    { slug: 'relief', domain: 'relief.spherium.org', name: 'Relief',  short: 'Relief',  color: '#94A3B8', rgb: '148, 163, 184', planet: 'earth', subDe: '3D-Druck-Studio · STL / 3MF',    subEn: '3D Print Studio · STL / 3MF' }
   ];
 
   const UPCOMING_MODULES = [
-    { slug: 'hydro', domain: 'hydro.spherium.org', name: 'Hydro', color: '#38BDF8', rgb: '56, 189, 248', subDe: 'Wasserkreislauf & Gezeiten', subEn: 'Water Cycle & Tides' },
-    { slug: 'kora',  domain: 'kora.spherium.org',  name: 'Kora',  color: '#2DD4BF', rgb: '45, 212, 191', subDe: 'Expedition & Ozean-Simulation', subEn: 'Expedition & Ocean Simulation' }
+    { slug: 'hydro', domain: 'hydro.spherium.org', name: 'Hydro', color: '#38BDF8', rgb: '56, 189, 248', subDe: 'Wasserkreislauf & Gezeiten', subEn: 'Water Cycle & Tides' }
   ];
 
   const LEGACY_SLUG_MAP = {
     duality: 'bios',
     trainworld: 'rail',
-    kora: 'ocean',
     lebensbaum: 'nexus',
     'geo-relief-studio': 'relief'
   };
@@ -131,13 +129,33 @@
     } catch (_) {}
     return 'de';
   }
+  let _emittingLang = false;
   function setLang(lang, emit = true) {
     const safe = lang === 'en' ? 'en' : 'de';
     try { global.localStorage.setItem(LANG_KEY, safe); } catch (_) {}
     document.documentElement.lang = safe;
-    if (emit) global.dispatchEvent(new CustomEvent('spherium:langchange', { detail: { lang: safe } }));
+    if (emit && !_emittingLang) {
+      _emittingLang = true;
+      try {
+        global.dispatchEvent(new CustomEvent('spherium:langchange', { detail: { lang: safe } }));
+        global.dispatchEvent(new CustomEvent('spherium:lang', { detail: safe }));
+      } finally {
+        _emittingLang = false;
+      }
+    }
     return safe;
   }
+  global.addEventListener('spherium:lang', (e) => {
+    if (_emittingLang) return;
+    const next = e && (typeof e.detail === 'string' ? e.detail : e.detail && e.detail.lang);
+    if (next === 'de' || next === 'en') {
+      document.documentElement.lang = next;
+      try { global.localStorage.setItem(LANG_KEY, next); } catch (_) {}
+      _emittingLang = true;
+      try { global.dispatchEvent(new CustomEvent('spherium:langchange', { detail: { lang: next } })); }
+      finally { _emittingLang = false; }
+    }
+  });
 
   /* === VIEWPORT & COUNTRY SYNC === */
   let latestView = null;

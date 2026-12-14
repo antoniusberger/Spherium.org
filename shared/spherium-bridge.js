@@ -64,6 +64,15 @@
     });
   }
 
+  function navigateHome() {
+    if (global.SpheriumState && typeof global.SpheriumState.navigateTo === 'function') {
+      global.SpheriumState.navigateTo('home');
+      return;
+    }
+    const mod = global.SpheriumState ? global.SpheriumState.detectCurrentModule() : 'other';
+    global.location.href = mod === 'home' ? './index.html' : '../index.html';
+  }
+
   function sendToRelief(payload) {
     if (!payload) return;
     const S = global.SpheriumState;
@@ -72,19 +81,28 @@
     const lat = clamp(safeNum(payload.lat, curView.lat), -85, 85);
     const lon = safeNum(payload.lon, curView.lon);
     const zoom = clamp(safeNum(payload.zoom, curView.zoom || 4.8), 1.0, 12.0);
-    const spanKm = clamp(safeNum(payload.spanKm, S ? S.zoomToSpanKm(zoom) : 650), 12, 4500);
+    const spanKm = clamp(safeNum(payload.spanKm, S ? S.zoomToSpanKm(zoom) : 650), 4, 4500);
 
     const handoffId = 'h_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
-    const reliefMode = normalizeReliefMode(payload.reliefMode);
+    const origin = String(payload.origin || (S ? S.detectCurrentModule() : 'spherium'));
     const planet = payload.planet === 'mars' ? 'mars' : 'earth';
-    const countryName = String(payload.countryName || (planet === 'earth' ? (curView.countryName || '') : ''));
+    const countryName = origin === 'kora' ? '' : String(payload.countryName || (planet === 'earth' ? (curView.countryName || '') : ''));
     const countryIso = String(payload.countryIso || '');
     const cRings = compactRings(payload.countryRings);
 
+    const rawGrid = (payload.gridData && payload.gridData.length)
+      ? payload.gridData
+      : (payload.grid64x64 && payload.grid64x64.length ? payload.grid64x64 : null);
+
     let compactGrid = null;
-    if (payload.gridData && payload.gridData.length) {
-      compactGrid = Array.from(payload.gridData, (v) => Math.round(clamp(safeNum(v, 0), 0, 1) * 1000) / 1000);
+    if (rawGrid && rawGrid.length) {
+      compactGrid = Array.from(rawGrid, (v) => Math.round(clamp(safeNum(v, 0), 0, 1) * 1000) / 1000);
     }
+
+    const defaultMode = (origin === 'kora' && compactGrid && compactGrid.length >= 4)
+      ? 'data'
+      : (payload.reliefMode || payload.heightMode || 'dem');
+    const reliefMode = normalizeReliefMode(payload.reliefMode || defaultMode);
 
     let compactZones = null;
     if (payload.colorZones && payload.colorZones.length) {
@@ -105,14 +123,19 @@
       })).filter((s) => s.pts.length >= 2);
     }
 
+    const defaultTitle = origin === 'kora' ? 'Kora' : (payload.origin || 'SPHERIUM');
+    const meta = Object.assign({}, payload.meta || {});
+    if (payload.biomeId) meta.biomeId = payload.biomeId;
+    if (Array.isArray(payload.markers) && payload.markers.length) meta.markers = payload.markers.slice(0, 60);
+
     const fullPacket = {
       handoffId,
       version: 2,
       timestamp: Date.now(),
-      origin: String(payload.origin || (S ? S.detectCurrentModule() : 'spherium')),
-      moduleTitle: String(payload.moduleTitle || payload.origin || 'SPHERIUM'),
-      accentColor: String(payload.accentColor || '#5EEAD4'),
-      regionName: String(payload.regionName || countryName || curView.regionName || (S ? S.formatCoords(lat, lon) : 'Ausschnitt')),
+      origin,
+      moduleTitle: String(payload.moduleTitle || defaultTitle),
+      accentColor: String(payload.accentColor || (origin === 'kora' ? '#2DD4BF' : '#5EEAD4')),
+      regionName: String(payload.regionName || payload.region || countryName || curView.regionName || (S ? S.formatCoords(lat, lon) : 'Ausschnitt')),
       countryName,
       countryIso,
       countryRings: cRings,
@@ -123,7 +146,7 @@
       colorZones: compactZones,
       colorPalette: Array.isArray(payload.colorPalette) ? payload.colorPalette : null,
       vectors: compactVectors,
-      meta: payload.meta || {}
+      meta
     };
 
     try {
@@ -233,5 +256,5 @@
     } catch (_) {}
   }
 
-  global.SpheriumBridge = { sendToRelief, receiveReliefHandoff, clearReliefHandoff };
+  global.SpheriumBridge = { navigateHome, sendToRelief, receiveReliefHandoff, clearReliefHandoff };
 })(window);

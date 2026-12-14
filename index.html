@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SPHERIUM — Die Erde als System erkunden</title>
-  <meta name="description" content="Synchronisierte 3D-Globen für Biodiversität, Schienennetze, Ozeane, Artennetze, Mars-Topografie und 3D-Druck-Reliefs direkt im Browser." />
+  <meta name="description" content="Synchronisierte 3D-Globen für Biodiversität, Schienennetze, Ozeane, Artennetze, Expedition Kora und 3D-Druck-Reliefs direkt im Browser." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -74,11 +74,11 @@
           </button>
           <button class="filter-pill" type="button" data-filter="bio" aria-pressed="false">
             <span data-i18n="filterBio">Leben</span>
-            <span class="pill-count" data-count-for="bio">3</span>
+            <span class="pill-count" data-count-for="bio">4</span>
           </button>
           <button class="filter-pill" type="button" data-filter="geo" aria-pressed="false">
             <span data-i18n="filterGeo">Relief</span>
-            <span class="pill-count" data-count-for="geo">3</span>
+            <span class="pill-count" data-count-for="geo">2</span>
           </button>
         </nav>
 
@@ -185,7 +185,7 @@
           <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
         </div>
         <div class="card-stage stage--globe">
-          <canvas id="canvas-ocean" class="stage-canvas" data-globe-theme="kora" aria-hidden="true"></canvas>
+          <canvas id="canvas-ocean" class="stage-canvas" data-globe-theme="ocean" aria-hidden="true"></canvas>
         </div>
       </a>
 
@@ -208,22 +208,23 @@
         </div>
       </a>
 
-      <!-- 05. Mars (mars.spherium.org) -->
-      <a class="card card--third" href="./mars/" data-module-link="mars" data-category="geo" data-card="mars" data-coord="mars.spherium.org · Mars">
+      <!-- 05. Kora (kora.spherium.org — Expedition & Ozean-Simulation) -->
+      <a class="card card--third" href="./kora/" data-module-link="kora" data-category="bio" data-card="kora" data-coord="kora.spherium.org · Kora">
         <div class="card-head">
           <div class="card-title-group">
             <div class="card-meta">
               <span class="module-index">05</span>
-              <span class="accent-dot" style="background:#D97706"></span>
-              <span class="tag">mars.spherium.org</span>
+              <span class="accent-dot" style="background:#2DD4BF"></span>
+              <span class="tag">kora.spherium.org</span>
             </div>
-            <h2>Mars</h2>
-            <p class="card-desc" data-i18n="descMars">MOLA-Relief &amp; Paläo-Ozean — Hochauflösendes 3D-Relief von Olympus Mons bis Hellas Planitia.</p>
+            <h2>Kora</h2>
+            <p class="card-desc" data-i18n="descKora">Expedition &amp; Ozean-Simulation — 3D-Forschungsschiff, U-Boot, Riffe retten &amp; Inselwelten drucken.</p>
           </div>
-          <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
+          <span class="open-pill" data-i18n="playBtn">Spielen →</span>
         </div>
         <div class="card-stage stage--globe">
-          <canvas id="canvas-mars" class="stage-canvas" data-globe-theme="mars" aria-hidden="true"></canvas>
+          <canvas id="canvas-kora" class="stage-canvas" data-globe-theme="kora-game" aria-hidden="true"></canvas>
+          <span class="format-badge" data-i18n="badge3DGame">3D-EXPEDITION</span>
         </div>
       </a>
 
@@ -247,8 +248,8 @@
         </div>
       </a>
 
-      <!-- Kommende Subdomains: Hydro & Kora (nicht klickbar) -->
-      <article class="card card--half card--coming-soon" data-category="coming-soon" aria-disabled="true">
+      <!-- Kommende Subdomain: Hydro (nicht klickbar) -->
+      <article class="card card--full card--coming-soon" data-category="coming-soon" aria-disabled="true">
         <div class="soon-inline">
           <div class="soon-left">
             <span class="module-index">SOON</span>
@@ -256,19 +257,6 @@
             <strong class="soon-title">Hydro</strong>
             <span class="tag">hydro.spherium.org</span>
             <span class="soon-desc" data-i18n="descHydro">Wasserkreislauf &amp; Gezeiten</span>
-          </div>
-          <span class="soon-pill" data-i18n="soonBtn">Demnächst</span>
-        </div>
-      </article>
-
-      <article class="card card--half card--coming-soon" data-category="coming-soon" aria-disabled="true">
-        <div class="soon-inline">
-          <div class="soon-left">
-            <span class="module-index">SOON</span>
-            <span class="accent-dot" style="background:#2DD4BF"></span>
-            <strong class="soon-title">Kora</strong>
-            <span class="tag">kora.spherium.org</span>
-            <span class="soon-desc" data-i18n="descKora">Expedition &amp; Ozean-Simulation</span>
           </div>
           <span class="soon-pill" data-i18n="soonBtn">Demnächst</span>
         </div>

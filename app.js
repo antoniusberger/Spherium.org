@@ -39,10 +39,11 @@
       descRail: "Globales Schienennetz — A*-Routing, Länder-Fokus und 3D-Vektor-Prägung für den 3D-Druck.",
       descOcean: "Ozean-Belastungs-Atlas — Plastikwirbel, Strömungen, Schutz-Szenarien und Küstenzonen.",
       descBio: "400+ Arten & Kaskaden — Nahrungsnetze, Schlüsselarten und interaktiver Lebensbaum.",
-      descMars: "MOLA-Relief & Paläo-Ozean — Hochauflösendes 3D-Relief von Olympus Mons bis Hellas Planitia.",
+      descKora: "Expedition & Ozean-Simulation — 3D-Forschungsschiff, U-Boot, Riffe retten & Inselwelten drucken.",
       descHydro: "Wasserkreislauf & Gezeiten",
-      descKora: "Expedition & Ozean-Simulation",
       openBtn: "Öffnen →",
+      playBtn: "Spielen →",
+      badge3DGame: "3D-EXPEDITION",
       soonBtn: "Demnächst",
       footerNote: "Offene Daten, Kartografie & planetare Ökologie",
       sources: "Quellen",
@@ -68,10 +69,11 @@
       descRail: "Global Rail Network — A* routing, country focus, and raised 3D vector embossing.",
       descOcean: "Ocean Pollution Atlas — Plastic gyres, currents, mitigation scenarios, and coastal zones.",
       descBio: "400+ Species & Cascades — Food webs, keystone species, and an interactive tree of life.",
-      descMars: "MOLA Relief & Paleo-Ocean — High-resolution 3D Mars relief from Olympus Mons to Hellas.",
+      descKora: "Expedition & Ocean Simulation — 3D research vessel, submarine, coral rescue & printable islands.",
       descHydro: "Water Cycle & Tides",
-      descKora: "Expedition & Ocean Simulation",
       openBtn: "Open →",
+      playBtn: "Play →",
+      badge3DGame: "3D EXPEDITION",
       soonBtn: "Coming Soon",
       footerNote: "Open Data, Cartography & Planetary Ecology",
       sources: "Sources",
@@ -208,11 +210,7 @@
       const slug = link.dataset.moduleLink;
       if (slug && window.SpheriumState) {
         e.preventDefault();
-        if (slug === "mars") {
-          window.location.href = `./mars/?lang=${encodeURIComponent(currentLang)}`;
-        } else {
-          window.SpheriumState.navigateTo(slug);
-        }
+        window.SpheriumState.navigateTo(slug);
       }
     });
   });
@@ -422,9 +420,9 @@
   const THEMES = {
     duality:    { rim: "rgba(16, 185, 129, 0.42)",  halo: "rgba(16, 185, 129, 0.22)",  accent: "#10B981", isMars: false },
     trainworld: { rim: "rgba(200, 75, 49, 0.44)",   halo: "rgba(200, 75, 49, 0.22)",   accent: "#C84B31", isMars: false },
-    kora:       { rim: "rgba(6, 182, 212, 0.48)",   halo: "rgba(6, 182, 212, 0.25)",   accent: "#06B6D4", isMars: false },
+    ocean:      { rim: "rgba(6, 182, 212, 0.48)",   halo: "rgba(6, 182, 212, 0.25)",   accent: "#06B6D4", isMars: false },
     lebensbaum: { rim: "rgba(232, 122, 84, 0.44)",  halo: "rgba(232, 122, 84, 0.22)",  accent: "#E87A54", isMars: false },
-    mars:       { rim: "rgba(217, 119, 6, 0.48)",   halo: "rgba(217, 119, 6, 0.26)",   accent: "#D97706", isMars: true  },
+    "kora-game":{ rim: "rgba(45, 212, 191, 0.50)",  halo: "rgba(45, 212, 191, 0.28)",  accent: "#2DD4BF", isMars: false },
     relief:     { rim: "rgba(243, 239, 230, 0.40)", halo: "rgba(243, 239, 230, 0.18)", accent: "#F3EFE6", isMars: false }
   };
 
@@ -469,7 +467,7 @@
           } else if (key === "trainworld") {
             if (!land) { r = 21; g = 33; b = 44; }
             else { r = (232 - e * 44) * shade; g = (224 - e * 46) * shade; b = (208 - e * 48) * shade; }
-          } else if (key === "kora") {
+          } else if (key === "ocean") {
             if (!land) {
               // Deep turquoise bathymetry + smooth gyre hotspots
               const gyre1 = Math.exp(-((lat - 30) ** 2 / 190 + ((lon + 145) ** 2) / 520));
@@ -482,6 +480,25 @@
               b = 82 - hot * 14;
             } else {
               r = (194 - e * 32) * shade; g = (188 - e * 34) * shade; b = (174 - e * 36) * shade;
+            }
+          } else if (key === "kora-game") {
+            // Expedition Kora miniature ocean world: turquoise lagoon shelves, polar ice, warm Mediterranean mesas & tropical reefs
+            const absLat = Math.abs(lat);
+            if (!land) {
+              const polar = Math.max(0, Math.min(1, (absLat - 64) / 14));
+              const trop = Math.exp(-(lat * lat) / 680);
+              const shelf = Math.sin(lon * 0.14 + lat * 0.12) * 0.5 + 0.5;
+              r = 12 + trop * 18 + shelf * 8 + polar * 170;
+              g = 78 + trop * 68 + shelf * 18 + polar * 135;
+              b = 96 + trop * 52 + shelf * 16 + polar * 130;
+            } else if (absLat > 62) {
+              r = (218 + e * 24) * shade; g = (232 + e * 18) * shade; b = (238 + e * 14) * shade;
+            } else if (absLat > 26) {
+              // Warm Elba / Mediterranean sandstone & olive hills
+              r = (214 - e * 26) * shade; g = (184 - e * 24) * shade; b = (128 - e * 22) * shade;
+            } else {
+              // Lush coral-emerald tropical archipelago
+              r = (66 + e * 52) * shade; g = (162 - e * 18) * shade; b = (118 - e * 24) * shade;
             }
           } else if (key === "lebensbaum") {
             if (!land) { r = 9; g = 21; b = 17; }
@@ -708,7 +725,7 @@
           ctx.arc(p1.x, p1.y, 2.4, 0, Math.PI * 2);
           ctx.fill();
         });
-      } else if (themeKey === "kora") {
+      } else if (themeKey === "ocean") {
         // Subtle animated ocean current flow rings
         const gyres = [[-145, 30], [-45, 31], [118, -2], [80, -26]];
         gyres.forEach(([glon, glat], gi) => {
@@ -720,6 +737,41 @@
           ctx.beginPath();
           ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
           ctx.stroke();
+        });
+      } else if (themeKey === "kora-game") {
+        // Expedition Kora animated route across Arctic -> Mediterranean -> Tropical Reefs + vessel sonar ping
+        const route = [[15, 68], [10, 42], [15, 26], [46, -12], [118, -4], [138, 22]];
+        ctx.strokeStyle = "rgba(45, 212, 191, 0.78)";
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        let started = false;
+        for (let k = 0; k < route.length; k++) {
+          const pt = projectOrtho(route[k][0], route[k][1], viewLon, viewLat, cx, cy, R);
+          if (!pt) { started = false; continue; }
+          if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Glowing biome buoys + animated expedition vessel marker
+        const buoys = [[15, 68, "#9FD3E6"], [15, 26, "#E0B84A"], [118, -4, "#2DD4BF"], [-62, 14, "#3FB3AE"]];
+        buoys.forEach(([blon, blat, bcol], bi) => {
+          const bp = projectOrtho(blon, blat, viewLon, viewLat, cx, cy, R);
+          if (!bp) return;
+          const ping = 3.5 + ((st.time * 6 + bi * 3.5) % 10);
+          ctx.strokeStyle = bcol;
+          ctx.globalAlpha = Math.max(0, 0.65 * (1 - (ping - 3.5) / 10));
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.arc(bp.x, bp.y, ping, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = bcol;
+          ctx.beginPath();
+          ctx.arc(bp.x, bp.y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
         });
       } else if (themeKey === "relief") {
         // Precision crop-frame reticle on the selected Start-Ort

@@ -8,8 +8,13 @@ Thumbs.db
 # Dependencies
 node_modules/
 
-# Explicitly excluded / unreleased module
+# Explicitly excluded / unreleased / paused modules
 PixelGame (ausstehend)/
+mars/
+
+# Local handoff archives (already integrated into ./kora/)
+UEBERGABE_Antigravity/
+UEBERGABE_Webseite/
 
 # Large local raw assets (not needed for static GitHub Pages serving)
 ocean/AssetsKora*/

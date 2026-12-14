@@ -1,0 +1,2318 @@
+{
+ "AFrameCoral": {
+  "neu": "Trop_Prop_CoralNurseryFrameA",
+  "datei": "Trop_Prop_CoralNurseryFrameA.glb",
+  "zone": "Trop",
+  "art": "Prop",
+  "status": "ok",
+  "hinweis": "Aufzucht-Gestell mit Setzlingen",
+  "dreiecke": 2321,
+  "groesse_xyz": [
+   0.985,
+   1,
+   0.878
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "AbandonedSeaPlatform": {
+  "neu": "All_Wreck_AbandonedSeaPlatform",
+  "datei": "All_Wreck_AbandonedSeaPlatform.glb",
+  "zone": "All",
+  "art": "Wreck",
+  "status": "ok",
+  "hinweis": "Verlassene Plattform mit Satellitenschüssel, bewachsen",
+  "dreiecke": 4826,
+  "groesse_xyz": [
+   0.446,
+   1,
+   0.497
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Albatross": {
+  "neu": "Ant_Bird_Albatross_Flying",
+  "datei": "Ant_Bird_Albatross_Flying.glb",
+  "zone": "Ant",
+  "art": "Bird",
+  "status": "ok",
+  "hinweis": "Flugpose, Südozean",
+  "dreiecke": 1592,
+  "groesse_xyz": [
+   0.478,
+   0.126,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "AmphoraCluster": {
+  "neu": "Med_Ruin_AmphoraCluster",
+  "datei": "Med_Ruin_AmphoraCluster.glb",
+  "zone": "Med",
+  "art": "Ruin",
+  "status": "ok",
+  "hinweis": "Zwei Amphoren auf Sand",
+  "dreiecke": 1515,
+  "groesse_xyz": [
+   1,
+   0.624,
+   0.989
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "ArchIceberg": {
+  "neu": "Arc_Ice_Iceberg_Arch",
+  "datei": "Arc_Ice_Iceberg_Arch.glb",
+  "zone": "Arc",
+  "art": "Ice",
+  "status": "neu",
+  "hinweis": "Blockig, wird als Bogen-Eisberg neu gebaut",
+  "dreiecke": 828,
+  "groesse_xyz": [
+   9.381,
+   14.08,
+   4.368
+  ],
+  "ueberarbeitet": "Neu gebaut mit Unterwasserteil",
+  "ausrichtung_geprueft": true
+ },
+ "ArcticCoalMine": {
+  "neu": "Arc_Struct_CoalMine",
+  "datei": "Arc_Struct_CoalMine.glb",
+  "zone": "Arc",
+  "art": "Struct",
+  "status": "ok",
+  "hinweis": "Kohlemine Spitzbergen-Stil",
+  "dreiecke": 2651,
+  "groesse_xyz": [
+   1,
+   0.579,
+   0.768
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "ArcticColdCoral": {
+  "neu": "Arc_Coral_ColdWaterCoral",
+  "datei": "Arc_Coral_ColdWaterCoral.glb",
+  "zone": "Arc",
+  "art": "Coral",
+  "status": "ok",
+  "hinweis": "Kaltwasserkoralle rosa/beige",
+  "dreiecke": 2603,
+  "groesse_xyz": [
+   1,
+   0.86,
+   0.976
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "ArcticPolarBase": {
+  "neu": "Arc_Struct_PolarBase",
+  "datei": "Arc_Struct_PolarBase.glb",
+  "zone": "Arc",
+  "art": "Struct",
+  "status": "ok",
+  "hinweis": "Polarbasis mit Steg, Kuppel, Windrad",
+  "dreiecke": 7478,
+  "groesse_xyz": [
+   0.776,
+   0.476,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "ArcticSeal": {
+  "neu": "Arc_Seal_Harp",
+  "datei": "Arc_Seal_Harp.glb",
+  "zone": "Arc",
+  "art": "Seal",
+  "status": "ok",
+  "hinweis": "Wirkt wie Sattelrobbe",
+  "dreiecke": 2708,
+  "groesse_xyz": [
+   1,
+   0.343,
+   0.474
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "ArcticSpongeCoral": {
+  "neu": "Arc_Coral_SpongeColony",
+  "datei": "Arc_Coral_SpongeColony.glb",
+  "zone": "Arc",
+  "art": "Coral",
+  "status": "ok",
+  "hinweis": "Schwamm-/Weichkorallen-Kolonie",
+  "dreiecke": 2554,
+  "groesse_xyz": [
+   1,
+   0.793,
+   0.932
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Ballon": {
+  "neu": "All_Air_HotAirBalloon",
+  "datei": "All_Air_HotAirBalloon.glb",
+  "zone": "All",
+  "art": "Air",
+  "status": "ok",
+  "hinweis": "Kora-Ballon",
+  "dreiecke": 5039,
+  "groesse_xyz": [
+   0.587,
+   1,
+   0.587
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "BelugaWhale": {
+  "neu": "Arc_Whale_Beluga",
+  "datei": "Arc_Whale_Beluga.glb",
+  "zone": "Arc",
+  "art": "Whale",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2628,
+  "groesse_xyz": [
+   1,
+   0.281,
+   0.538
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "BleachedCoral": {
+  "neu": "All_Coral_Bleached",
+  "datei": "All_Coral_Bleached.glb",
+  "zone": "All",
+  "art": "Coral",
+  "status": "ok",
+  "hinweis": "Gebleichte Koralle für Zustands-Wechsel",
+  "dreiecke": 2691,
+  "groesse_xyz": [
+   0.96,
+   0.634,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "BlueDrillingPlatform": {
+  "neu": "All_Struct_OilPlatform_Blue",
+  "datei": "All_Struct_OilPlatform_Blue.glb",
+  "zone": "All",
+  "art": "Struct",
+  "status": "ok",
+  "hinweis": "Bohrinsel blau",
+  "dreiecke": 6861,
+  "groesse_xyz": [
+   0.708,
+   1,
+   0.789
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "BlueShark": {
+  "neu": "All_Shark_Blue",
+  "datei": "All_Shark_Blue.glb",
+  "zone": "All",
+  "art": "Shark",
+  "status": "ok",
+  "hinweis": "Blauhai",
+  "dreiecke": 2558,
+  "groesse_xyz": [
+   1,
+   0.365,
+   0.474
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Bonsai_Tree": {
+  "neu": "Old_Tree_Bonsai",
+  "datei": "Old_Tree_Bonsai.glb",
+  "zone": "All",
+  "art": "Tree",
+  "status": "archiv",
+  "hinweis": "Dekobaum, kein klarer Klimabezug",
+  "dreiecke": 6973,
+  "groesse_xyz": [
+   1,
+   0.877,
+   0.879
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "BowheadWhale": {
+  "neu": "Arc_Whale_Bowhead",
+  "datei": "Arc_Whale_Bowhead.glb",
+  "zone": "Arc",
+  "art": "Whale",
+  "status": "ok",
+  "hinweis": "Grönlandwal",
+  "dreiecke": 2659,
+  "groesse_xyz": [
+   1,
+   0.297,
+   0.514
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "BrokenColumn": {
+  "neu": "Med_Ruin_BrokenColumn",
+  "datei": "Med_Ruin_BrokenColumn.glb",
+  "zone": "Med",
+  "art": "Ruin",
+  "status": "ok",
+  "hinweis": "Einzelne Säule",
+  "dreiecke": 2277,
+  "groesse_xyz": [
+   1,
+   0.448,
+   0.494
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Buoy": {
+  "neu": "All_Prop_Buoy_Teal",
+  "datei": "All_Prop_Buoy_Teal.glb",
+  "zone": "All",
+  "art": "Prop",
+  "status": "ok",
+  "hinweis": "Tonne türkis",
+  "dreiecke": 846,
+  "groesse_xyz": [
+   0.451,
+   1,
+   0.451
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "CatamaranRobot": {
+  "neu": "All_Boat_SolarCatamaranRobot",
+  "datei": "All_Boat_SolarCatamaranRobot.glb",
+  "zone": "All",
+  "art": "Boat",
+  "status": "reduzieren",
+  "hinweis": "24k Dreiecke",
+  "dreiecke": 6000,
+  "groesse_xyz": [
+   1.003,
+   0.395,
+   0.675
+  ],
+  "ueberarbeitet": "Reduziert 24k→6k",
+  "ausrichtung_geprueft": false
+ },
+ "ClimateResearchBlimp": {
+  "neu": "All_Air_ResearchBlimp",
+  "datei": "All_Air_ResearchBlimp.glb",
+  "zone": "All",
+  "art": "Air",
+  "status": "ok",
+  "hinweis": "Forschungs-Luftschiff",
+  "dreiecke": 4346,
+  "groesse_xyz": [
+   1,
+   0.306,
+   0.254
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Clownfish": {
+  "neu": "Trop_Fish_Clownfish",
+  "datei": "Trop_Fish_Clownfish.glb",
+  "zone": "Trop",
+  "art": "Fish",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 822,
+  "groesse_xyz": [
+   1,
+   0.531,
+   0.411
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "CoastalHarborPier": {
+  "neu": "All_Struct_WoodPier",
+  "datei": "All_Struct_WoodPier.glb",
+  "zone": "All",
+  "art": "Struct",
+  "status": "ok",
+  "hinweis": "Holzsteg mit Kiste und Rettungsring",
+  "dreiecke": 4450,
+  "groesse_xyz": [
+   1,
+   0.98,
+   0.488
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "CoastalLighthouse": {
+  "neu": "All_Struct_Lighthouse_RedWhite",
+  "datei": "All_Struct_Lighthouse_RedWhite.glb",
+  "zone": "All",
+  "art": "Struct",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 3729,
+  "groesse_xyz": [
+   0.669,
+   1,
+   0.675
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "CoastalRescueBoat": {
+  "neu": "All_Boat_RescueRIB",
+  "datei": "All_Boat_RescueRIB.glb",
+  "zone": "All",
+  "art": "Boat",
+  "status": "ok",
+  "hinweis": "Schlauchboot orange",
+  "dreiecke": 2598,
+  "groesse_xyz": [
+   1,
+   0.4,
+   0.484
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "ConstructionDrillingPlatform": {
+  "neu": "All_Struct_JackupRig",
+  "datei": "All_Struct_JackupRig.glb",
+  "zone": "All",
+  "art": "Struct",
+  "status": "ok",
+  "hinweis": "Hubinsel mit Kran",
+  "dreiecke": 6038,
+  "groesse_xyz": [
+   0.887,
+   1,
+   0.887
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "ContainerShip": {
+  "neu": "All_Ship_Container_Mixed",
+  "datei": "All_Ship_Container_Mixed.glb",
+  "zone": "All",
+  "art": "Ship",
+  "status": "ersetzt",
+  "hinweis": "Zu klein; Ship_ContainerBig aus Blender ist Standard",
+  "dreiecke": 5476,
+  "groesse_xyz": [
+   1,
+   0.274,
+   0.208
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "CoralReefCluster": {
+  "neu": "Trop_Coral_ReefClusterPinkOrange",
+  "datei": "Trop_Coral_ReefClusterPinkOrange.glb",
+  "zone": "Trop",
+  "art": "Coral",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2458,
+  "groesse_xyz": [
+   1,
+   0.73,
+   0.853
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "CoralTransportCrate": {
+  "neu": "All_Prop_CoralTransportCrate",
+  "datei": "All_Prop_CoralTransportCrate.glb",
+  "zone": "All",
+  "art": "Prop",
+  "status": "ok",
+  "hinweis": "Kiste türkis/gelb",
+  "dreiecke": 2362,
+  "groesse_xyz": [
+   1,
+   0.618,
+   0.891
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "CoralTreeNursery": {
+  "neu": "All_Prop_CoralTreeNursery",
+  "datei": "All_Prop_CoralTreeNursery.glb",
+  "zone": "All",
+  "art": "Prop",
+  "status": "ok",
+  "hinweis": "Korallenbaum mit Setzlingen",
+  "dreiecke": 2402,
+  "groesse_xyz": [
+   0.538,
+   1,
+   0.257
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "DeepseaFishing": {
+  "neu": "All_Boat_DeepseaTrawler_Teal",
+  "datei": "All_Boat_DeepseaTrawler_Teal.glb",
+  "zone": "All",
+  "art": "Boat",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 4388,
+  "groesse_xyz": [
+   1,
+   0.534,
+   0.352
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "DevilRay": {
+  "neu": "All_Ray_Devil",
+  "datei": "All_Ray_Devil.glb",
+  "zone": "All",
+  "art": "Ray",
+  "status": "ok",
+  "hinweis": "Mobula",
+  "dreiecke": 2576,
+  "groesse_xyz": [
+   1,
+   0.141,
+   0.927
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Dugong": {
+  "neu": "Trop_Mammal_Dugong",
+  "datei": "Trop_Mammal_Dugong.glb",
+  "zone": "Trop",
+  "art": "Mammal",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2627,
+  "groesse_xyz": [
+   1,
+   0.251,
+   0.387
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "EcoSailboat": {
+  "neu": "All_Boat_EcoSailboat",
+  "datei": "All_Boat_EcoSailboat.glb",
+  "zone": "All",
+  "art": "Boat",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 4812,
+  "groesse_xyz": [
+   1,
+   0.887,
+   0.302
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": false
+ },
+ "Emerald_Grove": {
+  "neu": "Cool_Tree_GroveRound_Emerald",
+  "datei": "Cool_Tree_GroveRound_Emerald.glb",
+  "zone": "Cool",
+  "art": "Tree",
+  "status": "ok",
+  "hinweis": "Gruppe runder Laubbäume",
+  "dreiecke": 6240,
+  "groesse_xyz": [
+   1,
+   0.734,
+   0.965
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "FinWhale": {
+  "neu": "All_Whale_Fin",
+  "datei": "All_Whale_Fin.glb",
+  "zone": "All",
+  "art": "Whale",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 3157,
+  "groesse_xyz": [
+   1,
+   0.248,
+   0.508
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "FishingNet": {
+  "neu": "All_Trash_FishingNetBall",
+  "datei": "All_Trash_FishingNetBall.glb",
+  "zone": "All",
+  "art": "Trash",
+  "status": "ok",
+  "hinweis": "Geisternetz-Knäuel",
+  "dreiecke": 2726,
+  "groesse_xyz": [
+   1,
+   0.481,
+   0.957
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "FishingTrawler": {
+  "neu": "All_Boat_Trawler_NavyOrange",
+  "datei": "All_Boat_Trawler_NavyOrange.glb",
+  "zone": "All",
+  "art": "Boat",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 4182,
+  "groesse_xyz": [
+   1,
+   0.44,
+   0.484
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Flamingo": {
+  "neu": "Med_Bird_Flamingo_Flying",
+  "datei": "Med_Bird_Flamingo_Flying.glb",
+  "zone": "Med",
+  "art": "Bird",
+  "status": "ok",
+  "hinweis": "Lagunen",
+  "dreiecke": 1562,
+  "groesse_xyz": [
+   1,
+   0.34,
+   0.969
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": false
+ },
+ "FloatingOutpostBase": {
+  "neu": "All_Struct_FloatingOutpost",
+  "datei": "All_Struct_FloatingOutpost.glb",
+  "zone": "All",
+  "art": "Struct",
+  "status": "ok",
+  "hinweis": "Schwimmende Basis",
+  "dreiecke": 5556,
+  "groesse_xyz": [
+   1,
+   0.768,
+   0.918
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "FlyingPuffin": {
+  "neu": "Arc_Bird_Puffin_Flying",
+  "datei": "Arc_Bird_Puffin_Flying.glb",
+  "zone": "Arc",
+  "art": "Bird",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 1850,
+  "groesse_xyz": [
+   0.674,
+   0.371,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "GarbagePatch": {
+  "neu": "All_Trash_GarbageIsland",
+  "datei": "All_Trash_GarbageIsland.glb",
+  "zone": "All",
+  "art": "Trash",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 1515,
+  "groesse_xyz": [
+   1,
+   0.216,
+   0.976
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "GiantKelp": {
+  "neu": "Cool_Alga_GiantKelp",
+  "datei": "Cool_Alga_GiantKelp.glb",
+  "zone": "Cool",
+  "art": "Alga",
+  "status": "ok",
+  "hinweis": "Riesentang",
+  "dreiecke": 4078,
+  "groesse_xyz": [
+   0.476,
+   1,
+   0.194
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Golden_Canopy_Tree": {
+  "neu": "Med_Tree_GoldenCanopy",
+  "datei": "Med_Tree_GoldenCanopy.glb",
+  "zone": "Med",
+  "art": "Tree",
+  "status": "prüfen",
+  "hinweis": "Savannen-Baum, Zone prüfen",
+  "dreiecke": 3173,
+  "groesse_xyz": [
+   0.815,
+   1,
+   0.557
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Golden_Grove": {
+  "neu": "Med_Plant_GoldenShrub",
+  "datei": "Med_Plant_GoldenShrub.glb",
+  "zone": "Med",
+  "art": "Plant",
+  "status": "prüfen",
+  "hinweis": "Strauch gelblich",
+  "dreiecke": 3085,
+  "groesse_xyz": [
+   1,
+   0.643,
+   0.709
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "GreatDolphin": {
+  "neu": "All_Dolphin_Great",
+  "datei": "All_Dolphin_Great.glb",
+  "zone": "All",
+  "art": "Dolphin",
+  "status": "ok",
+  "hinweis": "Großer Tümmler",
+  "dreiecke": 2559,
+  "groesse_xyz": [
+   1,
+   0.424,
+   0.465
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "GreatWhiteShark": {
+  "neu": "All_Shark_GreatWhite",
+  "datei": "All_Shark_GreatWhite.glb",
+  "zone": "All",
+  "art": "Shark",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2682,
+  "groesse_xyz": [
+   1,
+   0.375,
+   0.54
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "GreenContainerShip": {
+  "neu": "All_Ship_Container_Green",
+  "datei": "All_Ship_Container_Green.glb",
+  "zone": "All",
+  "art": "Ship",
+  "status": "ersetzt",
+  "hinweis": "Zu klein; Ship_ContainerBig ist Standard",
+  "dreiecke": 4988,
+  "groesse_xyz": [
+   1,
+   0.414,
+   0.226
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "GreenlandShark": {
+  "neu": "Arc_Shark_Greenland",
+  "datei": "Arc_Shark_Greenland.glb",
+  "zone": "Arc",
+  "art": "Shark",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2616,
+  "groesse_xyz": [
+   1,
+   0.252,
+   0.345
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Grove": {
+  "neu": "Cool_Tree_GroveDark",
+  "datei": "Cool_Tree_GroveDark.glb",
+  "zone": "Cool",
+  "art": "Tree",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 3862,
+  "groesse_xyz": [
+   1,
+   0.98,
+   0.789
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Gull": {
+  "neu": "Cool_Bird_Gull_Flying",
+  "datei": "Cool_Bird_Gull_Flying.glb",
+  "zone": "Cool",
+  "art": "Bird",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 788,
+  "groesse_xyz": [
+   0.598,
+   0.156,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "HammerheadShark": {
+  "neu": "Trop_Shark_Hammerhead",
+  "datei": "Trop_Shark_Hammerhead.glb",
+  "zone": "Trop",
+  "art": "Shark",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2599,
+  "groesse_xyz": [
+   1,
+   0.338,
+   0.378
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "HumpbackWhale": {
+  "neu": "All_Whale_Humpback",
+  "datei": "All_Whale_Humpback.glb",
+  "zone": "All",
+  "art": "Whale",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2779,
+  "groesse_xyz": [
+   1,
+   0.264,
+   0.351
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "HydrothermalVent": {
+  "neu": "Deep_Rock_HydrothermalVent",
+  "datei": "Deep_Rock_HydrothermalVent.glb",
+  "zone": "Deep",
+  "art": "Rock",
+  "status": "ok",
+  "hinweis": "Schwarzer Raucher mit Leuchtadern",
+  "dreiecke": 2106,
+  "groesse_xyz": [
+   0.951,
+   1,
+   0.915
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Iceberg2": {
+  "neu": "Arc_Ice_Iceberg_Spike",
+  "datei": "Arc_Ice_Iceberg_Spike.glb",
+  "zone": "Arc",
+  "art": "Ice",
+  "status": "neu",
+  "hinweis": "Neu gebaut mit Unterwasserteil",
+  "dreiecke": 2108,
+  "groesse_xyz": [
+   4.73,
+   8.099,
+   4.828
+  ],
+  "ueberarbeitet": "Neu gebaut mit Unterwasserteil",
+  "ausrichtung_geprueft": true
+ },
+ "Icebreaker": {
+  "neu": "Arc_Ship_Icebreaker",
+  "datei": "Arc_Ship_Icebreaker.glb",
+  "zone": "Arc",
+  "art": "Ship",
+  "status": "ok",
+  "hinweis": "Eisbrecher mit Helipad",
+  "dreiecke": 7662,
+  "groesse_xyz": [
+   1,
+   0.38,
+   0.308
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Jellyfish": {
+  "neu": "All_Inv_Jellyfish_Blue",
+  "datei": "All_Inv_Jellyfish_Blue.glb",
+  "zone": "All",
+  "art": "Inv",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 1548,
+  "groesse_xyz": [
+   0.634,
+   0.621,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "KillerAlgae": {
+  "neu": "Med_Alga_KillerAlgae_Caulerpa",
+  "datei": "Med_Alga_KillerAlgae_Caulerpa.glb",
+  "zone": "Med",
+  "art": "Alga",
+  "status": "ok",
+  "hinweis": "Caulerpa-Wedel; Neophyt im Mittelmeer",
+  "dreiecke": 313,
+  "groesse_xyz": [
+   0.646,
+   1,
+   0.05
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Kora_Tier1": {
+  "neu": "Old_Ship_KoraTier1",
+  "datei": "Old_Ship_KoraTier1.glb",
+  "zone": "Old",
+  "art": "Ship",
+  "status": "ersetzt",
+  "hinweis": "Ersetzt durch modulares KoraShip, 24k",
+  "dreiecke": 24000,
+  "groesse_xyz": [
+   1,
+   0.481,
+   0.448
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Kora_Tier2": {
+  "neu": "Old_Ship_KoraTier2",
+  "datei": "Old_Ship_KoraTier2.glb",
+  "zone": "Old",
+  "art": "Ship",
+  "status": "ersetzt",
+  "hinweis": "Ersetzt durch modulares KoraShip, 24k",
+  "dreiecke": 24000,
+  "groesse_xyz": [
+   1,
+   0.336,
+   0.348
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Kora_Tier3": {
+  "neu": "Old_Ship_KoraTier3",
+  "datei": "Old_Ship_KoraTier3.glb",
+  "zone": "Old",
+  "art": "Ship",
+  "status": "ersetzt",
+  "hinweis": "Ersetzt durch modulares KoraShip, 24k",
+  "dreiecke": 24000,
+  "groesse_xyz": [
+   1,
+   0.383,
+   0.363
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "MainShip": {
+  "neu": "All_Ship_ResearchVessel_Main",
+  "datei": "All_Ship_ResearchVessel_Main.glb",
+  "zone": "All",
+  "art": "Ship",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 6364,
+  "groesse_xyz": [
+   1,
+   0.372,
+   0.305
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "MantaRay": {
+  "neu": "Trop_Ray_Manta",
+  "datei": "Trop_Ray_Manta.glb",
+  "zone": "Trop",
+  "art": "Ray",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2719,
+  "groesse_xyz": [
+   1,
+   0.168,
+   0.852
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "MedBaseHarbor": {
+  "neu": "Med_Struct_BaseHarbor",
+  "datei": "Med_Struct_BaseHarbor.glb",
+  "zone": "Med",
+  "art": "Struct",
+  "status": "ok",
+  "hinweis": "Hafenbasis mit Haus, Kran, Leuchtturm",
+  "dreiecke": 7556,
+  "groesse_xyz": [
+   0.885,
+   0.342,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "MedRedCoral": {
+  "neu": "Med_Coral_RedCoral",
+  "datei": "Med_Coral_RedCoral.glb",
+  "zone": "Med",
+  "art": "Coral",
+  "status": "ok",
+  "hinweis": "Edelkoralle",
+  "dreiecke": 846,
+  "groesse_xyz": [
+   1,
+   0.996,
+   0.335
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "MedSeaFanCoral": {
+  "neu": "Med_Coral_Gorgonian_Orange",
+  "datei": "Med_Coral_Gorgonian_Orange.glb",
+  "zone": "Med",
+  "art": "Coral",
+  "status": "ok",
+  "hinweis": "Gorgonie",
+  "dreiecke": 1371,
+  "groesse_xyz": [
+   1,
+   0.942,
+   0.285
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "MediterraneanBoat": {
+  "neu": "Med_Boat_Wooden_Gozzo",
+  "datei": "Med_Boat_Wooden_Gozzo.glb",
+  "zone": "Med",
+  "art": "Boat",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 3101,
+  "groesse_xyz": [
+   1,
+   0.374,
+   0.363
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "MonkSeal": {
+  "neu": "Med_Seal_Monk",
+  "datei": "Med_Seal_Monk.glb",
+  "zone": "Med",
+  "art": "Seal",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2484,
+  "groesse_xyz": [
+   1,
+   0.242,
+   0.305
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Narwhal": {
+  "neu": "Arc_Whale_Narwhal",
+  "datei": "Arc_Whale_Narwhal.glb",
+  "zone": "Arc",
+  "art": "Whale",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2614,
+  "groesse_xyz": [
+   1,
+   0.174,
+   0.349
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Nautilus": {
+  "neu": "Trop_Inv_Nautilus",
+  "datei": "Trop_Inv_Nautilus.glb",
+  "zone": "Trop",
+  "art": "Inv",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2443,
+  "groesse_xyz": [
+   0.391,
+   0.761,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "NeptuneGrass": {
+  "neu": "Med_Plant_Posidonia",
+  "datei": "Med_Plant_Posidonia.glb",
+  "zone": "Med",
+  "art": "Plant",
+  "status": "ok",
+  "hinweis": "Neptungras",
+  "dreiecke": 386,
+  "groesse_xyz": [
+   0.581,
+   1,
+   0.565
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "NorthernGannet": {
+  "neu": "Cool_Bird_Gannet_Flying",
+  "datei": "Cool_Bird_Gannet_Flying.glb",
+  "zone": "Cool",
+  "art": "Bird",
+  "status": "ok",
+  "hinweis": "Basstölpel",
+  "dreiecke": 2331,
+  "groesse_xyz": [
+   0.541,
+   0.283,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "OceanDriftNet": {
+  "neu": "All_Trash_DriftNet",
+  "datei": "All_Trash_DriftNet.glb",
+  "zone": "All",
+  "art": "Trash",
+  "status": "ok",
+  "hinweis": "Treibnetz mit Bojen",
+  "dreiecke": 2345,
+  "groesse_xyz": [
+   1,
+   0.972,
+   0.189
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "OceaniaCoralBase": {
+  "neu": "Trop_Struct_CoralBase_Oceania",
+  "datei": "Trop_Struct_CoralBase_Oceania.glb",
+  "zone": "Trop",
+  "art": "Struct",
+  "status": "ok",
+  "hinweis": "Korallenstation auf Stegen",
+  "dreiecke": 7255,
+  "groesse_xyz": [
+   0.99,
+   0.479,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Ocutopus": {
+  "neu": "All_Inv_Octopus_Purple",
+  "datei": "All_Inv_Octopus_Purple.glb",
+  "zone": "All",
+  "art": "Inv",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2524,
+  "groesse_xyz": [
+   0.998,
+   0.398,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "OilBarrels": {
+  "neu": "All_Trash_OilBarrels",
+  "datei": "All_Trash_OilBarrels.glb",
+  "zone": "All",
+  "art": "Trash",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2906,
+  "groesse_xyz": [
+   0.968,
+   0.896,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "OilContainmentBoom": {
+  "neu": "All_Prop_OilBoom",
+  "datei": "All_Prop_OilBoom.glb",
+  "zone": "All",
+  "art": "Prop",
+  "status": "ok",
+  "hinweis": "Ölsperre",
+  "dreiecke": 1785,
+  "groesse_xyz": [
+   1,
+   0.168,
+   0.095
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "OilTanker": {
+  "neu": "All_Ship_Tanker_Oil",
+  "datei": "All_Ship_Tanker_Oil.glb",
+  "zone": "All",
+  "art": "Ship",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 4370,
+  "groesse_xyz": [
+   1,
+   0.453,
+   0.275
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Orca": {
+  "neu": "All_Whale_Orca",
+  "datei": "All_Whale_Orca.glb",
+  "zone": "All",
+  "art": "Whale",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2527,
+  "groesse_xyz": [
+   1,
+   0.507,
+   0.417
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "OverwaterResearch": {
+  "neu": "Trop_House_StiltResearch_A",
+  "datei": "Trop_House_StiltResearch_A.glb",
+  "zone": "Trop",
+  "art": "House",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 3358,
+  "groesse_xyz": [
+   0.759,
+   0.959,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "OverwaterResearch2": {
+  "neu": "Trop_House_StiltResearch_B",
+  "datei": "Trop_House_StiltResearch_B.glb",
+  "zone": "Trop",
+  "art": "House",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 3252,
+  "groesse_xyz": [
+   0.597,
+   0.771,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "PalmTree": {
+  "neu": "Trop_Tree_Palm_Plain",
+  "datei": "Trop_Tree_Palm_Plain.glb",
+  "zone": "Trop",
+  "art": "Tree",
+  "status": "reduzieren",
+  "hinweis": "24k, wird auf ca. 3k neu gebaut",
+  "dreiecke": 3000,
+  "groesse_xyz": [
+   0.997,
+   0.978,
+   0.761
+  ],
+  "ueberarbeitet": "Neu reduziert 24k→3k",
+  "ausrichtung_geprueft": true
+ },
+ "PalmTreeCocnuts": {
+  "neu": "Trop_Tree_Palm_Coconut",
+  "datei": "Trop_Tree_Palm_Coconut.glb",
+  "zone": "Trop",
+  "art": "Tree",
+  "status": "ok",
+  "hinweis": "0,9k",
+  "dreiecke": 900,
+  "groesse_xyz": [
+   1,
+   0.966,
+   0.963
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Pelican": {
+  "neu": "Trop_Bird_Pelican_Flying",
+  "datei": "Trop_Bird_Pelican_Flying.glb",
+  "zone": "Trop",
+  "art": "Bird",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 1902,
+  "groesse_xyz": [
+   0.446,
+   0.239,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Plane": {
+  "neu": "All_Air_BushPlane",
+  "datei": "All_Air_BushPlane.glb",
+  "zone": "All",
+  "art": "Air",
+  "status": "ok",
+  "hinweis": "Gelbes Buschflugzeug",
+  "dreiecke": 5128,
+  "groesse_xyz": [
+   0.769,
+   0.331,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "PlasticWasteCluster": {
+  "neu": "All_Trash_PlasticCluster",
+  "datei": "All_Trash_PlasticCluster.glb",
+  "zone": "All",
+  "art": "Trash",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 865,
+  "groesse_xyz": [
+   1,
+   0.857,
+   0.739
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "PolarBearStanding": {
+  "neu": "Arc_Mammal_PolarBear",
+  "datei": "Arc_Mammal_PolarBear.glb",
+  "zone": "Arc",
+  "art": "Mammal",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2721,
+  "groesse_xyz": [
+   1,
+   0.528,
+   0.35
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "PuffinStanding": {
+  "neu": "Arc_Bird_Puffin_Standing",
+  "datei": "Arc_Bird_Puffin_Standing.glb",
+  "zone": "Arc",
+  "art": "Bird",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 1650,
+  "groesse_xyz": [
+   0.997,
+   1,
+   0.573
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "ReefDomeModule": {
+  "neu": "All_Prop_ReefDome",
+  "datei": "All_Prop_ReefDome.glb",
+  "zone": "All",
+  "art": "Prop",
+  "status": "ok",
+  "hinweis": "Riffkuppel mit Löchern",
+  "dreiecke": 2454,
+  "groesse_xyz": [
+   0.973,
+   0.642,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "RigJacketFrame": {
+  "neu": "All_Struct_RigJacket",
+  "datei": "All_Struct_RigJacket.glb",
+  "zone": "All",
+  "art": "Struct",
+  "status": "ok",
+  "hinweis": "Stahlgerüst",
+  "dreiecke": 4131,
+  "groesse_xyz": [
+   0.809,
+   1,
+   0.802
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Rocky_Outcrop": {
+  "neu": "All_Rock_Outcrop_Tan",
+  "datei": "All_Rock_Outcrop_Tan.glb",
+  "zone": "All",
+  "art": "Rock",
+  "status": "reduzieren",
+  "hinweis": "10k",
+  "dreiecke": 3500,
+  "groesse_xyz": [
+   0.998,
+   0.463,
+   0.767
+  ],
+  "ueberarbeitet": "Reduziert 10k→3,5k",
+  "ausrichtung_geprueft": true
+ },
+ "Salema": {
+  "neu": "Med_Fish_Salema",
+  "datei": "Med_Fish_Salema.glb",
+  "zone": "Med",
+  "art": "Fish",
+  "status": "ok",
+  "hinweis": "Goldstriemen",
+  "dreiecke": 314,
+  "groesse_xyz": [
+   1,
+   0.5,
+   0.338
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "SaltwaterCrocodile": {
+  "neu": "Trop_Rept_SaltwaterCrocodile",
+  "datei": "Trop_Rept_SaltwaterCrocodile.glb",
+  "zone": "Trop",
+  "art": "Rept",
+  "status": "ok",
+  "hinweis": "nur Indopazifik",
+  "dreiecke": 2956,
+  "groesse_xyz": [
+   1,
+   0.102,
+   0.299
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": false
+ },
+ "ScientificBuoy": {
+  "neu": "All_Prop_ScienceBuoy_Yellow",
+  "datei": "All_Prop_ScienceBuoy_Yellow.glb",
+  "zone": "All",
+  "art": "Prop",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2180,
+  "groesse_xyz": [
+   0.726,
+   1,
+   0.732
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "SeaAnemoneCluster": {
+  "neu": "Trop_Inv_AnemoneCluster",
+  "datei": "Trop_Inv_AnemoneCluster.glb",
+  "zone": "Trop",
+  "art": "Inv",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 4450,
+  "groesse_xyz": [
+   1,
+   0.959,
+   0.956
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "SeagrassMeadowPatch": {
+  "neu": "Trop_Plant_SeagrassPatch",
+  "datei": "Trop_Plant_SeagrassPatch.glb",
+  "zone": "Trop",
+  "art": "Plant",
+  "status": "ok",
+  "hinweis": "Seegras-Kachel",
+  "dreiecke": 3877,
+  "groesse_xyz": [
+   1,
+   0.442,
+   0.906
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Seahorse": {
+  "neu": "Trop_Fish_Seahorse",
+  "datei": "Trop_Fish_Seahorse.glb",
+  "zone": "Trop",
+  "art": "Fish",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2578,
+  "groesse_xyz": [
+   0.428,
+   1,
+   0.18
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": false
+ },
+ "Shadowstone_Pillars": {
+  "neu": "All_Rock_BasaltPillars_Dark",
+  "datei": "All_Rock_BasaltPillars_Dark.glb",
+  "zone": "All",
+  "art": "Rock",
+  "status": "ok",
+  "hinweis": "Basaltsäulen",
+  "dreiecke": 4874,
+  "groesse_xyz": [
+   0.706,
+   1,
+   0.588
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "ShearwaterBird": {
+  "neu": "Cool_Bird_Shearwater_Flying",
+  "datei": "Cool_Bird_Shearwater_Flying.glb",
+  "zone": "Cool",
+  "art": "Bird",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 1053,
+  "groesse_xyz": [
+   0.414,
+   0.14,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "ShipWhreck": {
+  "neu": "All_Wreck_SailingShip",
+  "datei": "All_Wreck_SailingShip.glb",
+  "zone": "All",
+  "art": "Wreck",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 4189,
+  "groesse_xyz": [
+   1,
+   0.547,
+   0.432
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "SingleContainer": {
+  "neu": "All_Trash_Container_Rusty",
+  "datei": "All_Trash_Container_Rusty.glb",
+  "zone": "All",
+  "art": "Trash",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 1837,
+  "groesse_xyz": [
+   1,
+   0.546,
+   0.507
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "SolarTrashInterceptor": {
+  "neu": "All_Boat_TrashInterceptor_Solar",
+  "datei": "All_Boat_TrashInterceptor_Solar.glb",
+  "zone": "All",
+  "art": "Boat",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 5261,
+  "groesse_xyz": [
+   1,
+   0.232,
+   0.472
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": false
+ },
+ "SpermWhale": {
+  "neu": "All_Whale_Sperm",
+  "datei": "All_Whale_Sperm.glb",
+  "zone": "All",
+  "art": "Whale",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2942,
+  "groesse_xyz": [
+   1,
+   0.266,
+   0.439
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Starleaf_Bush": {
+  "neu": "Trop_Plant_StarleafBush",
+  "datei": "Trop_Plant_StarleafBush.glb",
+  "zone": "Trop",
+  "art": "Plant",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 3097,
+  "groesse_xyz": [
+   0.994,
+   0.489,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Stone": {
+  "neu": "All_Rock_Boulder_Blue",
+  "datei": "All_Rock_Boulder_Blue.glb",
+  "zone": "All",
+  "art": "Rock",
+  "status": "ok",
+  "hinweis": "1 Felsbrocken, nur Platzhalter",
+  "dreiecke": 420,
+  "groesse_xyz": [
+   0.998,
+   0.936,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Submarine": {
+  "neu": "Old_Sub_ClownfishYellow",
+  "datei": "Old_Sub_ClownfishYellow.glb",
+  "zone": "Old",
+  "art": "Sub",
+  "status": "ersetzt",
+  "hinweis": "Ersetzt durch KoraSub / Submarine_Diver",
+  "dreiecke": 6649,
+  "groesse_xyz": [
+   1,
+   0.426,
+   0.82
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Sunfish": {
+  "neu": "All_Fish_Sunfish_Mola",
+  "datei": "All_Fish_Sunfish_Mola.glb",
+  "zone": "All",
+  "art": "Fish",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2512,
+  "groesse_xyz": [
+   0.708,
+   1,
+   0.272
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": false
+ },
+ "SunkenContainers": {
+  "neu": "All_Wreck_ContainerPile",
+  "datei": "All_Wreck_ContainerPile.glb",
+  "zone": "All",
+  "art": "Wreck",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2975,
+  "groesse_xyz": [
+   1,
+   0.512,
+   0.985
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "SunkenPropPlane": {
+  "neu": "All_Wreck_PropPlane_Coral",
+  "datei": "All_Wreck_PropPlane_Coral.glb",
+  "zone": "All",
+  "art": "Wreck",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 5480,
+  "groesse_xyz": [
+   0.767,
+   0.419,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "SunkenRomanTemple": {
+  "neu": "Med_Ruin_RomanTemple",
+  "datei": "Med_Ruin_RomanTemple.glb",
+  "zone": "Med",
+  "art": "Ruin",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 6829,
+  "groesse_xyz": [
+   1,
+   0.756,
+   0.615
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "SunkenTempleArch": {
+  "neu": "All_Ruin_TempleArch",
+  "datei": "All_Ruin_TempleArch.glb",
+  "zone": "All",
+  "art": "Ruin",
+  "status": "ok",
+  "hinweis": "Torbogen mit Korallen",
+  "dreiecke": 5821,
+  "groesse_xyz": [
+   0.953,
+   1,
+   0.345
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Sunlit_Stone_Pile": {
+  "neu": "All_Rock_StonePile_Brown",
+  "datei": "All_Rock_StonePile_Brown.glb",
+  "zone": "All",
+  "art": "Rock",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 5778,
+  "groesse_xyz": [
+   1,
+   0.371,
+   0.991
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "SwimmingPlastic": {
+  "neu": "All_Trash_PlasticFloeDisc",
+  "datei": "All_Trash_PlasticFloeDisc.glb",
+  "zone": "All",
+  "art": "Trash",
+  "status": "ok",
+  "hinweis": "Müllscheibe",
+  "dreiecke": 741,
+  "groesse_xyz": [
+   1,
+   0.085,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "SwimmingWalrus": {
+  "neu": "Arc_Mammal_Walrus_Swimming",
+  "datei": "Arc_Mammal_Walrus_Swimming.glb",
+  "zone": "Arc",
+  "art": "Mammal",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2744,
+  "groesse_xyz": [
+   1,
+   0.33,
+   0.455
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Swordfish": {
+  "neu": "All_Fish_Swordfish",
+  "datei": "All_Fish_Swordfish.glb",
+  "zone": "All",
+  "art": "Fish",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2709,
+  "groesse_xyz": [
+   1,
+   0.321,
+   0.214
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "TabularIceberg": {
+  "neu": "Ant_Ice_Iceberg_Tabular",
+  "datei": "Ant_Ice_Iceberg_Tabular.glb",
+  "zone": "Ant",
+  "art": "Ice",
+  "status": "neu",
+  "hinweis": "Neu gebaut mit Unterwasserteil",
+  "dreiecke": 698,
+  "groesse_xyz": [
+   10.357,
+   8.96,
+   6.931
+  ],
+  "ueberarbeitet": "Neu gebaut mit Unterwasserteil",
+  "ausrichtung_geprueft": true
+ },
+ "TankerWreck": {
+  "neu": "All_Wreck_Tanker",
+  "datei": "All_Wreck_Tanker.glb",
+  "zone": "All",
+  "art": "Wreck",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 4253,
+  "groesse_xyz": [
+   1,
+   0.531,
+   0.356
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "TikiStatueHead": {
+  "neu": "Trop_Ruin_StoneHead",
+  "datei": "Trop_Ruin_StoneHead.glb",
+  "zone": "Trop",
+  "art": "Ruin",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2288,
+  "groesse_xyz": [
+   0.712,
+   1,
+   0.74
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "ToxicWasteBarrels": {
+  "neu": "All_Trash_ToxicBarrels",
+  "datei": "All_Trash_ToxicBarrels.glb",
+  "zone": "All",
+  "art": "Trash",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 5882,
+  "groesse_xyz": [
+   1,
+   0.648,
+   0.873
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Tropical_Hammock_Hideaway": {
+  "neu": "Trop_Island_HammockHut",
+  "datei": "Trop_Island_HammockHut.glb",
+  "zone": "Trop",
+  "art": "Island",
+  "status": "reduzieren",
+  "hinweis": "24k",
+  "dreiecke": 6000,
+  "groesse_xyz": [
+   0.987,
+   0.667,
+   1
+  ],
+  "ueberarbeitet": "Reduziert 24k→6k",
+  "ausrichtung_geprueft": true
+ },
+ "Tropical_Palms": {
+  "neu": "Trop_Tree_PalmCluster",
+  "datei": "Trop_Tree_PalmCluster.glb",
+  "zone": "Trop",
+  "art": "Tree",
+  "status": "ok",
+  "hinweis": "Palmengruppe 4k",
+  "dreiecke": 4194,
+  "groesse_xyz": [
+   1,
+   0.902,
+   0.668
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Turtle": {
+  "neu": "Trop_Rept_SeaTurtle_Green",
+  "datei": "Trop_Rept_SeaTurtle_Green.glb",
+  "zone": "Trop",
+  "art": "Rept",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2586,
+  "groesse_xyz": [
+   0.859,
+   0.217,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "TwinPeakIceberg": {
+  "neu": "Arc_Ice_Iceberg_TwinPeak",
+  "datei": "Arc_Ice_Iceberg_TwinPeak.glb",
+  "zone": "Arc",
+  "art": "Ice",
+  "status": "neu",
+  "hinweis": "Neu gebaut mit Unterwasserteil",
+  "dreiecke": 2886,
+  "groesse_xyz": [
+   5.33,
+   7.928,
+   5.253
+  ],
+  "ueberarbeitet": "Neu gebaut mit Unterwasserteil",
+  "ausrichtung_geprueft": true
+ },
+ "UnderwaterPipeline": {
+  "neu": "All_Wreck_PipelineValve",
+  "datei": "All_Wreck_PipelineValve.glb",
+  "zone": "All",
+  "art": "Wreck",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2410,
+  "groesse_xyz": [
+   1,
+   0.566,
+   0.43
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Upgrade_BioFilter": {
+  "neu": "Old_Up_BioFilter",
+  "datei": "Old_Up_BioFilter.glb",
+  "zone": "All",
+  "art": "Up",
+  "status": "archiv",
+  "hinweis": "Altes Schiffs-Upgrade, ersetzt durch modulares Schiff",
+  "dreiecke": 2624,
+  "groesse_xyz": [
+   0.876,
+   1,
+   0.361
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Upgrade_BiorockLab": {
+  "neu": "Old_Up_BiorockLab",
+  "datei": "Old_Up_BiorockLab.glb",
+  "zone": "All",
+  "art": "Up",
+  "status": "archiv",
+  "hinweis": "dto.",
+  "dreiecke": 2529,
+  "groesse_xyz": [
+   1,
+   0.312,
+   0.747
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Upgrade_CatchNet": {
+  "neu": "Old_Up_CatchNet",
+  "datei": "Old_Up_CatchNet.glb",
+  "zone": "All",
+  "art": "Up",
+  "status": "archiv",
+  "hinweis": "dto.",
+  "dreiecke": 2509,
+  "groesse_xyz": [
+   1,
+   0.583,
+   0.159
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Upgrade_EDriveSolar": {
+  "neu": "Old_Up_EDriveSolar",
+  "datei": "Old_Up_EDriveSolar.glb",
+  "zone": "All",
+  "art": "Up",
+  "status": "archiv",
+  "hinweis": "dto.",
+  "dreiecke": 1250,
+  "groesse_xyz": [
+   0.766,
+   0.037,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Upgrade_EcoSonar": {
+  "neu": "Old_Up_EcoSonar",
+  "datei": "Old_Up_EcoSonar.glb",
+  "zone": "All",
+  "art": "Up",
+  "status": "archiv",
+  "hinweis": "dto.",
+  "dreiecke": 2514,
+  "groesse_xyz": [
+   0.796,
+   1,
+   0.846
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "Upgrade_Skimmer": {
+  "neu": "Old_Up_Skimmer",
+  "datei": "Old_Up_Skimmer.glb",
+  "zone": "All",
+  "art": "Up",
+  "status": "archiv",
+  "hinweis": "dto.",
+  "dreiecke": 2550,
+  "groesse_xyz": [
+   0.681,
+   0.449,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "WalrusStanding": {
+  "neu": "Arc_Mammal_Walrus_Standing",
+  "datei": "Arc_Mammal_Walrus_Standing.glb",
+  "zone": "Arc",
+  "art": "Mammal",
+  "status": "reduzieren",
+  "hinweis": "24k, wird auf ca. 3k reduziert",
+  "dreiecke": 3500,
+  "groesse_xyz": [
+   0.999,
+   0.705,
+   0.777
+  ],
+  "ueberarbeitet": "Neu reduziert 24k→3,5k",
+  "ausrichtung_geprueft": true
+ },
+ "WeatherSonde": {
+  "neu": "All_Air_WeatherBalloon",
+  "datei": "All_Air_WeatherBalloon.glb",
+  "zone": "All",
+  "art": "Air",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 1941,
+  "groesse_xyz": [
+   0.524,
+   1,
+   0.515
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "WhaleShark": {
+  "neu": "Trop_Shark_WhaleShark",
+  "datei": "Trop_Shark_WhaleShark.glb",
+  "zone": "Trop",
+  "art": "Shark",
+  "status": "ok",
+  "hinweis": "Walhai",
+  "dreiecke": 3881,
+  "groesse_xyz": [
+   1,
+   0.304,
+   0.531
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "WhaleSkeleton": {
+  "neu": "All_Ruin_WhaleSkeleton",
+  "datei": "All_Ruin_WhaleSkeleton.glb",
+  "zone": "All",
+  "art": "Ruin",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 3485,
+  "groesse_xyz": [
+   0.539,
+   0.208,
+   1
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "WindTurbine": {
+  "neu": "All_Struct_WindTurbine",
+  "datei": "All_Struct_WindTurbine.glb",
+  "zone": "All",
+  "art": "Struct",
+  "status": "neu",
+  "hinweis": "24k, wird sauber neu gebaut",
+  "dreiecke": 1060,
+  "groesse_xyz": [
+   0.767,
+   6.986,
+   3.283
+  ],
+  "ueberarbeitet": "Neu gebaut 24k→1,1k",
+  "ausrichtung_geprueft": true
+ },
+ "YellowDrillingPlatform": {
+  "neu": "All_Struct_OilPlatform_Yellow",
+  "datei": "All_Struct_OilPlatform_Yellow.glb",
+  "zone": "All",
+  "art": "Struct",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 3797,
+  "groesse_xyz": [
+   0.815,
+   1,
+   0.628
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "arctic_research_cabin": {
+  "neu": "Arc_House_ResearchCabin",
+  "datei": "Arc_House_ResearchCabin.glb",
+  "zone": "Arc",
+  "art": "House",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 3871,
+  "groesse_xyz": [
+   0.602,
+   1,
+   0.741
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "giant_clam": {
+  "neu": "Trop_Inv_GiantClam",
+  "datei": "Trop_Inv_GiantClam.glb",
+  "zone": "Trop",
+  "art": "Inv",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 3885,
+  "groesse_xyz": [
+   1,
+   0.756,
+   0.82
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "mediterranean_coastal_house": {
+  "neu": "Med_House_Coastal",
+  "datei": "Med_House_Coastal.glb",
+  "zone": "Med",
+  "art": "House",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 5270,
+  "groesse_xyz": [
+   1,
+   0.997,
+   0.91
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "reef_crab": {
+  "neu": "Trop_Inv_ReefCrab",
+  "datei": "Trop_Inv_ReefCrab.glb",
+  "zone": "Trop",
+  "art": "Inv",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 2918,
+  "groesse_xyz": [
+   1,
+   0.458,
+   0.75
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "starfish_cluster": {
+  "neu": "All_Inv_StarfishCluster",
+  "datei": "All_Inv_StarfishCluster.glb",
+  "zone": "All",
+  "art": "Inv",
+  "status": "ok",
+  "hinweis": "",
+  "dreiecke": 4115,
+  "groesse_xyz": [
+   1,
+   0.248,
+   0.963
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "stone_pine_tree": {
+  "neu": "Med_Tree_StonePine",
+  "datei": "Med_Tree_StonePine.glb",
+  "zone": "Med",
+  "art": "Tree",
+  "status": "ok",
+  "hinweis": "Pinie",
+  "dreiecke": 2703,
+  "groesse_xyz": [
+   1,
+   0.862,
+   0.837
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "tropical_banyan_tree": {
+  "neu": "Trop_Tree_Banyan",
+  "datei": "Trop_Tree_Banyan.glb",
+  "zone": "Trop",
+  "art": "Tree",
+  "status": "ok",
+  "hinweis": "Banyan/Mangroven-ähnlich",
+  "dreiecke": 4571,
+  "groesse_xyz": [
+   0.881,
+   1,
+   0.99
+  ],
+  "ueberarbeitet": "",
+  "ausrichtung_geprueft": true
+ },
+ "(neu)All_Ice_Growler_A": {
+  "neu": "All_Ice_Growler_A",
+  "datei": "All_Ice_Growler_A.glb",
+  "zone": "All",
+  "art": "Ice",
+  "status": "neu",
+  "hinweis": "Neuer Kleineisberg",
+  "dreiecke": 1526,
+  "groesse_xyz": [
+   1.921,
+   1.803,
+   2.054
+  ]
+ },
+ "(neu)All_Ice_Growler_B": {
+  "neu": "All_Ice_Growler_B",
+  "datei": "All_Ice_Growler_B.glb",
+  "zone": "All",
+  "art": "Ice",
+  "status": "neu",
+  "hinweis": "Neuer Kleineisberg",
+  "dreiecke": 1428,
+  "groesse_xyz": [
+   2.029,
+   1.824,
+   1.944
+  ]
+ }
+}

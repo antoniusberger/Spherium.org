@@ -1212,8 +1212,9 @@
       const hasGrid = handoff && Array.isArray(handoff.gridData) && handoff.gridData.length >= 4;
       const gw = hasGrid ? (handoff.gridWidth || Math.round(Math.sqrt(handoff.gridData.length))) : 0;
       const gh = hasGrid ? (handoff.gridHeight || Math.round(handoff.gridData.length / gw)) : 0;
-      const minM = (handoff && handoff.meta && Number.isFinite(handoff.meta.minElevM)) ? handoff.meta.minElevM : 0;
-      const maxM = (handoff && handoff.meta && Number.isFinite(handoff.meta.maxElevM)) ? handoff.meta.maxElevM : 2800;
+      const isKora = handoff && handoff.origin === 'kora';
+      const minM = (handoff && handoff.meta && Number.isFinite(handoff.meta.minElevM)) ? handoff.meta.minElevM : (isKora ? -520 : 0);
+      const maxM = (handoff && handoff.meta && Number.isFinite(handoff.meta.maxElevM)) ? handoff.meta.maxElevM : (isKora ? 2280 : 2800);
       const spanM = Math.max(200, maxM - minM);
 
       for (let r = 0; r < H; r++) {
@@ -1255,8 +1256,8 @@
       const reqId = ++state.activeRequestId;
       const boundsSnapshot = { ...state.bounds };
 
-      // Mars handoff: build directly from MOLA heightfield without querying Earth Terrarium tiles
-      if (state.handoff && state.handoff.planet === 'mars' && state.handoff.gridData) {
+      // Mars & Kora handoffs: build directly from transferred 64x64 heightfield without querying Earth Terrarium tiles
+      if (state.handoff && (state.handoff.planet === 'mars' || state.handoff.origin === 'kora') && state.handoff.gridData) {
         state.elevationSource = buildSyntheticElevationSource(boundsSnapshot, state.handoff);
         state.buildingsData = null;
         rebuildReliefGeometry(true);
@@ -2667,13 +2668,14 @@
         state.handoff = incomingHandoff;
         state.reliefMode = incomingHandoff.reliefMode || 'dem';
         state.placeName = incomingHandoff.countryName || incomingHandoff.regionName || incomingHandoff.moduleTitle || 'SPHERIUM';
-        if (incomingHandoff.planet === 'mars' || incomingHandoff.reliefMode === 'data') {
+        const isDirectHeightWorld = incomingHandoff.planet === 'mars' || incomingHandoff.origin === 'kora';
+        if (isDirectHeightWorld || incomingHandoff.reliefMode === 'data') {
           state.seaCut = false;
         }
         const spanKm = Math.max(18, Math.min(2800, incomingHandoff.spanKm || 650));
         const fallbackBounds = GT.buildBoundsFromCenter(incomingHandoff.lat, incomingHandoff.lon, spanKm, 1.5);
         state.bounds = fallbackBounds;
-        setWorkspace(incomingHandoff.planet === 'mars' ? 'relief' : 'split', { lat: incomingHandoff.lat, lon: incomingHandoff.lon });
+        setWorkspace(isDirectHeightWorld ? 'relief' : 'split', { lat: incomingHandoff.lat, lon: incomingHandoff.lon });
         map.fitBounds(
           [[state.bounds.south, state.bounds.west], [state.bounds.north, state.bounds.east]],
           { padding: [46, 46], animate: false }
@@ -2683,7 +2685,7 @@
         syncControlValuesFromState();
 
         // Automatically render with Country Border (Ländergrenze) when a country was selected!
-        if (incomingHandoff.planet !== 'mars' && Array.isArray(incomingHandoff.countryRings) && incomingHandoff.countryRings.length > 0) {
+        if (!isDirectHeightWorld && Array.isArray(incomingHandoff.countryRings) && incomingHandoff.countryRings.length > 0) {
           const geojson = {
             type: 'MultiPolygon',
             coordinates: incomingHandoff.countryRings.map((ring) => [ring])
@@ -2695,7 +2697,7 @@
             return;
           }
         }
-        if (incomingHandoff.planet !== 'mars' && incomingHandoff.countryName) {
+        if (!isDirectHeightWorld && incomingHandoff.countryName) {
           state.selectionMode = 'country';
           syncSelectionUI();
           fetchBoundaryByQuery(incomingHandoff.countryName, fallbackBounds, incomingHandoff.countryName);
