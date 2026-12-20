@@ -10,9 +10,11 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>SPHERIUM · Kora — Expedition &amp; Ozean-Simulation</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <!-- Schriften lokal (OFL), keine Anfragen an Google -->
+    <style>
+      @font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('./fonts/inter-latin-wght-normal.woff2') format('woff2'); }
+      @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 100 800; font-display: swap; src: url('./fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2'); }
+    </style>
     <link rel="stylesheet" href="../shared/spherium-shell.css" />
     <script src="../shared/spherium-state.js"></script>
     <script src="../shared/spherium-bridge.js"></script>
@@ -131,6 +133,16 @@
         .r14-sonar-bar {
           right: calc(var(--edge, 10px) + var(--safe-r, 0px) + 62px) !important;
           bottom: calc(var(--edge, 10px) + var(--safe-b, 0px) + 5px) !important;
+        }
+      }
+
+      /* Runde 20: Titelbildschirm auf dem Handy — SPHERIUM-Pille (oben links) verdeckte das Titel-Logo; Leiste eine Zeile tiefer */
+      @media (max-width: 560px) {
+        .sp-menu .sp-top {
+          padding-top: calc(52px + env(safe-area-inset-top, 0px)) !important;
+          height: auto !important;
+          flex-wrap: wrap;
+          row-gap: 8px;
         }
       }
 
@@ -290,7 +302,7 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-DBpZ_yfO.js"></script>
+    <script type="module" crossorigin src="./assets/index-BrQAJFyx.js"></script>
   </head>
   <body data-module="kora">
     <div id="root"></div>

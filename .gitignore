@@ -20,3 +20,6 @@ UEBERGABE_Webseite/
 ocean/AssetsKora*/
 rail/data/raw/
 nexus/*.pdf
+
+# Lokale Ablage (nicht ausliefern)
+_to_delete/
