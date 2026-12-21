@@ -1,5 +1,5 @@
 // Offline-Cache (Runde 18 PWA): Spiel-Dateien, Welten, Icons, Unterricht & Modelle lokal gecacht.
-const CACHE = 'kora-v11';
+const CACHE = 'kora-v12';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
