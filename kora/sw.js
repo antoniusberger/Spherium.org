@@ -1,7 +1,15 @@
-// Offline-Cache (Runde 18 PWA): Spiel-Dateien, Welten, Icons, Unterricht & Modelle lokal gecacht.
-const CACHE = 'kora-v13';
-self.addEventListener('install', (e) => { self.skipWaiting(); });
-self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+// Offline-Cache (Runde 18/28 PWA): Spiel-Dateien, Welten, Icons, Unterricht & Modelle lokal gecacht.
+// Der Cache-Name wird beim Build automatisch aus dem Hash des Index-Chunks gesetzt (siehe vite.config.ts).
+const RAW_CACHE = 'kora-K77lOVk3';
+const CACHE = RAW_CACHE.startsWith('__') ? 'kora-dev' : RAW_CACHE;
+self.addEventListener('install', () => { self.skipWaiting(); });
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
 self.addEventListener('fetch', (e) => {
   const r = e.request; if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   e.respondWith(caches.open(CACHE).then(async (c) => {

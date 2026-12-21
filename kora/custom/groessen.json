@@ -3634,5 +3634,295 @@
   "quelle": "Blender neu (Meter)",
   "echt_m": 1.68,
   "spiel_length": 1.14
+ },
+ "All_Prop_CoralNursery_Frame": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 3.4,
+  "spiel_length": 2.4
+ },
+ "UW_Kelp_Giant_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 9.0,
+  "spiel_length": 4.0
+ },
+ "UW_Kelp_Ribbon_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 2.5,
+  "spiel_length": 1.6
+ },
+ "UW_Kelp_Bush_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.2,
+  "spiel_length": 1.1
+ },
+ "UW_Coral_Brain_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.2,
+  "spiel_length": 0.9
+ },
+ "UW_Coral_Table_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.0,
+  "spiel_length": 0.8
+ },
+ "UW_Coral_Staghorn_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.0,
+  "spiel_length": 0.8
+ },
+ "UW_Coral_Pillar_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.2,
+  "spiel_length": 0.9
+ },
+ "UW_Coral_Brain_Bleached_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.2,
+  "spiel_length": 0.9
+ },
+ "UW_Coral_Table_Bleached_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.0,
+  "spiel_length": 0.8
+ },
+ "UW_Coral_Staghorn_Bleached_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.0,
+  "spiel_length": 0.8
+ },
+ "UW_Coral_Pillar_Bleached_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.2,
+  "spiel_length": 0.9
+ },
+ "UW_SoftCoral_SeaFan_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.0,
+  "spiel_length": 0.8
+ },
+ "UW_SoftCoral_Leather_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 0.8,
+  "spiel_length": 0.7
+ },
+ "UW_SoftCoral_Tree_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 0.8,
+  "spiel_length": 0.7
+ },
+ "UW_Sponge_Barrel_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.0,
+  "spiel_length": 0.8
+ },
+ "UW_Sponge_Tube_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.0,
+  "spiel_length": 0.8
+ },
+ "UW_Seagrass_Tuft_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 0.5,
+  "spiel_length": 0.5
+ },
+ "UW_Alga_SeaLettuce_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 0.4,
+  "spiel_length": 0.4
+ },
+ "UW_Alga_SeaGrapes_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 0.3,
+  "spiel_length": 0.3
+ },
+ "UW_MusselBank_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.5,
+  "spiel_length": 1.1
+ },
+ "UW_Urchin_Group_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 0.5,
+  "spiel_length": 0.45
+ },
+ "Land_Palm_Group_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 9,
+  "spiel_length": 5.0
+ },
+ "Land_Hut_Driftwood_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 4,
+  "spiel_length": 2.6
+ },
+ "Land_Shell_Pile_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.2,
+  "spiel_length": 0.8
+ },
+ "Land_Coconut_Heap_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.0,
+  "spiel_length": 0.7
+ },
+ "Land_Crate_Washed_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.4,
+  "spiel_length": 0.9
+ },
+ "Land_Rock_Basalt_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 4,
+  "spiel_length": 2.4
+ },
+ "Land_TidePool_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 2.5,
+  "spiel_length": 1.6
+ },
+ "Land_Mangrove_Group_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 6,
+  "spiel_length": 3.6
+ },
+ "Land_Shrub_Flowering_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.5,
+  "spiel_length": 1.0
+ },
+ "Land_Fern_Large_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.2,
+  "spiel_length": 0.8
+ },
+ "Land_Spruce_Snow_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 10,
+  "spiel_length": 5.0
+ },
+ "Land_Hut_Fisher_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 5,
+  "spiel_length": 3.0
+ },
+ "Land_NetRack_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 3,
+  "spiel_length": 2.0
+ },
+ "Land_Woodstack_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.8,
+  "spiel_length": 1.2
+ },
+ "Land_Rowboat_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 3.5,
+  "spiel_length": 2.2
+ },
+ "Find_GhostNet_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 3,
+  "spiel_length": 1.8
+ },
+ "Find_Bottles_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 0.6,
+  "spiel_length": 0.5
+ },
+ "Find_Tire_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 0.8,
+  "spiel_length": 0.6
+ },
+ "Find_OilDrum_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 0.9,
+  "spiel_length": 0.65
+ },
+ "Find_BuoyNet_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 2.5,
+  "spiel_length": 1.5
+ },
+ "Find_Amphora_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 0.9,
+  "spiel_length": 0.6
+ },
+ "Find_TreasureChest_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 0.8,
+  "spiel_length": 0.6
+ },
+ "Find_Anchor_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 2.0,
+  "spiel_length": 1.3
+ },
+ "Arc_Land_MossBoulder_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 3,
+  "spiel_length": 1.8
+ },
+ "Arc_Land_LichenSlab_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 3,
+  "spiel_length": 1.8
+ },
+ "Arc_Prop_Inuksuk_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1.6,
+  "spiel_length": 1.2
+ },
+ "Arc_Prop_Driftwood_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 3,
+  "spiel_length": 1.8
+ },
+ "Arc_Ship_Icebreaker_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 90,
+  "spiel_length": 9.0
+ },
+ "All_Find_TurtleShell_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 1,
+  "spiel_length": 0.8
+ },
+ "Arc_Find_MammothIce_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 5,
+  "spiel_length": 2.6
+ },
+ "All_Ruin_CityGate_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 10,
+  "spiel_length": 5.0
+ },
+ "All_Find_DivingHelmet_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 0.5,
+  "spiel_length": 0.6
+ },
+ "All_Wreck_Viking_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 20,
+  "spiel_length": 6.5
+ },
+ "Arc_Prop_ResearchTent_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 4,
+  "spiel_length": 2.4
+ },
+ "Arc_Prop_DogSled_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 3,
+  "spiel_length": 1.8
+ },
+ "Arc_Prop_IceShack_M": {
+  "quelle": "Meshy + Blender (Meter)",
+  "echt_m": 3,
+  "spiel_length": 2.2
  }
 }
