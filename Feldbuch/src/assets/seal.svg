@@ -1,0 +1,19 @@
+<svg class="seal-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <circle cx="32" cy="32" r="29.5" stroke-width="1.8" stroke-dasharray="14 2 20 2"/>
+  <circle cx="32" cy="32" r="24" stroke-width="1"/>
+  <circle cx="32" cy="32" r="21" stroke-width="0.6" stroke-dasharray="2 2"/>
+  <line x1="32" y1="2.5" x2="32" y2="7.5" stroke-width="1.5"/>
+  <line x1="32" y1="56.5" x2="32" y2="61.5" stroke-width="1.5"/>
+  <line x1="2.5" y1="32" x2="7.5" y2="32" stroke-width="1.5"/>
+  <line x1="56.5" y1="32" x2="61.5" y2="32" stroke-width="1.5"/>
+  <line x1="11.5" y1="11.5" x2="14.5" y2="14.5" stroke-width="0.9"/>
+  <line x1="52.5" y1="11.5" x2="49.5" y2="14.5" stroke-width="0.9"/>
+  <line x1="11.5" y1="52.5" x2="14.5" y2="49.5" stroke-width="0.9"/>
+  <line x1="52.5" y1="52.5" x2="49.5" y2="49.5" stroke-width="0.9"/>
+  <!-- Wendekreis des Steinbocks 23.5°S -->
+  <line x1="13" y1="36.5" x2="51" y2="36.5" stroke-width="0.7" stroke-dasharray="2.5 1.8" opacity="0.75"/>
+  <!-- Präziser Namibia-Umriss inkl. Caprivi-Zipfel -->
+  <path d="M20,20.5 L25,19.2 L37.5,19.5 L40.5,20 L48,18.2 L50,19.6 L48.5,20.8 L41.5,21.5 L39,22.2 L39,30.5 L36.5,31.2 L36.5,45.5 L32,46.8 L29.2,45 L28.2,41 L25.5,35.5 L22.5,28.5 L20.4,23.5 Z" fill="currentColor" fill-opacity="0.16" stroke-width="1.35"/>
+  <text x="32" y="15.2" text-anchor="middle" font-family="Courier New, monospace" font-size="5.6" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.6">NAMIBIA</text>
+  <text x="32" y="54" text-anchor="middle" font-family="Courier New, monospace" font-size="4.9" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.4">23.5°S · 150</text>
+</svg>

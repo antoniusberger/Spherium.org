@@ -1,0 +1,113 @@
+/* ============================================================================
+   1. DESIGN TOKENS — 1970er/80er ANALOG-EXPEDITIONS-FELDBUCH (OFFLINE-READY)
+   ============================================================================ */
+:root {
+  --desk: #D8C9AE;           /* Gealterter Kraftpapier-Schreibtisch */
+  --page: #ECE2CE;           /* Büttenpapier-Bogen */
+  --card: #F5EEDF;           /* Karteikarte */
+  --card-alt: #EFE6D3;       /* Leicht vergilbte Variante */
+  --manila: #DECFA9;         /* Manila-Aktendeckel */
+  --manila-dim: #D2C096;     /* Inaktiver Register-Tab */
+  --ink: #231A14;            /* Eisengallus-Tinte */
+  --ink-soft: #4B3D32;       /* Verblasste Tinte */
+  --ink-muted: #706052;      /* Bleistift-Notiz */
+  --border: #3D3228;
+  --rule: rgba(35, 26, 20, 0.22);
+  --rule-strong: rgba(35, 26, 20, 0.46);
+
+  /* Regionale Akzentfarben (einziger Farb-Unterschied zwischen den Feldbüchern) */
+  --terra: #9C3528;
+  --ochre: #B6812A;
+  --sage: #2E5E4E;
+  --dim: #CFC3AC;
+  --slate: #244F68;
+  --uv: #62419E;
+  --tape: rgba(232, 217, 174, 0.86);
+
+  /* Autarke Font-Stacks */
+  --font-type: 'Special Elite', 'Courier Prime', 'American Typewriter', 'Courier New', Courier, monospace;
+  --font-mono: 'IBM Plex Mono', 'Courier Prime', ui-monospace, 'SFMono-Regular', 'Courier New', monospace;
+  --font-serif: 'IBM Plex Serif', 'EB Garamond', 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-hand: 'Caveat', 'Bradley Hand', 'Segoe Script', 'Apple Chancery', cursive;
+
+  /* Mehrstufige Papierschatten */
+  --shadow-sheet:
+    0 1px 1px rgba(35, 26, 20, 0.14),
+    0 5px 14px rgba(35, 26, 20, 0.12),
+    0 14px 30px rgba(35, 26, 20, 0.09),
+    inset 0 0 38px rgba(35, 26, 20, 0.05);
+  --shadow-card:
+    0 1px 2px rgba(35, 26, 20, 0.18),
+    0 5px 12px rgba(35, 26, 20, 0.12),
+    inset 0 0 22px rgba(35, 26, 20, 0.05);
+  --shadow-btn: 0 2px 0 rgba(35, 26, 20, 0.48), 0 3px 6px rgba(35, 26, 20, 0.14);
+  --shadow-photo: 1px 3px 10px rgba(24, 15, 10, 0.34);
+
+  --ctrl-h: 38px;
+  --ctrl-sm: 36px;
+}
+
+/* DUNKELKAMMER-ROTLICHTMODUS (#140C0A) */
+[data-theme="night"] {
+  --desk: #140C0A;
+  --page: #1B110E;
+  --card: #221511;
+  --card-alt: #281914;
+  --manila: #2D1C16;
+  --manila-dim: #211410;
+  --ink: #E8C5B0;
+  --ink-soft: #C79B82;
+  --ink-muted: #966F5A;
+  --border: #5E3A2E;
+  --rule: rgba(232, 197, 176, 0.18);
+  --rule-strong: rgba(232, 197, 176, 0.38);
+  --terra: #CC5240;
+  --ochre: #CC9446;
+  --sage: #5E9C86;
+  --dim: #36241E;
+  --slate: #6796B0;
+  --uv: #A580E0;
+  --tape: rgba(94, 52, 36, 0.74);
+  --shadow-sheet: 0 6px 26px rgba(0, 0, 0, 0.68), inset 0 0 34px rgba(0, 0, 0, 0.2);
+  --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.56), inset 0 0 18px rgba(0, 0, 0, 0.18);
+  --shadow-btn: 0 2px 0 rgba(0, 0, 0, 0.85);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; background: var(--desk); color: var(--ink); -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+body {
+  margin: 0; font-family: var(--font-serif); font-size: 0.96rem; line-height: 1.5; color: var(--ink);
+  background-color: var(--desk);
+  background-image:
+    radial-gradient(ellipse at 9% 5%, rgba(154, 59, 34, 0.12) 0%, transparent 40%),
+    radial-gradient(ellipse at 93% 16%, rgba(181, 122, 46, 0.12) 0%, transparent 38%),
+    radial-gradient(ellipse at 86% 88%, rgba(154, 59, 34, 0.13) 0%, transparent 42%),
+    radial-gradient(circle at 50% 50%, transparent 55%, rgba(35, 26, 20, 0.17) 100%);
+  min-height: 100vh; overflow-x: hidden;
+}
+.paper-grain {
+  position: fixed; inset: 0; pointer-events: none; z-index: 9990; opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.ambient-stains { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.book-spine {
+  position: fixed; left: 0; top: 0; bottom: 0; width: 22px; z-index: 35; pointer-events: none;
+  background: linear-gradient(90deg, rgba(35, 26, 20, 0.36) 0%, rgba(35, 26, 20, 0.13) 65%, transparent 100%);
+  border-right: 1px dashed rgba(35, 26, 20, 0.30);
+}
+.book-spine::after {
+  content: ""; position: absolute; left: 8px; top: 20px; bottom: 20px; width: 3px;
+  background-image: repeating-linear-gradient(to bottom, var(--ink-soft) 0 11px, transparent 11px 28px);
+  opacity: 0.48;
+}
+.type { font-family: var(--font-type); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.hand { font-family: var(--font-hand); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* Einheitliche Zusatz-Badges & Filter-Buttons */
+.badge.endemic { background: var(--sage); border-color: var(--sage); color: #FAF4E8; font-weight: 600; }
+.badge.night { background: var(--slate); border-color: var(--slate); color: #FAF4E8; }
+.badge.size { border-color: var(--ochre); color: var(--ochre); }
+.btn-endemic.active { background: var(--sage); border-color: var(--sage); color: #FAF4E8; outline-color: rgba(255,255,255,0.3); }
+.btn-night.active { background: var(--slate); border-color: var(--slate); color: #FAF4E8; outline-color: rgba(255,255,255,0.3); }

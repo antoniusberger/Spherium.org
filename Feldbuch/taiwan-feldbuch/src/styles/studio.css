@@ -1,0 +1,198 @@
+/* ============================================================================
+   4. TAB 2 (KARTE/KLIMA/BESTIMMUNG), TAB 3 (LOGBUCH), TAB 4 (FOTO-LABOR/EXPORT)
+   ============================================================================ */
+
+/* TAB 2: NAMIBIA-KARTE */
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+}
+.map-frame {
+  background: var(--page);
+  border: 1.5px solid var(--border);
+  padding: 0.65rem;
+  box-shadow: inset 0 0 28px rgba(35, 26, 20, 0.08);
+}
+.namibia-svg { width: 100%; height: auto; display: block; }
+.map-region-shape {
+  cursor: pointer;
+  transition: fill-opacity 0.16s ease, stroke-width 0.16s ease;
+}
+.map-region-shape:hover { fill-opacity: 0.56 !important; }
+.map-region-shape.active { stroke: var(--terra) !important; stroke-width: 2.5px !important; fill-opacity: 0.62 !important; }
+.map-pin { cursor: pointer; }
+.map-pin circle { transition: r 0.15s ease, fill 0.15s ease; }
+.map-pin.active circle { fill: var(--terra); r: 10.5; }
+
+.region-legend-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.38rem;
+  margin-bottom: 0.85rem;
+}
+.reg-leg-btn {
+  appearance: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.35rem;
+  padding: 0.42rem 0.58rem;
+  background: var(--page); border: 1px solid var(--rule-strong);
+  color: var(--ink); font-family: var(--font-type); font-size: 0.69rem;
+  cursor: pointer; text-align: left;
+}
+.reg-leg-btn:hover { background: var(--manila); }
+.reg-leg-btn.active { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.reg-leg-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; flex-shrink: 0;
+  border: 1px solid currentColor; border-radius: 50%;
+  font-family: var(--font-mono); font-size: 0.6rem;
+}
+.reg-leg-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reg-leg-cnt { font-family: var(--font-mono); font-size: 0.62rem; opacity: 0.8; }
+
+.region-detail-card {
+  background: var(--page); border: 1.5px solid var(--border);
+  padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.6rem;
+}
+.region-species-list {
+  display: flex; flex-wrap: wrap; gap: 0.3rem; max-height: 150px; overflow-y: auto;
+  padding-top: 0.35rem; border-top: 1px dashed var(--rule);
+}
+.reg-sp-chip {
+  appearance: none; background: var(--card); border: 1px solid var(--rule-strong);
+  padding: 0.16rem 0.44rem; font-family: var(--font-serif); font-size: 0.78rem;
+  color: var(--ink); cursor: pointer;
+}
+.reg-sp-chip:hover { border-color: var(--terra); color: var(--terra); }
+
+/* SAISON-MATRIX & KLIMADIAGRAMM */
+.matrix-scroll { overflow-x: auto; }
+.season-table {
+  width: 100%; border-collapse: collapse; font-size: 0.78rem; min-width: 560px;
+}
+.season-table th, .season-table td {
+  border: 1px solid var(--rule-strong); padding: 0.34rem 0.32rem; text-align: center;
+}
+.season-table th {
+  font-family: var(--font-mono); font-size: 0.65rem; background: var(--manila);
+  text-transform: uppercase; color: var(--ink);
+}
+.season-table td.st-reg {
+  text-align: left; font-family: var(--font-type); font-size: 0.72rem;
+  padding-left: 0.55rem; background: var(--page); white-space: nowrap;
+}
+.sc-3 { background: var(--terra); color: #FAF4E8; font-family: var(--font-mono); font-size: 0.62rem; }
+.sc-2 { background: var(--ochre); color: #FAF4E8; font-family: var(--font-mono); font-size: 0.62rem; }
+.sc-1 { background: var(--sage); color: #FAF4E8; font-family: var(--font-mono); font-size: 0.62rem; }
+.sc-0 { background: var(--dim); color: var(--ink-muted); font-family: var(--font-mono); font-size: 0.62rem; }
+
+.climate-svg { width: 100%; height: auto; display: block; }
+
+/* HORNFORMEN & SKORPION-SCHLÜSSEL */
+.horns-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.85rem;
+}
+.horns-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.horn-card {
+  background: var(--card); border: 1px solid var(--rule-strong);
+  padding: 0.65rem; text-align: center; display: flex; flex-direction: column; gap: 0.25rem;
+}
+.horn-card svg { width: 100%; height: 74px; color: var(--ink); }
+.horn-card strong { font-family: var(--font-type); font-size: 0.78rem; }
+.horn-card span { font-size: 0.74rem; color: var(--ink-soft); line-height: 1.3; }
+
+.scorpion-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem;
+}
+.scorp-panel {
+  border: 1.5px solid var(--border); padding: 0.9rem 1rem; background: var(--page);
+  display: flex; flex-direction: column; gap: 0.45rem;
+}
+.scorp-panel.danger { border-left: 5px solid var(--terra); }
+.scorp-panel.mild { border-left: 5px solid var(--sage); }
+.uv-banner {
+  margin-top: 0.9rem; padding: 0.8rem 1rem;
+  background: rgba(98, 65, 158, 0.12); border: 1.5px dashed var(--uv);
+  font-size: 0.88rem; display: flex; justify-content: space-between; align-items: center;
+  gap: 0.8rem; flex-wrap: wrap;
+}
+
+/* TAB 3: REISE-LOGBUCH */
+.log-layout {
+  display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 1.2rem; align-items: start;
+}
+.log-form { display: flex; flex-direction: column; gap: 0.65rem; }
+.form-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+.sighting-picker {
+  max-height: 150px; overflow-y: auto; border: 1.5px solid var(--border);
+  background: var(--page); padding: 0.45rem; display: flex; flex-direction: column; gap: 0.25rem;
+}
+.sighting-opt {
+  display: flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; cursor: pointer;
+}
+.log-entries { display: flex; flex-direction: column; gap: 0.9rem; }
+.log-card {
+  background: var(--card); border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-card); padding: 0.95rem 1.1rem;
+  display: flex; flex-direction: column; gap: 0.45rem;
+}
+.log-card-head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem;
+  border-bottom: 1px dashed var(--rule-strong); padding-bottom: 0.45rem;
+}
+.log-meta {
+  display: flex; flex-wrap: wrap; gap: 0.55rem;
+  font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-muted);
+}
+
+/* TAB 4: FOTO-LABOR & EXPORT */
+.studio-layout {
+  display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  gap: 1.2rem; align-items: start;
+}
+.studio-controls { display: flex; flex-direction: column; gap: 0.72rem; }
+.toggle-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
+.check-pill {
+  display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.38rem 0.5rem; background: var(--page); border: 1px solid var(--rule-strong);
+  font-family: var(--font-mono); font-size: 0.66rem; cursor: pointer;
+}
+.canvas-stage {
+  background: var(--manila-dim); border: 1.5px solid var(--border);
+  padding: 1rem; display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
+  box-shadow: inset 0 0 28px rgba(35, 26, 20, 0.16);
+}
+#studioCanvas {
+  max-width: 100%; max-height: 540px; width: auto; height: auto;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35); background: #F5EEDF; display: block;
+}
+
+.tools-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem;
+}
+.progress-track {
+  width: 100%; height: 14px; background: var(--page);
+  border: 1.5px solid var(--border); overflow: hidden; margin: 0.45rem 0;
+}
+.progress-fill {
+  height: 100%; width: 0%; background: var(--terra);
+  transition: width 0.2s ease;
+}
+.stat-line {
+  display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
+  font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-soft);
+}
+.range-row { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.68rem; }
+.range-row input[type="range"] { flex: 1; accent-color: var(--terra); }
+
+@media (max-width: 1024px) {
+  .map-layout, .log-layout, .studio-layout, .tools-grid { grid-template-columns: 1fr; }
+  .horns-grid, .horns-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .region-legend-grid, .scorpion-grid, .form-row-2, .toggle-grid { grid-template-columns: 1fr; }
+}

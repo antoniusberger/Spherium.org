@@ -12,7 +12,8 @@
 
   const VIEWPORT_KEY = 'spherium-viewport';
   const MARS_VIEWPORT_KEY = 'spherium-viewport-mars';
-  const LANG_KEY = 'spherium-lang';
+  const LANG_KEY = 'spherium_lang';
+  const LANG_KEY_LEGACY = 'spherium-lang';
 
   const MODULES = [
     { slug: 'bios',   domain: 'bios.spherium.org',   name: 'Duality', short: 'Duality', color: '#10B981', rgb: '16, 185, 129',  planet: 'earth', subDe: 'Biodiversität vs. Gelände',      subEn: 'Biodiversity vs. Terrain' },
@@ -123,8 +124,12 @@
   function getLang() {
     try {
       const qLang = new URLSearchParams(global.location.search).get('lang');
-      if (qLang === 'de' || qLang === 'en') { global.localStorage.setItem(LANG_KEY, qLang); return qLang; }
-      const stored = global.localStorage.getItem(LANG_KEY);
+      if (qLang === 'de' || qLang === 'en') {
+        global.localStorage.setItem(LANG_KEY, qLang);
+        global.localStorage.setItem(LANG_KEY_LEGACY, qLang);
+        return qLang;
+      }
+      const stored = global.localStorage.getItem(LANG_KEY) || global.localStorage.getItem(LANG_KEY_LEGACY);
       if (stored === 'de' || stored === 'en') return stored;
     } catch (_) {}
     return 'de';
@@ -132,7 +137,10 @@
   let _emittingLang = false;
   function setLang(lang, emit = true) {
     const safe = lang === 'en' ? 'en' : 'de';
-    try { global.localStorage.setItem(LANG_KEY, safe); } catch (_) {}
+    try {
+      global.localStorage.setItem(LANG_KEY, safe);
+      global.localStorage.setItem(LANG_KEY_LEGACY, safe);
+    } catch (_) {}
     document.documentElement.lang = safe;
     if (emit && !_emittingLang) {
       _emittingLang = true;
@@ -284,7 +292,19 @@
 
     const targetBase = getModuleUrlPrefix(slug);
     if (slug === 'home') {
+      if (global.SpheriumBridge && typeof global.SpheriumBridge.requestReturnHome === 'function') {
+        global.SpheriumBridge.requestReturnHome();
+        return;
+      }
       global.location.href = `${targetBase}?lang=${encodeURIComponent(getLang())}`;
+      return;
+    }
+    // Expedition Kora bleibt eine komplett eigenständige Subdomain/Seite ohne Query-Rückkopplung oder iframe-Wrapping
+    if (slug === 'kora') {
+      try {
+        if (global.self !== global.top) { global.top.location.href = targetBase; return; }
+      } catch (_) {}
+      global.location.href = targetBase;
       return;
     }
 

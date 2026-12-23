@@ -1,0 +1,9 @@
+[
+  { "id": "mammals", "code": "MAM", "labelDe": "Landsäugetiere", "labelEn": "Land Mammals", "shortDe": "Säuger", "shortEn": "Mammals", "accent": "terra" },
+  { "id": "marine", "code": "MAR", "labelDe": "Meeressäuger", "labelEn": "Marine Mammals", "shortDe": "Meer", "shortEn": "Marine", "accent": "slate" },
+  { "id": "birds", "code": "AVE", "labelDe": "Vögel", "labelEn": "Birds", "shortDe": "Vögel", "shortEn": "Birds", "accent": "ochre" },
+  { "id": "reptiles", "code": "REP", "labelDe": "Reptilien", "labelEn": "Reptiles", "shortDe": "Reptilien", "shortEn": "Reptiles", "accent": "sage" },
+  { "id": "invertebrates", "code": "INV", "labelDe": "Wirbellose", "labelEn": "Invertebrates", "shortDe": "Wirbellose", "shortEn": "Inverts", "accent": "uv" },
+  { "id": "flora", "code": "FLO", "labelDe": "Flora & Botanik", "labelEn": "Flora & Botany", "shortDe": "Flora", "shortEn": "Flora", "accent": "sage" },
+  { "id": "geology", "code": "GEO", "labelDe": "Geographie & Geologie", "labelEn": "Geography & Geology", "shortDe": "Geologie", "shortEn": "Geology", "accent": "terra" }
+]

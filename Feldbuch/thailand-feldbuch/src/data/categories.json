@@ -1,0 +1,10 @@
+[
+  { "id": "butterflies", "code": "LEP", "labelDe": "Falter & Motten", "labelEn": "Butterflies & Moths", "shortDe": "Falter/Motten", "shortEn": "Moths/But.", "accent": "ochre" },
+  { "id": "beetles", "code": "COL", "labelDe": "Käfer", "labelEn": "Beetles", "shortDe": "Käfer", "shortEn": "Beetles", "accent": "terra" },
+  { "id": "mantises", "code": "MAN", "labelDe": "Fangschrecken & Phasmiden", "labelEn": "Mantises & Phasmids", "shortDe": "Fangschr.", "shortEn": "Mantises", "accent": "sage" },
+  { "id": "odonata", "code": "ODO", "labelDe": "Libellen, Zikaden & Wanzen", "labelEn": "Dragonflies, Cicadas & Bugs", "shortDe": "Lib./Zik.", "shortEn": "Odonata", "accent": "slate" },
+  { "id": "hymenoptera", "code": "HYM", "labelDe": "Ameisen, Bienen & Wespen", "labelEn": "Ants, Bees & Wasps", "shortDe": "Hautfl.", "shortEn": "Ants/Bees", "accent": "ochre" },
+  { "id": "arachnids", "code": "ARA", "labelDe": "Spinnen, Skorpione & Wirbellose", "labelEn": "Spiders, Scorpions & Inverts", "shortDe": "Spinnen/Wirb.", "shortEn": "Arachnids", "accent": "uv" },
+  { "id": "snakes", "code": "SER", "labelDe": "Schlangen", "labelEn": "Snakes", "shortDe": "Schlangen", "shortEn": "Snakes", "accent": "terra" },
+  { "id": "smallfauna", "code": "SMF", "labelDe": "Frösche, Geckos & Kleintiere", "labelEn": "Frogs, Geckos & Small Fauna", "shortDe": "Kleintiere", "shortEn": "Small Fauna", "accent": "sage" }
+]

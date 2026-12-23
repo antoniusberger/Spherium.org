@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="day" data-photo-tone="archival">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taiwan Feldbuch — Naturkundliches Feld- &amp; Fotoarchiv (Formosa)</title>
+  <style>
+/*__INLINE_CSS__*/
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+    <defs>
+      <filter id="grunge-stamp" x="-12%" y="-12%" width="124%" height="124%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.085" numOctaves="3" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.1" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div class="book-spine" aria-hidden="true"></div>
+  <div class="ambient-stains" aria-hidden="true">
+    <svg viewBox="0 0 180 180" style="position:absolute;top:110px;right:2%;width:154px;height:154px;opacity:0.095;color:var(--terra);">
+      <circle cx="90" cy="90" r="68" fill="none" stroke="currentColor" stroke-width="4.5" stroke-dasharray="132 14 78 10 116 14"/>
+      <circle cx="92" cy="91" r="63" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="48 18 90 12"/>
+    </svg>
+    <svg viewBox="0 0 140 140" style="position:absolute;bottom:70px;left:3%;width:118px;height:118px;opacity:0.065;color:var(--ochre);">
+      <circle cx="70" cy="70" r="52" fill="none" stroke="currentColor" stroke-width="3.5" stroke-dasharray="90 16 60 12 80 14"/>
+    </svg>
+  </div>
+
+  <header class="ledger-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-group">
+          <!--__INLINE_SEAL__-->
+          <div>
+            <div class="brand-kicker" data-i18n="kicker"></div>
+            <h1 class="brand-title" data-i18n="appTitle"></h1>
+            <p class="brand-sub" data-i18n="appSub"></p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="seg-group" role="group" aria-label="Foto-Look">
+            <button type="button" class="seg-btn active" data-tone="archival" data-i18n="toneArc">Archiv</button>
+            <button type="button" class="seg-btn" data-tone="analog" data-i18n="toneAna">Analog</button>
+            <button type="button" class="seg-btn" data-tone="natural" data-i18n="toneNat">Natur</button>
+          </div>
+          <button type="button" class="btn btn-darkroom" id="nightBtn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span data-i18n="btnDarkroom">Dunkelkammer</span>
+          </button>
+          <div class="seg-group" role="group" aria-label="Sprache">
+            <button type="button" class="seg-btn active" data-lang="de">DE</button>
+            <button type="button" class="seg-btn" data-lang="en">EN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <nav class="folder-tabs" role="tablist" aria-label="Bereiche">
+      <button type="button" class="folder-tab active" role="tab" aria-selected="true" data-tab="catalog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span data-i18n="tabCatalog">Feldbuch</span>
+        <span class="tab-badge" id="tabCatalogCount">150</span>
+      </button>
+      <button type="button" class="folder-tab" role="tab" aria-selected="false" data-tab="map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+        <span data-i18n="tabMap">Karte, Klima &amp; Bestimmung</span>
+      </button>
+      <button type="button" class="folder-tab" role="tab" aria-selected="false" data-tab="logbook">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span data-i18n="tabLog">Reise-Logbuch</span>
+        <span class="tab-badge" id="tabLogCount">0</span>
+      </button>
+      <button type="button" class="folder-tab" role="tab" aria-selected="false" data-tab="studio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span data-i18n="tabStudio">Foto-Labor &amp; Export</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: FELDBUCH -->
+    <section class="tab-panel active" id="panel-catalog" role="tabpanel">
+      <div class="catalog-toolbar">
+        <div class="toolbar-row">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="searchInput" class="field-input" data-i18n-ph="searchPh" placeholder="">
+          </div>
+          <select id="regionSelect" class="field-select toolbar-select" aria-label="Region"></select>
+          <select id="statusSelect" class="field-select toolbar-select" aria-label="Status">
+            <option value="all" data-i18n="stAll"></option>
+            <option value="seen" data-i18n="stSeen"></option>
+            <option value="photo" data-i18n="stPhoto"></option>
+            <option value="open" data-i18n="stOpen"></option>
+            <option value="own" data-i18n="stOwn"></option>
+          </select>
+          <button type="button" class="btn btn-endemic" id="endemicFilterBtn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span data-i18n="btnEndemic">Endemisch</span>
+          </button>
+          <button type="button" class="btn btn-night" id="nightFilterBtn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span data-i18n="btnNightOnly">Nachtaktiv</span>
+          </button>
+          <button type="button" class="btn btn-uv" id="uvFilterBtn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <span>UV 365nm</span>
+          </button>
+        </div>
+
+        <div class="filter-pills" id="catPills"></div>
+
+        <div class="micro-legend">
+          <div class="ml-items">
+            <span class="mono" style="font-size:0.68rem;" data-i18n="legTitle"></span>
+            <span class="ml-item"><span class="swatch sw-3"></span><span data-i18n="leg3"></span></span>
+            <span class="ml-item"><span class="swatch sw-2"></span><span data-i18n="leg2"></span></span>
+            <span class="ml-item"><span class="swatch sw-1"></span><span data-i18n="leg1"></span></span>
+            <span class="ml-item"><span class="swatch sw-0"></span><span data-i18n="leg0"></span></span>
+          </div>
+          <div class="ml-stats mono" style="font-size:0.7rem;">
+            <button type="button" class="btn btn-sm" id="quickWikiBtn" style="height:28px;font-size:0.65rem;padding:0 0.5rem;" data-i18n="btnLoadWiki">Wiki-Fotos laden</button>
+            <span id="statSeen">0</span>
+            <span id="statPhoto">0</span>
+            <span id="shownCount">150 / 150</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+
+    <!-- TAB 2: KARTE, KLIMA & BESTIMMUNG -->
+    <section class="tab-panel" id="panel-map" role="tabpanel">
+      <div class="section-sheet">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="mapTitle"></h2>
+          <p class="section-sub" data-i18n="mapSub"></p>
+        </div>
+        <div class="map-layout">
+          <div class="map-frame" id="regionMapContainer"></div>
+          <div>
+            <div class="region-legend-grid" id="regionLegend"></div>
+            <div class="region-detail-card" id="regionDetail"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-sheet">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="seasonTitle"></h2>
+          <div class="ml-items" style="font-size:0.76rem;">
+            <span class="ml-item"><span class="swatch sw-3"></span><span data-i18n="s3"></span></span>
+            <span class="ml-item"><span class="swatch sw-2"></span><span data-i18n="s2"></span></span>
+            <span class="ml-item"><span class="swatch sw-1"></span><span data-i18n="s1"></span></span>
+            <span class="ml-item"><span class="swatch sw-0"></span><span data-i18n="s0"></span></span>
+          </div>
+        </div>
+        <div class="matrix-scroll" id="seasonMatrixWrap"></div>
+
+        <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px dashed var(--rule-strong);">
+          <div class="toolbar-row" style="justify-content:space-between;margin-bottom:0.65rem;">
+            <strong class="type" style="font-size:0.9rem;" data-i18n="climTitle"></strong>
+            <div class="seg-group" id="climateStationGroup"><button type="button" class="seg-btn active" data-station="taipei">Taipeh</button><button type="button" class="seg-btn" data-station="alishan">Alishan</button><button type="button" class="seg-btn" data-station="kenting">Kenting</button></div>
+          </div>
+          <div class="graph-paper" id="climateChartWrap"></div>
+        </div>
+      </div>
+
+      <div class="section-sheet">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="elevTitle"></h2>
+          <p class="section-sub" data-i18n="elevSub"></p>
+        </div>
+        <div class="graph-paper" id="elevProfileWrap"></div>
+      </div>
+
+      <div class="section-sheet">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="safetyTitle"></h2>
+          <p class="section-sub" data-i18n="safetySub"></p>
+        </div>
+        <div id="safetyKeyWrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REISE-LOGBUCH -->
+    <section class="tab-panel" id="panel-logbook" role="tabpanel">
+      <div class="log-layout">
+        <div class="section-sheet" style="margin-bottom:0;">
+          <div class="section-head"><h2 class="section-title" id="logFormTitle" data-i18n="logNew"></h2></div>
+          <form class="log-form" id="logForm">
+            <input type="hidden" id="logEditId">
+            <div class="form-row-2">
+              <div><label class="lbl-sm" for="logDate" data-i18n="lblDate"></label><input type="date" id="logDate" class="field-input" required></div>
+              <div><label class="lbl-sm" for="logRegion" data-i18n="lblRegion"></label><select id="logRegion" class="field-select"></select></div>
+            </div>
+            <div><label class="lbl-sm" for="logTitle" data-i18n="lblTitle"></label><input type="text" id="logTitle" class="field-input" data-i18n-ph="logTitlePh" required></div>
+            <div class="form-row-2">
+              <div><label class="lbl-sm" for="logCamp" data-i18n="lblCamp"></label><input type="text" id="logCamp" class="field-input" data-i18n-ph="logCampPh"></div>
+              <div><label class="lbl-sm" for="logWeather" data-i18n="lblWeather"></label><select id="logWeather" class="field-select"><option value="clear" data-i18n="wClear"></option><option value="mist" data-i18n="wMist"></option><option value="rain" data-i18n="wRain"></option><option value="humid" data-i18n="wHumid"></option><option value="cold" data-i18n="wCold"></option></select></div>
+            </div>
+            <div>
+              <label class="lbl-sm" for="logGps" data-i18n="lblGps"></label>
+              <div style="display:flex;gap:0.4rem;">
+                <input type="text" id="logGps" class="field-input mono" style="font-size:0.78rem;" placeholder="23.47000, 120.95730">
+                <button type="button" class="btn" id="logGpsBtn" data-i18n="btnGps">GPS</button>
+              </div>
+            </div>
+            <div>
+              <label class="lbl-sm" data-i18n="lblSightings"></label>
+              <input type="search" id="logSightSearch" class="field-input" style="height:32px;font-size:0.82rem;margin-bottom:0.3rem;" data-i18n-ph="sightPh">
+              <div class="sighting-picker" id="logSightPicker"></div>
+            </div>
+            <div><label class="lbl-sm" for="logNotes" data-i18n="lblNotes"></label><textarea id="logNotes" class="field-textarea" data-i18n-ph="logNotesPh"></textarea></div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-terra" id="logSaveBtn" data-i18n="btnSave"></button>
+              <button type="button" class="btn" id="logCancelBtn" style="display:none;" data-i18n="btnCancel"></button>
+            </div>
+          </form>
+        </div>
+
+        <div>
+          <div class="section-head" style="margin-bottom:0.8rem;">
+            <h2 class="section-title" data-i18n="logListTitle"></h2>
+            <span class="mono" style="font-size:0.7rem;" id="logSummary">0</span>
+          </div>
+          <div class="log-entries" id="logEntriesList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FOTO-LABOR & EXPORT -->
+    <section class="tab-panel" id="panel-studio" role="tabpanel">
+      <div class="section-sheet">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="studioTitle"></h2>
+          <p class="section-sub" data-i18n="studioSub"></p>
+        </div>
+        <div class="studio-layout">
+          <div class="studio-controls">
+            <div><label class="lbl-sm" for="stEntry" data-i18n="stLblEntry"></label><select id="stEntry" class="field-select"></select></div>
+            <div class="form-row-2">
+              <div><label class="lbl-sm" for="stRatio" data-i18n="stLblRatio"></label><select id="stRatio" class="field-select"><option value="3:2-land">3:2 Quer (1800×1200)</option><option value="3:2-port">3:2 Hoch (1200×1800)</option><option value="16:9-land">16:9 Quer (1920×1080)</option><option value="16:9-port">16:9 Hoch (1080×1920)</option></select></div>
+              <div><label class="lbl-sm" for="stLayout" data-i18n="stLblLayout"></label><select id="stLayout" class="field-select"><option value="fieldbook" data-i18n="layField"></option><option value="contact" data-i18n="layContact"></option><option value="baryta" data-i18n="layBaryta"></option></select></div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="lbl-sm" for="stTone" data-i18n="stLblTone"></label><select id="stTone" class="field-select"><option value="archival" data-i18n="toneArc"></option><option value="analog" data-i18n="toneAna"></option><option value="natural" data-i18n="toneNat"></option></select></div>
+              <div><label class="lbl-sm" for="stFormat" data-i18n="stLblFile"></label><select id="stFormat" class="field-select"><option value="png">PNG (verlustfrei)</option><option value="jpeg">JPEG (92 %)</option></select></div>
+            </div>
+            <div>
+              <label class="lbl-sm" data-i18n="stLblCrop"></label>
+              <div class="range-row"><span>X</span><input type="range" id="stFocusX" min="-50" max="50" value="0"><span id="stFocusXVal">0%</span></div>
+              <div class="range-row"><span>Y</span><input type="range" id="stFocusY" min="-50" max="50" value="0"><span id="stFocusYVal">0%</span></div>
+            </div>
+            <div>
+              <label class="lbl-sm" data-i18n="stLblMeta"></label>
+              <div class="toggle-grid">
+                <label class="check-pill"><input type="checkbox" id="optStamp" checked><span data-i18n="optStamp"></span></label>
+                <label class="check-pill"><input type="checkbox" id="optExif" checked><span data-i18n="optExif"></span></label>
+                <label class="check-pill"><input type="checkbox" id="optGps" checked><span data-i18n="optGps"></span></label>
+                <label class="check-pill"><input type="checkbox" id="optNote" checked><span data-i18n="optNote"></span></label>
+                <label class="check-pill"><input type="checkbox" id="optPheno" checked><span data-i18n="optPheno"></span></label>
+                <label class="check-pill"><input type="checkbox" id="optMap" checked><span data-i18n="optMap"></span></label>
+              </div>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;padding-top:0.25rem;">
+              <button type="button" class="btn btn-terra" id="stDownloadBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span data-i18n="btnExportCard"></span>
+              </button>
+              <button type="button" class="btn" id="stContactSheetBtn" data-i18n="btnContactSheet"></button>
+            </div>
+            <p class="mono" style="font-size:0.65rem;color:var(--ink-muted);margin:0;" id="stOwnCountNote"></p>
+          </div>
+          <div class="canvas-stage">
+            <canvas id="studioCanvas" width="1200" height="800"></canvas>
+            <span class="mono" style="font-size:0.67rem;color:var(--ink-soft);" id="stPreviewHint"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tools-grid">
+        <div class="section-sheet" style="margin-bottom:0;">
+          <div class="section-head"><h2 class="section-title" data-i18n="vaultTitle"></h2></div>
+          <p style="font-size:0.86rem;margin:0 0 0.6rem;color:var(--ink-soft);" data-i18n="vaultDesc"></p>
+          <div class="progress-track"><div class="progress-fill" id="vaultProgress"></div></div>
+          <div class="stat-line"><span id="vaultStatus">0 / 150</span><span id="vaultStorage">—</span></div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:0.75rem;">
+            <button type="button" class="btn btn-terra" id="vaultStartBtn" data-i18n="btnVaultStart"></button>
+            <button type="button" class="btn" id="vaultStopBtn" style="display:none;" data-i18n="btnStop"></button>
+            <button type="button" class="btn" id="vaultClearBtn" data-i18n="btnVaultClear"></button>
+          </div>
+        </div>
+
+        <div class="section-sheet" style="margin-bottom:0;">
+          <div class="section-head"><h2 class="section-title" data-i18n="pdfTitle"></h2></div>
+          <p style="font-size:0.86rem;margin:0 0 0.7rem;color:var(--ink-soft);" data-i18n="pdfDesc"></p>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-terra" id="pdfAllBtn" data-i18n="btnPdfAll"></button>
+            <button type="button" class="btn" id="pdfFilteredBtn" data-i18n="btnPdfFiltered"></button>
+          </div>
+        </div>
+
+        <div class="section-sheet" style="margin-bottom:0;">
+          <div class="section-head"><h2 class="section-title" data-i18n="backupTitle"></h2></div>
+          <p style="font-size:0.86rem;margin:0 0 0.7rem;color:var(--ink-soft);" data-i18n="backupDesc"></p>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sage" id="backupExportBtn" data-i18n="btnBackupExport"></button>
+            <label class="btn" style="cursor:pointer;"><span data-i18n="btnBackupImport"></span><input type="file" id="backupImportInput" accept=".json,application/json" style="display:none;"></label>
+          </div>
+        </div>
+
+        <div class="section-sheet" style="margin-bottom:0;">
+          <div class="section-head"><h2 class="section-title" data-i18n="packTitle"></h2></div>
+          <p style="font-size:0.86rem;margin:0 0 0.7rem;color:var(--ink-soft);" data-i18n="packDesc"></p>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <label class="btn" style="cursor:pointer;"><span data-i18n="btnPackFile"></span><input type="file" id="packImportInput" accept=".json,application/json" style="display:none;"></label>
+            <button type="button" class="btn" id="packPasteBtn" data-i18n="btnPackPaste"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="ledger-footer">
+      <span>TAIWAN FELDBUCH · FORMOSA 23.5°N · SINGLE-FILE OFFLINE</span>
+      <span id="footerStats">150 Einträge · 8 Regionen</span>
+    </footer>
+  </main>
+
+  <div class="drawer-backdrop" id="dossierBackdrop" role="dialog" aria-modal="true" aria-labelledby="dName">
+    <aside class="dossier-drawer">
+      <div class="drawer-head">
+        <div style="min-width:0;"><span class="cat-code" id="dCode">TWN-MAM-001</span><h2 id="dName">Art</h2><p class="sp-sci" id="dSci">Taxon</p></div>
+        <button type="button" class="btn" id="closeDrawerBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span data-i18n="btnClose">Schließen</span>
+        </button>
+      </div>
+      <div class="drawer-body" id="dossierBody"></div>
+    </aside>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lb-box">
+      <img id="lbImg" class="lb-img" alt="">
+      <div class="lb-foot">
+        <div><strong class="type" id="lbTitle" style="font-size:1.05rem;"></strong><span style="font-style:italic;color:var(--ink-soft);margin-left:0.5rem;" id="lbSci"></span></div>
+        <button type="button" class="btn btn-terra" id="lbCloseBtn" data-i18n="btnClose"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="packModal" role="dialog" aria-modal="true">
+    <div class="lb-box" style="max-width:620px;">
+      <strong class="type" data-i18n="packModalTitle"></strong>
+      <textarea id="packPasteArea" class="field-textarea mono" style="min-height:220px;font-size:0.74rem;" placeholder='{"format":"TAIWAN_PACK_V1","entries":[...]}'></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+        <button type="button" class="btn" id="packModalCancel" data-i18n="btnCancel"></button>
+        <button type="button" class="btn btn-terra" id="packModalApply" data-i18n="btnImport"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+/*__INLINE_DATA__*/
+/*__INLINE_JS__*/
+  </script>
+</body>
+</html>

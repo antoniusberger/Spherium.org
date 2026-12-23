@@ -1,0 +1,58 @@
+[
+  {
+    "id": "north", "num": 1, "nameDe": "Norden & Yangmingshan", "nameEn": "North & Yangmingshan", "shortDe": "Norden", "shortEn": "North",
+    "elev": "0–1.120 m", "rain": "2.400–4.500 mm/a",
+    "descDe": "Vulkanische Fumarolen und Schwefelquellen des Yangmingshan über Taipeh, bizarre Sandsteinpilze bei Yehliu und regenreiche subtropische Bergwälder.",
+    "descEn": "Volcanic fumaroles and sulfur springs of Yangmingshan above Taipei, honeycomb sandstone of Yehliu, and lush subtropical hill forests.",
+    "season": [1,1,2,3,3,2,2,2,2,3,2,1], "bestDe": "März–Mai (Blüte, Taipei-Laubfrosch, Glühwürmchen) & Oktober–November", "bestEn": "March–May (blossoms, frogs, fireflies) & October–November", "cx": 250, "cy": 108
+  },
+  {
+    "id": "central", "num": 2, "nameDe": "Hochgebirge & Yushan", "nameEn": "Central Mountains & Yushan", "shortDe": "Hochgebirge", "shortEn": "Highlands",
+    "elev": "1.200–3.952 m", "rain": "2.500–4.000 mm/a",
+    "descDe": "Über 260 Gipfel über 3.000 m rund um Yushan (3.952 m), Xueshan, Hehuanshan, Alishan und Dasyueshan. Endemiten-Schatzkammer mit 2.000-jährigen Zypressen, Mikadofasan, Kragenbär und Alpen-Salamandern.",
+    "descEn": "Over 260 peaks above 3,000 m anchored by Yushan (3,952 m), Xueshan, Hehuanshan, Alishan, and Dasyueshan. Endemic stronghold of ancient cypresses, Mikado pheasant, black bear, and alpine salamanders.",
+    "season": [1,1,2,3,3,2,2,2,2,3,3,2], "bestDe": "März–Mai & Oktober–Dezember (klare Bergsicht, geringstes Taifun-Risiko)", "bestEn": "March–May & October–December (clear views, lowest typhoon risk)", "cx": 212, "cy": 222
+  },
+  {
+    "id": "west", "num": 3, "nameDe": "Westküste & Feuchtgebiete", "nameEn": "West Coast & Wetlands", "shortDe": "Westküste", "shortEn": "West Coast",
+    "elev": "0–400 m", "rain": "1.400–1.800 mm/a",
+    "descDe": "Weite Küstenebenen, historische Salzfelder und die weltberühmten Wattlagunen von Qigu und Taijiang bei Tainan — wichtigstes Winterquartier des Schwarzstirnlöfflers.",
+    "descEn": "Broad coastal plains, historic salt pans, and the renowned tidal lagoons of Qigu and Taijiang near Tainan — the world's premier wintering site for black-faced spoonbills.",
+    "season": [3,3,2,2,2,1,1,1,2,3,3,3], "bestDe": "Oktober–März (Zugvögel & Schwarzstirnlöffler, angenehm trocken)", "bestEn": "October–March (migratory birds & black-faced spoonbills, pleasantly dry)", "cx": 154, "cy": 258
+  },
+  {
+    "id": "south", "num": 4, "nameDe": "Süden & Kenting", "nameEn": "South & Kenting", "shortDe": "Süden", "shortEn": "South",
+    "elev": "0–500 m", "rain": "2.000–2.500 mm/a",
+    "descDe": "Tropischer Monsun- und Korallenkalkwald auf der Hengchun-Halbinsel sowie das Maolin-Tal (Winterquartier hunderttausender Purpur-Krähenfalter).",
+    "descEn": "Tropical monsoon and raised-coral forest on the Hengchun Peninsula plus Maolin Valley (winter roost of hundreds of thousands of purple crow butterflies).",
+    "season": [3,3,3,2,2,1,1,1,2,3,3,3], "bestDe": "Oktober–März (warm, sonnig, Schmetterlingstal Maolin, Greifvogelzug)", "bestEn": "October–March (warm, sunny, Maolin butterfly valley, raptor migration)", "cx": 184, "cy": 388
+  },
+  {
+    "id": "east", "num": 5, "nameDe": "Ostküste & Taroko", "nameEn": "East Coast & Taroko", "shortDe": "Ostküste", "shortEn": "East Coast",
+    "elev": "0–2.500 m", "rain": "2.200–3.200 mm/a",
+    "descDe": "Steile Marmorschluchten (Taroko), die 800 m tief abfallenden Qingshui-Klippen, die Nebelwälder von Taipingshan und tiefe Pazifikgewässer (Delfine & Wale vor Hualien).",
+    "descEn": "Towering marble gorges (Taroko), 800 m Qingshui sea cliffs, Taipingshan cloud forests, and deep offshore Pacific waters (dolphins & whales off Hualien).",
+    "season": [2,2,2,3,3,3,2,2,2,3,2,2], "bestDe": "April–Juni & Oktober (Wal-/Delfinsaison Mai–Sep; Taroko-Wege vorab prüfen!)", "bestEn": "April–June & October (whale/dolphin season May–Sep; check Taroko trail status!)", "cx": 258, "cy": 196
+  },
+  {
+    "id": "rift", "num": 6, "nameDe": "Ost-Grabenbruch & Taitung", "nameEn": "East Rift Valley & Taitung", "shortDe": "Taitung", "shortEn": "Taitung",
+    "elev": "0–1.600 m", "rain": "1.800–2.500 mm/a",
+    "descDe": "Grünes tektonisches Tal zwischen Zentral- und Küstengebirge (Chishang, Zhiben, Sanxiantai) mit heißen Quellen, Reisfeldern, Bülbüls und warmem Pazifikklima.",
+    "descEn": "Lush tectonic rift between the Central and Coastal ranges (Chishang, Zhiben, Sanxiantai) with hot springs, rice paddies, bulbuls, and warm Pacific air.",
+    "season": [2,2,3,3,3,2,2,2,2,3,3,2], "bestDe": "März–Mai & Oktober–November (mild, wenig Regen)", "bestEn": "March–May & October–November (mild, low rain)", "cx": 228, "cy": 318
+  },
+  {
+    "id": "islands", "num": 7, "nameDe": "Orchideeninsel & Grüne Insel", "nameEn": "Orchid & Green Islands", "shortDe": "Lanyu/Lüdao", "shortEn": "Lanyu/Lüdao",
+    "elev": "0–552 m", "rain": "3.000–3.500 mm/a",
+    "descDe": "Vulkanische Pazifikinseln Lanyu & Lüdao im warmen Kuroshio-Strom: Endemische Lanyu-Zwergohreule, Magellan-Vogelfalter, Juwelenrüsselkäfer und Palmendiebe.",
+    "descEn": "Volcanic Pacific islands Lanyu & Lüdao bathed in the warm Kuroshio Current: endemic Lanyu scops owl, Magellan birdwing, jewel weevils, and coconut crabs.",
+    "season": [1,1,2,3,3,3,2,2,2,2,1,1], "bestDe": "April–Juni (ruhigere See, Fliegende-Fische-Saison)", "bestEn": "April–June (calmer seas, flying-fish season)", "cx": 286, "cy": 392
+  },
+  {
+    "id": "strait", "num": 8, "nameDe": "Penghu, Kinmen & Matsu", "nameEn": "Penghu, Kinmen & Matsu", "shortDe": "Penghu/Str.", "shortEn": "Strait Isl.",
+    "elev": "0–250 m", "rain": "1.000–1.200 mm/a",
+    "descDe": "Sonnige Inseln in der Taiwanstraße: spektakuläre sechseckige Basaltsäulen (Penghu), biolumineszente „Blue Tears“ (Matsu) und eurasische Zugvögel.",
+    "descEn": "Sun-drenched Taiwan Strait islands: hexagonal basalt columns (Penghu), bioluminescent 'Blue Tears' (Matsu), and East Asian migratory birds.",
+    "season": [1,1,2,3,3,3,2,2,3,2,1,1], "bestDe": "April–Juni & September (windärmer; Matsu Blue Tears Apr–Jun)", "bestEn": "April–June & September (less wind; Matsu Blue Tears Apr–Jun)", "cx": 100, "cy": 250
+  }
+]

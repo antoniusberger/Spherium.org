@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>html,body{background:#14171A;color:#E8E3DA;margin:0;}</style>
   <title>SPHERIUM · Relief — 3D-Druck-Studio · STL / 3MF</title>
 
   <!-- Typografie: Inter & JetBrains Mono -->
@@ -17,6 +18,7 @@
   <!-- Eigenes Design-System (Spatial OS-HUD + Braun Atelier Clay) + SPHERIUM Shared Shell -->
   <link rel="stylesheet" href="./styles.css?v=20261212b" />
   <link rel="stylesheet" href="../shared/spherium-shell.css" />
+  <link rel="stylesheet" href="../shared/spherium-core.css" />
   <script src="../shared/spherium-state.js"></script>
   <script src="../shared/spherium-bridge.js"></script>
   <style>
@@ -129,12 +131,12 @@
     }
   </style>
 
-  <!-- Three.js Importmap -->
+  <!-- Three.js Importmap (Shared Engine Cache with Master Globe, Duality & Ocean) -->
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
       }
     }
   </script>
@@ -614,7 +616,21 @@
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    window.GeoApp.init(THREE, OrbitControls);
+    const bootRelief = () => {
+      if (window.GeoApp && typeof window.GeoApp.init === 'function') {
+        window.GeoApp.init(THREE, OrbitControls);
+        if (window.SpheriumCore && typeof window.SpheriumCore.signalReady === 'function') {
+          requestAnimationFrame(() => requestAnimationFrame(() => window.SpheriumCore.signalReady({ module: 'relief' })));
+        }
+      } else {
+        setTimeout(bootRelief, 30);
+      }
+    };
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootRelief, { once: true });
+    } else {
+      bootRelief();
+    }
   </script>
 </body>
 </html>

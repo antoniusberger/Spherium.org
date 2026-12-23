@@ -1,0 +1,10 @@
+[
+  { "id": "mammals", "code": "MAM", "labelDe": "Säugetiere", "labelEn": "Mammals", "shortDe": "Säuger", "shortEn": "Mammals", "accent": "terra" },
+  { "id": "birds", "code": "AVE", "labelDe": "Vögel", "labelEn": "Birds", "shortDe": "Vögel", "shortEn": "Birds", "accent": "ochre" },
+  { "id": "reptiles", "code": "REP", "labelDe": "Reptilien & Schlangen", "labelEn": "Reptiles & Snakes", "shortDe": "Reptilien", "shortEn": "Reptiles", "accent": "sage" },
+  { "id": "amphibians", "code": "AMP", "labelDe": "Amphibien", "labelEn": "Amphibians", "shortDe": "Amphibien", "shortEn": "Amphibians", "accent": "slate" },
+  { "id": "butterflies", "code": "LEP", "labelDe": "Falter & Motten", "labelEn": "Butterflies & Moths", "shortDe": "Falter", "shortEn": "Moths/But.", "accent": "ochre" },
+  { "id": "invertebrates", "code": "INV", "labelDe": "Käfer, Insekten & Spinnen", "labelEn": "Beetles, Insects & Spiders", "shortDe": "Wirbellose", "shortEn": "Inverts", "accent": "uv" },
+  { "id": "flora", "code": "FLO", "labelDe": "Flora & Bäume", "labelEn": "Flora & Trees", "shortDe": "Flora", "shortEn": "Flora", "accent": "sage" },
+  { "id": "geology", "code": "GEO", "labelDe": "Geographie & Naturwunder", "labelEn": "Geography & Landmarks", "shortDe": "Geologie", "shortEn": "Geology", "accent": "terra" }
+]

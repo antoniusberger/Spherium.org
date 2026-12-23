@@ -3924,5 +3924,550 @@
   "quelle": "Meshy + Blender (Meter)",
   "echt_m": 3,
   "spiel_length": 2.2
+ },
+ "Trop_Tree_PalmCarved_A": {
+  "quelle": "Generator insel_pflanzen.py (Runde 34)",
+  "echt_m": 8.08,
+  "spiel_length": 5.495
+ },
+ "Trop_Tree_PalmCarved_B": {
+  "quelle": "Generator insel_pflanzen.py (Runde 34)",
+  "echt_m": 6.48,
+  "spiel_length": 4.411
+ },
+ "Trop_Tree_PalmCarved_C": {
+  "quelle": "Generator insel_pflanzen.py (Runde 34)",
+  "echt_m": 4.62,
+  "spiel_length": 3.14
+ },
+ "Trop_Plant_NestFern_A": {
+  "quelle": "Generator insel_pflanzen.py (Runde 34)",
+  "echt_m": 1.84,
+  "spiel_length": 1.253
+ },
+ "Trop_Plant_Scaevola_A": {
+  "quelle": "Generator insel_pflanzen.py (Runde 34)",
+  "echt_m": 2.33,
+  "spiel_length": 1.588
+ },
+ "Trop_Plant_GrassTuft_A": {
+  "quelle": "Generator insel_pflanzen.py (Runde 34)",
+  "echt_m": 0.89,
+  "spiel_length": 0.608
+ },
+ "Trop_Prop_Lookout_A": {
+  "quelle": "Generator insel_pflanzen.py (Runde 34)",
+  "echt_m": 5.37,
+  "spiel_length": 3.656
+ },
+ "Riff_Tisch_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 2.37,
+  "spiel_length": 1.613
+ },
+ "Riff_Geweih_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 1.4,
+  "spiel_length": 0.954
+ },
+ "Riff_Elchhorn_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 2.43,
+  "spiel_length": 1.653
+ },
+ "Riff_Hirn_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 1.64,
+  "spiel_length": 1.119
+ },
+ "Riff_Roehre_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 1.47,
+  "spiel_length": 1.003
+ },
+ "Riff_Fass_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 1.45,
+  "spiel_length": 0.989
+ },
+ "Riff_Faecher_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 1.69,
+  "spiel_length": 1.153
+ },
+ "Riff_Saeulen_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 1.45,
+  "spiel_length": 0.988
+ },
+ "Riff_Salat_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 1.42,
+  "spiel_length": 0.964
+ },
+ "Riff_Anemone_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 1.43,
+  "spiel_length": 0.97
+ },
+ "Riff_Riesenmuschel_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 1.53,
+  "spiel_length": 1.04
+ },
+ "Riff_Seegras_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 1.12,
+  "spiel_length": 0.764
+ },
+ "Riff_Seegras_B": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 1.14,
+  "spiel_length": 0.775
+ },
+ "Riff_Algen_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 0.69,
+  "spiel_length": 0.47
+ },
+ "Riff_Steine_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 0.92,
+  "spiel_length": 0.623
+ },
+ "Riff_Anker_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 3.06,
+  "spiel_length": 2.08
+ },
+ "Riff_Planken_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 2.03,
+  "spiel_length": 1.382
+ },
+ "Riff_Fisch_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 0.72,
+  "spiel_length": 0.488
+ },
+ "Riff_Fisch_B": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 0.62,
+  "spiel_length": 0.42
+ },
+ "Riff_Clownfisch_A": {
+  "quelle": "Generator riff_modelle.py (Runde 35)",
+  "echt_m": 0.53,
+  "spiel_length": 0.36
+ },
+ "Uw_Posidonia_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 1.46,
+  "spiel_length": 0.991
+ },
+ "Uw_Posidonia_B": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 1.23,
+  "spiel_length": 0.837
+ },
+ "Uw_Zostera_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 0.89,
+  "spiel_length": 0.608
+ },
+ "Uw_Cystoseira_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 0.85,
+  "spiel_length": 0.576
+ },
+ "Uw_Gorgonie_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 2.09,
+  "spiel_length": 1.419
+ },
+ "Uw_Schwamm_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 1.51,
+  "spiel_length": 1.026
+ },
+ "Uw_Schwamm_B": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 1.44,
+  "spiel_length": 0.98
+ },
+ "Uw_Edelkoralle_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 0.77,
+  "spiel_length": 0.526
+ },
+ "Uw_Steckmuschel_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 1.09,
+  "spiel_length": 0.74
+ },
+ "Uw_Fingertang_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 2.52,
+  "spiel_length": 1.714
+ },
+ "Uw_Zuckertang_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 3.33,
+  "spiel_length": 2.268
+ },
+ "Uw_Riesentang_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 8.33,
+  "spiel_length": 5.67
+ },
+ "Uw_Weichkoralle_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 1.43,
+  "spiel_length": 0.974
+ },
+ "Uw_Metridium_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 1.23,
+  "spiel_length": 0.838
+ },
+ "Uw_Muschelbank_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 1.32,
+  "spiel_length": 0.901
+ },
+ "Uw_Seeigel_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 0.73,
+  "spiel_length": 0.499
+ },
+ "Uw_Seestern_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 0.69,
+  "spiel_length": 0.47
+ },
+ "Uw_Lophelia_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 1.57,
+  "spiel_length": 1.069
+ },
+ "Uw_Roehrenwurm_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 1.48,
+  "spiel_length": 1.005
+ },
+ "Uw_Glasschwamm_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 1.56,
+  "spiel_length": 1.059
+ },
+ "Uw_Seefeder_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 1.44,
+  "spiel_length": 0.982
+ },
+ "Uw_Halimeda_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 0.8,
+  "spiel_length": 0.541
+ },
+ "Uw_Tangrest_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 1.56,
+  "spiel_length": 1.061
+ },
+ "Uw_Fisch_C": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 0.5,
+  "spiel_length": 0.337
+ },
+ "Uw_Fisch_D": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 0.84,
+  "spiel_length": 0.57
+ },
+ "Uw_Fisch_E": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 0.35,
+  "spiel_length": 0.235
+ },
+ "Uw_Schlot_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 5.71,
+  "spiel_length": 3.882
+ },
+ "Uw_Schlot_B": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 2.98,
+  "spiel_length": 2.025
+ },
+ "Uw_Lavakissen_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 2.94,
+  "spiel_length": 2.001
+ },
+ "Uw_Walrippe_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 6.06,
+  "spiel_length": 4.12
+ },
+ "Uw_Walschaedel_A": {
+  "quelle": "Generator modelle_uw.py (Runde 36)",
+  "echt_m": 3.64,
+  "spiel_length": 2.478
+ },
+ "Ort_Pinie_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 7.0,
+  "spiel_length": 4.759
+ },
+ "Ort_Pinie_B": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 4.67,
+  "spiel_length": 3.176
+ },
+ "Ort_Zypresse_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 6.35,
+  "spiel_length": 4.32
+ },
+ "Ort_Olive_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 3.98,
+  "spiel_length": 2.707
+ },
+ "Ort_Olive_B": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 2.93,
+  "spiel_length": 1.992
+ },
+ "Ort_Agave_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 2.04,
+  "spiel_length": 1.39
+ },
+ "Ort_Feigenkaktus_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 2.06,
+  "spiel_length": 1.401
+ },
+ "Ort_Macchia_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 1.78,
+  "spiel_length": 1.214
+ },
+ "Ort_Trockengras_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 1.27,
+  "spiel_length": 0.862
+ },
+ "Ort_Lavendel_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 1.24,
+  "spiel_length": 0.842
+ },
+ "Ort_Fichte_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 6.64,
+  "spiel_length": 4.52
+ },
+ "Ort_Fichte_B": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 4.29,
+  "spiel_length": 2.92
+ },
+ "Ort_Birke_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 5.59,
+  "spiel_length": 3.801
+ },
+ "Ort_Heide_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 1.01,
+  "spiel_length": 0.687
+ },
+ "Ort_Strandhafer_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 1.23,
+  "spiel_length": 0.839
+ },
+ "Ort_Tundra_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 1.26,
+  "spiel_length": 0.856
+ },
+ "Ort_Flechtenstein_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 1.43,
+  "spiel_length": 0.974
+ },
+ "Ort_Akazie_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 5.63,
+  "spiel_length": 3.829
+ },
+ "Ort_Dornbusch_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 2.21,
+  "spiel_length": 1.506
+ },
+ "Ort_Mangrove_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 5.59,
+  "spiel_length": 3.805
+ },
+ "Ort_Mangrove_B": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 4.36,
+  "spiel_length": 2.967
+ },
+ "Ort_Pandanus_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 4.1,
+  "spiel_length": 2.789
+ },
+ "Ort_Hibiskus_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 1.89,
+  "spiel_length": 1.284
+ },
+ "Ort_Baumfarn_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 3.69,
+  "spiel_length": 2.512
+ },
+ "Ort_Dschungelbaum_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 7.29,
+  "spiel_length": 4.958
+ },
+ "Ort_Haus_Weiss_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 4.92,
+  "spiel_length": 3.35
+ },
+ "Ort_Haus_Weiss_B": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 5.25,
+  "spiel_length": 3.57
+ },
+ "Ort_Windmuehle_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 6.84,
+  "spiel_length": 4.656
+ },
+ "Ort_Leuchtturm_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 11.3,
+  "spiel_length": 7.69
+ },
+ "Ort_Huette_Rot_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 5.54,
+  "spiel_length": 3.77
+ },
+ "Ort_Stelzenhaus_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 7.33,
+  "spiel_length": 4.988
+ },
+ "Ort_Forschungshuette_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 7.09,
+  "spiel_length": 4.825
+ },
+ "Ort_Steinmann_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 2.09,
+  "spiel_length": 1.424
+ },
+ "Ort_Walbogen_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 4.72,
+  "spiel_length": 3.214
+ },
+ "Ort_Tempel_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 7.63,
+  "spiel_length": 5.193
+ },
+ "Ort_Saeule_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 3.69,
+  "spiel_length": 2.51
+ },
+ "Ort_Saeule_B": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 5.51,
+  "spiel_length": 3.746
+ },
+ "Ort_Amphore_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 1.54,
+  "spiel_length": 1.05
+ },
+ "Ort_Amphore_B": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 1.55,
+  "spiel_length": 1.054
+ },
+ "Ort_Statue_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 2.92,
+  "spiel_length": 1.988
+ },
+ "Ort_Trockenmauer_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 3.52,
+  "spiel_length": 2.396
+ },
+ "Ort_Fischgestell_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 4.56,
+  "spiel_length": 3.101
+ },
+ "Ort_Ruderboot_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 4.03,
+  "spiel_length": 2.741
+ },
+ "Ort_Wrack_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 10.75,
+  "spiel_length": 7.31
+ },
+ "Ort_Wrack_B": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 9.05,
+  "spiel_length": 6.156
+ },
+ "Ort_Steg_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 4.6,
+  "spiel_length": 3.13
+ },
+ "Ort_Eisberg_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 15.01,
+  "spiel_length": 10.214
+ },
+ "Ort_Eisberg_B": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 19.5,
+  "spiel_length": 13.265
+ },
+ "Ort_Eisberg_C": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 15.02,
+  "spiel_length": 10.22
+ },
+ "Ort_Eisscholle_A": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 5.56,
+  "spiel_length": 3.784
+ },
+ "Ort_Eisscholle_B": {
+  "quelle": "Generator modelle_land.py (Runde 36)",
+  "echt_m": 2.92,
+  "spiel_length": 1.987
  }
 }

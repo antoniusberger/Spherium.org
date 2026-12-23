@@ -3,281 +3,120 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPHERIUM — Die Erde als System erkunden</title>
-  <meta name="description" content="Synchronisierte 3D-Globen für Biodiversität, Schienennetze, Ozeane, Artennetze, Expedition Kora und 3D-Druck-Reliefs direkt im Browser." />
+  <style>html,body{background:#14171A;color:#E8E3DA;margin:0;}</style>
+  <title>SPHERIUM.ORG · Master Globe</title>
+  <meta name="description" content="Spherium.org — Planetarisches Laborinstrument: synchronisierter Echtzeit-Globus für Topografie, Biodiversität, Schienennetze, Ozeane und Biosphäre." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/spherium-core.css" />
+  <link rel="stylesheet" href="./master-globe.css" />
   <script src="./shared/spherium-state.js"></script>
+  <script src="./shared/spherium-bridge.js"></script>
+
+  <!-- Shared Engine Cache: exact same Three.js 0.168.0 ESM URL as bios/, ocean/ & relief/ -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+    }
+  }
+  </script>
 </head>
 <body>
-  <!-- Basis-Topografie im Hintergrund -->
-  <svg class="topo-bg topo-bg--base" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <g id="topo-paths" fill="none" stroke="currentColor" stroke-width="1">
-        <path d="M-80 180 C120 120, 260 280, 480 210 C700 140, 860 40, 1120 120 C1300 175, 1400 80, 1520 110" />
-        <path d="M-80 230 C150 170, 280 320, 510 250 C740 180, 890 85, 1140 165 C1320 220, 1410 130, 1520 160" />
-        <path d="M-80 285 C170 225, 310 365, 540 295 C770 225, 920 135, 1170 215 C1340 270, 1430 185, 1520 215" />
-        <path d="M-40 480 C180 430, 390 540, 680 470 C940 405, 1160 520, 1500 450" />
-        <path d="M-60 720 C160 650, 320 820, 580 760 C840 700, 1020 860, 1280 790 C1400 755, 1460 710, 1540 730" />
-        <path d="M-60 775 C180 710, 340 875, 610 815 C870 755, 1050 910, 1310 840 C1420 805, 1480 760, 1540 785" />
-        <path d="M-60 835 C200 770, 370 925, 640 870 C900 815, 1080 955, 1340 895 C1440 865, 1495 820, 1540 845" />
-        <ellipse cx="145" cy="120" rx="190" ry="110" />
-        <ellipse cx="145" cy="120" rx="135" ry="72" />
-        <ellipse cx="145" cy="120" rx="80" ry="38" />
-        <ellipse cx="1320" cy="840" rx="220" ry="130" />
-        <ellipse cx="1320" cy="840" rx="155" ry="86" />
-        <ellipse cx="1320" cy="840" rx="92" ry="48" />
-      </g>
-    </defs>
-    <use href="#topo-paths" />
-  </svg>
+  <!-- Full-viewport 3D Master Globe -->
+  <main id="masterStage" aria-label="Spherium Master Globe">
+    <canvas id="masterCanvas"></canvas>
 
-  <svg class="topo-bg topo-bg--lit" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <use href="#topo-paths" />
-  </svg>
+    <!-- Restrained 1px instrument frame ticks -->
+    <div class="mg-frame-ticks" aria-hidden="true">
+      <span class="mg-tick mg-tick--tl"></span>
+      <span class="mg-tick mg-tick--tr"></span>
+      <span class="mg-tick mg-tick--bl"></span>
+      <span class="mg-tick mg-tick--br"></span>
+    </div>
 
-  <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
-
-  <div id="cursor-fx" class="cursor-fx" aria-hidden="true">
-    <div class="cursor-ring"></div>
-    <div class="cursor-coords" id="cursor-coords">46.55° N · 9.85° E</div>
-  </div>
-
-  <div class="page-shell">
-    <!-- Topbar mit synchronisierter Koordinaten-Anzeige -->
-    <header class="topbar">
-      <a href="#top" class="brand" aria-label="Spherium Startseite">
-        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <circle cx="16" cy="16" r="12.5" stroke="currentColor" stroke-width="1.4" />
-          <ellipse cx="16" cy="16" rx="12.5" ry="5.2" stroke="currentColor" stroke-width="1.2" transform="rotate(-24 16 16)" />
-          <ellipse cx="16" cy="16" rx="5.4" ry="12.5" stroke="currentColor" stroke-width="1.2" opacity="0.65" />
-          <circle cx="24.2" cy="11.2" r="2.1" fill="#5EEAD4" />
-        </svg>
-        <span class="brand-name">SPHERIUM</span>
-      </a>
-
-      <!-- Live-Synchronisierte Start-Koordinaten im Header -->
-      <div class="header-coords-pill" id="headerCoordsPill" aria-live="polite">
-        <span class="hc-dot" aria-hidden="true"></span>
-        <span class="hc-coords" id="headerCoordsVal">46.55° N · 9.85° E</span>
-        <span class="hc-sep" aria-hidden="true">·</span>
-        <span class="hc-region" id="headerRegionVal">Alpen</span>
+    <!-- Optional Split-Globe 1px Hairline Comparison Overlay -->
+    <div class="mg-split-overlay" id="mgSplitOverlay" aria-hidden="true">
+      <div class="mg-split-selectors" role="group" aria-label="Split-Globe Ebenen">
+        <span class="mg-split-side-label" id="mgSplitLabelLeft">LINKS</span>
+        <select class="mg-split-select" id="mgSplitLeft" aria-label="Linke Ebene"></select>
+        <span class="mg-split-divider" aria-hidden="true"></span>
+        <select class="mg-split-select" id="mgSplitRight" aria-label="Rechte Ebene"></select>
+        <span class="mg-split-side-label" id="mgSplitLabelRight">RECHTS</span>
       </div>
-
-      <div class="topbar-actions">
-        <nav class="filter-bar" aria-label="Module filtern">
-          <button class="filter-pill is-active" type="button" data-filter="all" aria-pressed="true">
-            <span data-i18n="filterAll">Alle</span>
-            <span class="pill-count" data-count-for="all">6</span>
-          </button>
-          <button class="filter-pill" type="button" data-filter="bio" aria-pressed="false">
-            <span data-i18n="filterBio">Leben</span>
-            <span class="pill-count" data-count-for="bio">4</span>
-          </button>
-          <button class="filter-pill" type="button" data-filter="geo" aria-pressed="false">
-            <span data-i18n="filterGeo">Relief</span>
-            <span class="pill-count" data-count-for="geo">2</span>
-          </button>
-        </nav>
-
-        <a class="nav-meta-link" href="./quellen.html" data-i18n="sources">Quellen</a>
-        <div class="lang-switch" role="group" aria-label="Sprache wählen">
-          <button class="lang-btn is-active" type="button" data-lang="de" aria-pressed="true">DE</button>
-          <span class="lang-sep" aria-hidden="true">/</span>
-          <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
-        </div>
-      </div>
-    </header>
-
-    <!-- Hero -->
-    <section class="hero" id="top">
-      <div class="hero-kicker" data-i18n="heroKicker">SPHERIUM.ORG · SYNCHRONISIERTES GLOBUS- &amp; 3D-DRUCK-SYSTEM</div>
-      <h1 data-i18n="heroTitle">Die Erde als System erkunden.</h1>
-      <p data-i18n="heroSubtitle">Wähle einen Start-Ort, wechsle nahtlos zwischen wissenschaftlichen Globus-Linsen und exportiere jedes Land oder Gebiet direkt als 3D-Druck-Relief.</p>
-
-      <!-- Interaktive Start-Ort-Pillen unter dem Hero -->
-      <div class="start-loc-bar" role="group" aria-label="Start-Ort wählen">
-        <span class="start-loc-label" data-i18n="startLocLabel">START-ORT</span>
-        <div class="start-loc-pills" id="startLocPills">
-          <button type="button" class="loc-pill" data-loc="alps">Alpen</button>
-          <button type="button" class="loc-pill" data-loc="indonesia">Indonesien</button>
-          <button type="button" class="loc-pill" data-loc="madagascar">Madagaskar</button>
-          <button type="button" class="loc-pill" data-loc="japan">Japan</button>
-          <button type="button" class="loc-pill" data-loc="amazon">Amazonas</button>
-        </div>
-        <button type="button" class="loc-reset-btn" id="locResetBtn" title="Zurücksetzen" data-i18n="locReset">↺ Reset</button>
-      </div>
-    </section>
-
-    <!-- 3-Schritt-Systemzeile (Dieter-Rams-Präzision) -->
-    <div class="process-strip" aria-label="Systemablauf">
-      <div class="proc-step">
-        <span class="proc-num">01</span>
-        <span class="proc-txt" data-i18n="step1">Ort wählen</span>
-      </div>
-      <span class="proc-arrow" aria-hidden="true">→</span>
-      <div class="proc-step">
-        <span class="proc-num">02</span>
-        <span class="proc-txt" data-i18n="step2">Globus-Linse wechseln</span>
-      </div>
-      <span class="proc-arrow" aria-hidden="true">→</span>
-      <div class="proc-step">
-        <span class="proc-num">03</span>
-        <span class="proc-txt" data-i18n="step3">Als 3D-Relief exportieren</span>
+      <div class="mg-split-line" id="mgSplitLine"></div>
+      <div class="mg-split-handle" id="mgSplitHandle" role="slider" tabindex="0" aria-label="Split-Globe Trennlinie" aria-valuemin="8" aria-valuemax="92" aria-valuenow="50">
+        <span class="mg-split-grip" aria-hidden="true"></span>
+        <span class="mg-split-grip" aria-hidden="true"></span>
       </div>
     </div>
 
-    <!-- Einheitliches Globus-Bento-Grid (alle 6 aktiven Subdomains) -->
-    <main class="bento-grid" id="moduleGrid" data-active-filter="all">
-
-      <!-- 01. Duality (bios.spherium.org) -->
-      <a class="card card--third" href="./bios/" data-module-link="bios" data-category="bio" data-card="duality" data-coord="bios.spherium.org · Duality">
-        <div class="card-head">
-          <div class="card-title-group">
-            <div class="card-meta">
-              <span class="module-index">01</span>
-              <span class="accent-dot" style="background:#10B981"></span>
-              <span class="tag">bios.spherium.org</span>
-            </div>
-            <h2>Duality</h2>
-            <p class="card-desc" data-i18n="descDuality">Biodiversität vs. Gelände — Artenreichtum und Endemismus im Kontrast zum physischen Relief.</p>
+    <!-- Bottom Floating Dock: Active Module Capsule + Layer Morphing Pills -->
+    <section class="mg-dock" aria-label="Globus-Schichten und Instrumente">
+      <div class="mg-capsule" id="mgCapsule">
+        <div class="mg-capsule-meta">
+          <span class="mg-capsule-dot" id="mgCapsuleDot" aria-hidden="true"></span>
+          <span class="mg-capsule-code" id="mgCapsuleCode">SPH-06</span>
+          <span class="mg-capsule-sep" aria-hidden="true"></span>
+          <div class="mg-capsule-text">
+            <span class="mg-capsule-title" id="mgCapsuleTitle">Geo-Relief Studio</span>
+            <span class="mg-capsule-sub" id="mgCapsuleSub">3D-Druck-Studio · STL / 3MF &amp; Höhenreliefs</span>
           </div>
-          <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
         </div>
-        <div class="card-stage stage--globe">
-          <canvas id="canvas-duality" class="stage-canvas" data-globe-theme="duality" aria-hidden="true"></canvas>
-        </div>
-      </a>
-
-      <!-- 02. Rail (rail.spherium.org) -->
-      <a class="card card--third" href="./rail/" data-module-link="rail" data-category="geo" data-card="rail" data-coord="rail.spherium.org · Rail">
-        <div class="card-head">
-          <div class="card-title-group">
-            <div class="card-meta">
-              <span class="module-index">02</span>
-              <span class="accent-dot" style="background:#C84B31"></span>
-              <span class="tag">rail.spherium.org</span>
-            </div>
-            <h2>Rail</h2>
-            <p class="card-desc" data-i18n="descRail">Globales Schienennetz — A*-Routing, Länder-Fokus und 3D-Vektor-Prägung für den 3D-Druck.</p>
-          </div>
-          <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
-        </div>
-        <div class="card-stage stage--globe">
-          <canvas id="canvas-rail" class="stage-canvas" data-globe-theme="trainworld" aria-hidden="true"></canvas>
-        </div>
-      </a>
-
-      <!-- 03. Ocean (ocean.spherium.org) -->
-      <a class="card card--third" href="./ocean/" data-module-link="ocean" data-category="bio" data-card="ocean" data-coord="ocean.spherium.org · Ocean">
-        <div class="card-head">
-          <div class="card-title-group">
-            <div class="card-meta">
-              <span class="module-index">03</span>
-              <span class="accent-dot" style="background:#06B6D4"></span>
-              <span class="tag">ocean.spherium.org</span>
-            </div>
-            <h2>Ocean</h2>
-            <p class="card-desc" data-i18n="descOcean">Ozean-Belastungs-Atlas — Plastikwirbel, Strömungen, Schutz-Szenarien und Küstenzonen.</p>
-          </div>
-          <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
-        </div>
-        <div class="card-stage stage--globe">
-          <canvas id="canvas-ocean" class="stage-canvas" data-globe-theme="ocean" aria-hidden="true"></canvas>
-        </div>
-      </a>
-
-      <!-- 04. Nexus (nexus.spherium.org) -->
-      <a class="card card--third" href="./nexus/" data-module-link="nexus" data-category="bio" data-card="biosphere" data-coord="nexus.spherium.org · Nexus">
-        <div class="card-head">
-          <div class="card-title-group">
-            <div class="card-meta">
-              <span class="module-index">04</span>
-              <span class="accent-dot" style="background:#E87A54"></span>
-              <span class="tag">nexus.spherium.org</span>
-            </div>
-            <h2>Nexus</h2>
-            <p class="card-desc" data-i18n="descBio">400+ Arten &amp; Kaskaden — Nahrungsnetze, Schlüsselarten und interaktiver Lebensbaum.</p>
-          </div>
-          <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
-        </div>
-        <div class="card-stage stage--globe">
-          <canvas id="canvas-biosphere" class="stage-canvas" data-globe-theme="lebensbaum" aria-hidden="true"></canvas>
-        </div>
-      </a>
-
-      <!-- 05. Kora (kora.spherium.org — Expedition & Ozean-Simulation) -->
-      <a class="card card--third" href="./kora/" data-module-link="kora" data-category="bio" data-card="kora" data-coord="kora.spherium.org · Kora">
-        <div class="card-head">
-          <div class="card-title-group">
-            <div class="card-meta">
-              <span class="module-index">05</span>
-              <span class="accent-dot" style="background:#2DD4BF"></span>
-              <span class="tag">kora.spherium.org</span>
-            </div>
-            <h2>Kora</h2>
-            <p class="card-desc" data-i18n="descKora">Expedition &amp; Ozean-Simulation — 3D-Forschungsschiff, U-Boot, Riffe retten &amp; Inselwelten drucken.</p>
-          </div>
-          <span class="open-pill" data-i18n="playBtn">Spielen →</span>
-        </div>
-        <div class="card-stage stage--globe">
-          <canvas id="canvas-kora" class="stage-canvas" data-globe-theme="kora-game" aria-hidden="true"></canvas>
-          <span class="format-badge" data-i18n="badge3DGame">3D-EXPEDITION</span>
-        </div>
-      </a>
-
-      <!-- 06. Relief (relief.spherium.org — Zentraler 3D-Druck-Hub) -->
-      <a class="card card--third card--featured" href="./relief/" data-module-link="relief" data-category="geo" data-card="relief" data-coord="relief.spherium.org · Relief">
-        <div class="card-head">
-          <div class="card-title-group">
-            <div class="card-meta">
-              <span class="module-index">HUB</span>
-              <span class="accent-dot" style="background:#F3EFE6"></span>
-              <span class="tag">relief.spherium.org</span>
-            </div>
-            <h2>Relief</h2>
-            <p class="card-desc" data-i18n="descRelief">3D-Druck-Studio · STL / 3MF — Ländergrenzen, Datenraster, Vektoren &amp; Farbzonen direkt drucken.</p>
-          </div>
-          <span class="open-pill" data-i18n="openBtn">Öffnen →</span>
-        </div>
-        <div class="card-stage stage--globe">
-          <canvas id="canvas-relief" class="stage-canvas" data-globe-theme="relief" aria-hidden="true"></canvas>
-          <span class="format-badge">STL / 3MF</span>
-        </div>
-      </a>
-
-      <!-- Kommende Subdomain: Hydro (nicht klickbar) -->
-      <article class="card card--full card--coming-soon" data-category="coming-soon" aria-disabled="true">
-        <div class="soon-inline">
-          <div class="soon-left">
-            <span class="module-index">SOON</span>
-            <span class="accent-dot" style="background:#38BDF8"></span>
-            <strong class="soon-title">Hydro</strong>
-            <span class="tag">hydro.spherium.org</span>
-            <span class="soon-desc" data-i18n="descHydro">Wasserkreislauf &amp; Gezeiten</span>
-          </div>
-          <span class="soon-pill" data-i18n="soonBtn">Demnächst</span>
-        </div>
-      </article>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="footer">
-      <div class="footer-brand">
-        <span class="footer-dot" aria-hidden="true"></span>
-        <span>SPHERIUM · <span data-i18n="footerNote">Offene Daten, Kartografie &amp; planetare Ökologie</span></span>
+        <button type="button" class="mg-open-btn" id="mgOpenBtn">Instrument öffnen →</button>
       </div>
-      <nav class="footer-links" aria-label="Rechtliches und Quellen">
-        <a href="./quellen.html" data-i18n="sources">Quellen</a>
-        <a href="./impressum.html" data-i18n="imprint">Impressum</a>
-        <a href="./datenschutz.html" data-i18n="privacy">Datenschutz</a>
+
+      <nav class="mg-layer-bar" id="mgLayerBar" aria-label="Vorschau-Ebenen"></nav>
+    </section>
+
+    <!-- Single-line Subtle Monospace Telemetry Bar -->
+    <footer class="mg-telemetry" aria-label="Echtzeit-Telemetrie">
+      <div class="mg-tele-group">
+        <span class="mg-tele-item">
+          <span class="mg-tele-pulse" aria-hidden="true"></span>
+          <span class="mg-tele-val" id="mgTeleUtc">--:--:-- UTC</span>
+        </span>
+        <span class="mg-tele-sep" aria-hidden="true">/</span>
+        <span class="mg-tele-item">
+          <span class="mg-tele-key" data-mg-i18n="subsolar">SUBSOLAR</span>
+          <span class="mg-tele-val" id="mgTeleSubsolar">--</span>
+        </span>
+        <span class="mg-tele-sep mg-tele-hide-sm" aria-hidden="true">/</span>
+        <span class="mg-tele-item mg-tele-hide-sm">
+          <span class="mg-tele-key" data-mg-i18n="moon">MOND</span>
+          <span class="mg-tele-val" id="mgTeleMoon">--</span>
+        </span>
+        <span class="mg-tele-sep mg-tele-hide-sm" aria-hidden="true">/</span>
+        <span class="mg-tele-item mg-tele-hide-sm">
+          <span class="mg-tele-key" data-mg-i18n="cursor">PUNKT</span>
+          <span class="mg-tele-val" id="mgTeleCursor">KLICK = PUNKT SETZEN</span>
+        </span>
+        <span class="mg-tele-item mg-tele-hide-sm" id="mgTeleQuakeWrap" hidden>
+          <span class="mg-tele-sep" aria-hidden="true">/</span>
+          <span class="mg-tele-val mg-tele-quake" id="mgTeleQuake"></span>
+        </span>
+      </div>
+
+      <nav class="mg-tele-links" aria-label="Rechtliches und Quellen">
+        <a href="./quellen.html" data-mg-i18n="sources">Quellen</a>
+        <a href="./impressum.html" data-mg-i18n="imprint">Impressum</a>
+        <a href="./datenschutz.html" data-mg-i18n="privacy">Datenschutz</a>
       </nav>
     </footer>
+  </main>
+
+  <!-- Phase 3 · Seamless Shell (Zoom Camouflage Loader + Same-Origin Module Iframe) -->
+  <div class="sph-shell-overlay" id="sphShellOverlay" aria-hidden="true">
+    <div class="sph-shell-loader" id="sphShellLoader">
+      <div class="sph-shell-status" id="sphShellStatus">INITIALIZING MODULE</div>
+      <div class="sph-shell-coords" id="sphShellCoords">-- · SEAMLESS SHELL</div>
+      <div class="sph-shell-bar" aria-hidden="true"></div>
+    </div>
+    <div class="sph-shell-host" id="sphShellHost"></div>
   </div>
 
-  <script src="./app.js" defer></script>
+  <script type="module" src="./master-globe.js"></script>
 </body>
 </html>

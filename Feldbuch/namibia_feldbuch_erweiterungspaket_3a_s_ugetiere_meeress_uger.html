@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="day" data-photo-tone="archival">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Namibia Feldbuch — Erweiterungspaket 3A (Säugetiere &amp; Meeressäuger)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       1. TAKTILES 1970er/80er ANALOG-FELDBUCH DESIGN-SYSTEM (BAND 3A)
+       ========================================================================= */
+    :root {
+      --desk: #D8C9AE;           /* Gealterter Schreibtisch */
+      --page: #ECE2CE;           /* Büttenpapier-Blatt */
+      --card: #F5EEDF;           /* Karteikarte */
+      --card-alt: #EFE6D3;       /* Leicht vergilbte Variante */
+      --manila: #DECFA9;         /* Manila-Aktendeckel */
+      --ink: #231A14;            /* Eisengallus-Tinte */
+      --ink-soft: #4B3D32;       /* Verblasste Tinte */
+      --ink-muted: #736354;      /* Bleistift-Notiz */
+      --rule: rgba(35, 26, 20, 0.22);
+      --rule-strong: rgba(35, 26, 20, 0.45);
+
+      /* 4-Stufen-Phänologie & Stempel */
+      --terra: #9A3B22;          /* 3 = Hochsaison / Optimal */
+      --ochre: #B57A2E;          /* 2 = Regelmäßig */
+      --sage: #4B664E;           /* 1 = Selten */
+      --dim: #CFC3AC;            /* 0 = Nicht nachgewiesen / Sehr selten */
+      --slate: #2D4D5E;          /* Benguela-Atlantik */
+      --tape: rgba(232, 217, 174, 0.84);
+
+      --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --font-type: 'Special Elite', 'Courier New', Courier, monospace;
+      --font-hand: 'Caveat', 'Segoe Script', cursive;
+      --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+      --shadow-sheet:
+        0 1px 1px rgba(35, 26, 20, 0.14),
+        0 4px 12px rgba(35, 26, 20, 0.12),
+        0 12px 28px rgba(35, 26, 20, 0.09),
+        inset 0 0 36px rgba(154, 59, 34, 0.06);
+      --shadow-card:
+        0 1px 2px rgba(35, 26, 20, 0.18),
+        0 5px 12px rgba(35, 26, 20, 0.12),
+        inset 0 0 22px rgba(154, 59, 34, 0.07);
+      --shadow-btn: 0 2px 0 rgba(35, 26, 20, 0.45), 0 3px 6px rgba(35, 26, 20, 0.14);
+      --shadow-photo: 1px 3px 9px rgba(24, 15, 10, 0.32);
+      --ctrl-h: 38px;
+    }
+
+    /* DUNKELKAMMER-ROTLICHT-MODUS (#140C0A + gedämpftes Rot/Kupfer) */
+    [data-theme="night"] {
+      --desk: #140C0A;
+      --page: #1C120F;
+      --card: #241713;
+      --card-alt: #201410;
+      --manila: #2C1C16;
+      --ink: #E8C5B0;
+      --ink-soft: #C4977E;
+      --ink-muted: #946D58;
+      --rule: rgba(232, 197, 176, 0.18);
+      --rule-strong: rgba(232, 197, 176, 0.38);
+      --terra: #C95738;
+      --ochre: #C98B42;
+      --sage: #739476;
+      --dim: #382822;
+      --slate: #759CB0;
+      --tape: rgba(94, 52, 36, 0.72);
+      --shadow-sheet: 0 6px 24px rgba(0, 0, 0, 0.65), inset 0 0 32px rgba(201, 87, 56, 0.08);
+      --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(201, 87, 56, 0.06);
+      --shadow-btn: 0 2px 0 rgba(0, 0, 0, 0.8);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; background: var(--desk); color: var(--ink); -webkit-font-smoothing: antialiased; }
+    body {
+      margin: 0;
+      font-family: var(--font-ui);
+      font-size: 0.95rem;
+      line-height: 1.48;
+      color: var(--ink);
+      background-color: var(--desk);
+      background-image:
+        radial-gradient(ellipse at 10% 6%, rgba(154, 59, 34, 0.14) 0%, transparent 40%),
+        radial-gradient(ellipse at 92% 16%, rgba(181, 122, 46, 0.14) 0%, transparent 38%),
+        radial-gradient(ellipse at 86% 88%, rgba(154, 59, 34, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 50% 50%, transparent 56%, rgba(35, 26, 20, 0.16) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Papierfaser-Körnung & dezente Kaffeeringe */
+    .paper-grain {
+      position: fixed; inset: 0; pointer-events: none; z-index: 9998; opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    }
+    .ambient-stains { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .serif { font-family: var(--font-serif); }
+    .type { font-family: var(--font-type); }
+    .hand { font-family: var(--font-hand); }
+
+    /* =========================================================================
+       2. HEADER MIT 48x48px TUSCHE-SIEGEL ("BAND 3A") & EXPORT-STEUERUNG
+       ========================================================================= */
+    .ledger-header {
+      position: relative; z-index: 15;
+      background-color: var(--card);
+      border-bottom: 2px solid var(--ink);
+      box-shadow: 0 6px 16px rgba(35, 26, 20, 0.18);
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), 95% 100%, 88% calc(100% - 3px), 78% 100%, 66% calc(100% - 3px), 52% 100%, 38% calc(100% - 3px), 22% 100%, 9% calc(100% - 3px), 0 100%);
+    }
+    .header-inner {
+      max-width: 1360px; margin: 0 auto; padding: 0.95rem 1.25rem 1.15rem;
+      display: flex; flex-direction: column; gap: 0.85rem;
+    }
+    .header-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.9rem; flex-wrap: wrap;
+      padding-bottom: 0.8rem; border-bottom: 1.5px dashed var(--rule-strong);
+    }
+    .brand-group { display: flex; align-items: center; gap: 0.85rem; }
+    .seal-svg {
+      width: 48px; height: 48px; flex-shrink: 0; color: var(--terra);
+      filter: url(#grunge-stamp); transform: rotate(-4deg);
+    }
+    .brand-kicker {
+      font-family: var(--font-type); font-size: 0.68rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--terra);
+    }
+    .brand-title {
+      font-family: var(--font-serif); font-size: clamp(1.2rem, 2.2vw, 1.75rem);
+      font-weight: 700; margin: 0.05rem 0 0; line-height: 1.15;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 0.48rem; flex-wrap: wrap; }
+    .counter-pill {
+      height: var(--ctrl-h); display: inline-flex; align-items: center; gap: 0.4rem; padding: 0 0.72rem;
+      background: var(--page); border: 1.5px solid var(--rule-strong);
+      font-family: var(--font-type); font-size: 0.74rem;
+    }
+    .counter-pill strong { color: var(--terra); font-size: 0.86rem; }
+
+    /* Geprägte Karton-Buttons (38px Höhe, gestrichelte Innennaht, :active Druckgefühl) */
+    .btn {
+      appearance: none; height: var(--ctrl-h); padding: 0 0.85rem;
+      background: var(--card); color: var(--ink);
+      border: 1.5px solid var(--ink); outline: 1px dashed var(--rule); outline-offset: -4px;
+      font-family: var(--font-type); font-size: 0.75rem; letter-spacing: 0.03em;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.42rem;
+      box-shadow: var(--shadow-btn); transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .btn:hover { background: var(--card-alt); }
+    .btn:active { transform: translateY(2px); box-shadow: 0 0 0 rgba(35, 26, 20, 0.45); }
+    .btn-terra { background: var(--terra); border-color: var(--terra); outline-color: rgba(245, 238, 223, 0.35); color: #FAF4E8; }
+    .btn-terra:hover { filter: brightness(0.92); background: var(--terra); }
+    .btn-darkroom.active { background: var(--terra); border-color: var(--terra); color: #140C0A; }
+
+    .seg-group {
+      display: inline-flex; height: var(--ctrl-h); border: 1.5px solid var(--ink);
+      background: var(--card); box-shadow: var(--shadow-btn);
+    }
+    .seg-btn {
+      appearance: none; border: none; background: transparent; padding: 0 0.65rem;
+      font-family: var(--font-type); font-size: 0.72rem; color: var(--ink-soft); cursor: pointer;
+    }
+    .seg-btn.active { background: var(--ink); color: var(--card); }
+
+    .export-row { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+
+    /* =========================================================================
+       3. HAUPTBEREICH, MANILA-INFOKASTEN & FILTERLEISTE
+       ========================================================================= */
+    .main-wrap { position: relative; z-index: 5; max-width: 1360px; margin: 0 auto; padding: 1.2rem 1.25rem 3.5rem; }
+
+    .manila-box {
+      background: var(--manila); border: 1.5px solid var(--rule-strong);
+      box-shadow: var(--shadow-card); padding: 0.85rem 1.1rem; margin-bottom: 1.15rem;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+    }
+    .manila-steps { display: flex; flex-wrap: wrap; gap: 0.8rem 1.4rem; align-items: center; font-size: 0.9rem; }
+    .step-badge {
+      display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+      background: var(--ink); color: var(--card); font-family: var(--font-type); font-size: 0.72rem; margin-right: 0.35rem;
+    }
+
+    .paper-sheet {
+      background: var(--page); border: 1.5px solid var(--rule-strong);
+      box-shadow: var(--shadow-sheet); padding: 1rem 1.15rem; margin-bottom: 1.15rem;
+    }
+
+    .filter-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .filter-pills { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .filter-pill {
+      appearance: none; height: var(--ctrl-h); padding: 0 0.85rem;
+      background: var(--card); border: 1.5px solid var(--rule-strong);
+      font-family: var(--font-type); font-size: 0.74rem; color: var(--ink-soft); cursor: pointer;
+      box-shadow: 0 1px 0 rgba(35, 26, 20, 0.25);
+    }
+    .filter-pill:hover { border-color: var(--ink); color: var(--ink); }
+    .filter-pill.active { background: var(--ink); border-color: var(--ink); color: var(--card); }
+
+    .search-wrap { position: relative; flex: 1; min-width: 220px; max-width: 380px; }
+    .search-wrap svg {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      width: 15px; height: 15px; color: var(--ink-muted); pointer-events: none;
+    }
+    .search-input {
+      width: 100%; height: var(--ctrl-h); padding: 0 0.7rem 0 2.1rem;
+      background: var(--card); border: 1.5px solid var(--rule-strong); color: var(--ink);
+      font-family: var(--font-ui); font-size: 0.9rem;
+      box-shadow: inset 0 1px 3px rgba(35, 26, 20, 0.08);
+    }
+    .search-input:focus { outline: none; border-color: var(--ink); }
+
+    /* 4-Stufen-Farblegende */
+    .pheno-legend {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem;
+      margin-top: 0.8rem; padding-top: 0.75rem; border-top: 1px dashed var(--rule-strong);
+      font-size: 0.8rem; color: var(--ink-soft);
+    }
+    .pl-items { display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: center; }
+    .pl-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .swatch { width: 15px; height: 11px; border: 1px solid var(--ink); display: inline-block; }
+    .sw-3 { background: var(--terra); }
+    .sw-2 { background: var(--ochre); }
+    .sw-1 { background: var(--sage); }
+    .sw-0 { background: var(--dim); }
+
+    /* =========================================================================
+       4. KARTEIKARTEN-GRID & AUFGEKLEBTE ANALOG-FOTOS
+       ========================================================================= */
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 1.25rem;
+    }
+    .folio-card {
+      position: relative; background: var(--card); border: 1.5px solid var(--rule-strong);
+      box-shadow: var(--shadow-card); padding: 1rem; display: flex; flex-direction: column; gap: 0.55rem;
+      cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .folio-card:hover { border-color: var(--ink); transform: translateY(-2px); }
+    .folio-card.wear-0 { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+    .folio-card.wear-1 { background: var(--card-alt); clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; }
+    .cat-code { font-family: var(--font-type); font-size: 0.68rem; color: var(--ink-muted); letter-spacing: 0.05em; }
+    .badge-row { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+    .badge {
+      font-family: var(--font-type); font-size: 0.58rem; text-transform: uppercase;
+      padding: 0.1rem 0.36rem; border: 1px solid var(--rule-strong); background: var(--page); color: var(--ink-soft);
+    }
+    .badge.marine { border-color: var(--slate); color: var(--slate); }
+    .badge.iucn { border-color: var(--terra); color: var(--terra); }
+
+    /* Fotoabzug mit wechselndem Kreppband / schwarzen Fotoecken */
+    .photo-stage { padding: 8px 4px 4px; position: relative; }
+    .photo-print {
+      position: relative; background: #FAF6EE; border: 1px solid rgba(35, 26, 20, 0.38);
+      padding: 6px 6px 26px; box-shadow: var(--shadow-photo);
+      transform: rotate(var(--tilt, -0.7deg)); transition: transform 0.2s ease;
+    }
+    [data-theme="night"] .photo-print { background: #2D1E18; border-color: var(--rule-strong); }
+    .folio-card:hover .photo-print { transform: rotate(0deg); }
+
+    .mount-tape::before, .mount-tape::after {
+      content: ""; position: absolute; top: -9px; width: 42px; height: 15px;
+      background: var(--tape); border: 1px solid rgba(110, 88, 52, 0.35);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16); z-index: 6; pointer-events: none;
+      clip-path: polygon(0 15%, 6% 0, 94% 0, 100% 18%, 97% 85%, 100% 100%, 4% 96%, 0 80%);
+    }
+    .mount-tape::before { left: 10px; transform: rotate(-10deg); }
+    .mount-tape::after  { right: 10px; transform: rotate(8deg); }
+
+    .p-corner { position: absolute; width: 15px; height: 15px; background: #231E1B; z-index: 6; pointer-events: none; }
+    .p-corner.tl { top: 1px; left: 1px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+    .p-corner.tr { top: 1px; right: 1px; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+    .p-corner.bl { bottom: 20px; left: 1px; clip-path: polygon(0 0, 0 100%, 100% 100%); }
+    .p-corner.br { bottom: 20px; right: 1px; clip-path: polygon(100% 0, 0 100%, 100% 100%); }
+
+    .print-window { position: relative; aspect-ratio: 4 / 3; width: 100%; overflow: hidden; background: #2B231D; }
+    .print-window::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 20px rgba(20, 12, 6, 0.45); }
+    .photo-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.25s ease; }
+    [data-photo-tone="archival"] .photo-img { filter: sepia(0.50) contrast(1.10) brightness(0.94) saturate(0.65); }
+    [data-theme="night"] .photo-img { filter: sepia(0.85) hue-rotate(-45deg) brightness(0.68) contrast(1.15) !important; }
+
+    .photo-fallback {
+      width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0.75rem; text-align: center; color: #D2C4AA; background: #2B231D;
+    }
+    .photo-fallback svg { width: 28px; height: 28px; opacity: 0.72; margin-bottom: 0.3rem; }
+
+    .print-caption {
+      display: flex; justify-content: space-between; align-items: baseline; padding-top: 5px;
+      font-family: var(--font-hand); font-size: 1.08rem; color: var(--ink-soft); line-height: 1;
+    }
+
+    .sp-name { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 700; margin: 0; line-height: 1.18; }
+    .sp-sci { font-family: var(--font-serif); font-style: italic; font-size: 0.88rem; color: var(--ink-soft); margin: 0.05rem 0 0; }
+    .sp-desc { font-size: 0.84rem; color: var(--ink-soft); margin: 0; line-height: 1.42; flex-grow: 1; }
+
+    .reg-tags { display: flex; flex-wrap: wrap; gap: 0.24rem; }
+    .reg-tag {
+      font-family: var(--font-type); font-size: 0.58rem; color: var(--ink-soft);
+      background: var(--page); border: 1px solid var(--rule); padding: 0.08rem 0.32rem; text-transform: uppercase;
+    }
+
+    .pheno-bar { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; font-family: var(--font-type); font-size: 0.56rem; text-align: center; }
+    .p-cell { padding: 2px 0; border: 1px solid rgba(35, 26, 20, 0.16); }
+    .p-cell.v3 { background: var(--terra); color: #FAF4E8; }
+    .p-cell.v2 { background: var(--ochre); color: #FAF4E8; }
+    .p-cell.v1 { background: var(--sage); color: #FAF4E8; }
+    .p-cell.v0 { background: var(--dim); color: var(--ink-muted); }
+
+    /* =========================================================================
+       5. JSON-ROHDATEN-INSPEKTOR & DETAIL-MODAL
+       ========================================================================= */
+    .inspector-box {
+      margin-top: 1.5rem; background: var(--page); border: 1.5px solid var(--rule-strong);
+      box-shadow: var(--shadow-sheet);
+    }
+    .inspector-summary {
+      padding: 0.85rem 1.1rem; cursor: pointer; font-family: var(--font-type); font-size: 0.8rem;
+      display: flex; justify-content: space-between; align-items: center; list-style: none;
+      background: var(--manila); border-bottom: 1px dashed var(--rule-strong);
+    }
+    .inspector-summary::-webkit-details-marker { display: none; }
+    .json-pre {
+      margin: 0; padding: 1rem; max-height: 360px; overflow: auto;
+      font-family: 'Courier New', Courier, monospace; font-size: 0.76rem; line-height: 1.42;
+      background: var(--card); color: var(--ink);
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(20, 12, 10, 0.68); backdrop-filter: blur(2px);
+      z-index: 1000; display: none; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto;
+      background: var(--page); border: 2px solid var(--ink); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    }
+    .modal-head {
+      position: sticky; top: 0; background: var(--manila); border-bottom: 1.5px solid var(--ink);
+      padding: 0.9rem 1.15rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; z-index: 5;
+    }
+    .modal-body { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.9rem; }
+    .modal-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1rem; align-items: start; }
+    .info-slip { background: var(--card); border: 1px solid var(--rule-strong); padding: 0.75rem 0.9rem; }
+    .lbl-sm { display: block; font-family: var(--font-type); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); margin-bottom: 0.22rem; }
+
+    .toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--ink); color: var(--card);
+      font-family: var(--font-type); font-size: 0.76rem; padding: 0.62rem 1rem; z-index: 2500;
+      opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 768px) {
+      .cards-grid, .modal-grid { grid-template-columns: 1fr; }
+      .search-wrap { max-width: 100%; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <!-- SVG-STEMPEL-FILTER -->
+  <svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+    <defs>
+      <filter id="grunge-stamp" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.085" numOctaves="3" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.1" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div class="ambient-stains" aria-hidden="true">
+    <svg viewBox="0 0 180 180" style="position:absolute;top:110px;right:2%;width:150px;height:150px;opacity:0.10;color:var(--terra);">
+      <circle cx="90" cy="90" r="68" fill="none" stroke="currentColor" stroke-width="4.5" stroke-dasharray="135 12 82 9 112 14"/>
+    </svg>
+  </div>
+
+  <!-- =======================================================================
+       HEADER: 48x48px TUSCHE-SIEGEL, ZÄHLER, DE/EN, ROTLICHT & JSON-EXPORT
+       ======================================================================= -->
+  <header class="ledger-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-group">
+          <svg class="seal-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="32" cy="32" r="29" stroke-width="1.8" stroke-dasharray="16 2 22 2"/>
+            <circle cx="32" cy="32" r="23" stroke-width="1.05"/>
+            <path d="M22,19 L36,19 L46,17 L47,19.5 L38,21 L37,45 L30,46 L26,38 L24,28 Z" fill="currentColor" fill-opacity="0.14" stroke-width="1.35"/>
+            <text x="32" y="15" text-anchor="middle" font-family="Special Elite, monospace" font-size="6.4" fill="currentColor" stroke="none">BAND 3A</text>
+            <text x="32" y="54" text-anchor="middle" font-family="Special Elite, monospace" font-size="5.4" fill="currentColor" stroke="none">NAMIBIA</text>
+          </svg>
+          <div>
+            <div class="brand-kicker" data-i18n="kicker">NAMIBIA_PACK_V4 · OFFLINE-ERWEITERUNGSPAKET</div>
+            <h1 class="brand-title" data-i18n="appTitle">Namibia Feldbuch — Erweiterungspaket 3A (Säugetiere &amp; Meeressäuger)</h1>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="counter-pill"><span data-i18n="lblCount">Bestand:</span> <strong>28</strong> <span data-i18n="lblSpecies">Arten</span></div>
+          <button type="button" class="btn btn-darkroom" id="nightBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span data-i18n="btnDarkroom">Dunkelkammer</span>
+          </button>
+          <div class="seg-group" role="group" aria-label="Language">
+            <button type="button" class="seg-btn active" data-lang="de">DE</button>
+            <button type="button" class="seg-btn" data-lang="en">EN</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="export-row">
+        <button type="button" class="btn btn-terra" id="downloadJsonBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="btnDownload">JSON-Paket herunterladen (namibia_paket_3a_saeugetiere.json)</span>
+        </button>
+        <button type="button" class="btn" id="copyJsonBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-i18n="btnCopy">JSON kopieren</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- MANILA-AKTENDECKEL 2-SCHRITT-ANLEITUNG -->
+    <section class="manila-box" aria-label="Importanleitung">
+      <div class="manila-steps">
+        <span><span class="step-badge">1</span><span data-i18n="step1">JSON-Paket oben herunterladen (<code>namibia_paket_3a_saeugetiere.json</code>)</span></span>
+        <span><span class="step-badge">2</span><span data-i18n="step2">In <code>namibia_feldbuch_schritt2.html</code> unter <strong>Foto-Labor &amp; Export → + Arten-Pack (.json)</strong> importieren</span></span>
+      </div>
+      <span class="type" style="font-size:0.7rem;color:var(--terra);">SCHEMA: NAMIBIA_PACK_V4</span>
+    </section>
+
+    <!-- FILTERLEISTE & 4-STUFEN-PHÄNOLOGIE-LEGENDE -->
+    <section class="paper-sheet">
+      <div class="filter-bar">
+        <div class="filter-pills" id="catPills">
+          <button type="button" class="filter-pill active" data-cat="all" data-i18n="fAll">Alle (28)</button>
+          <button type="button" class="filter-pill" data-cat="mammals" data-i18n="fMam">Landsäugetiere (23)</button>
+          <button type="button" class="filter-pill" data-cat="marine" data-i18n="fMar">Meeressäuger (5)</button>
+        </div>
+
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="searchInput" class="search-input" placeholder="Suche nach Art, Taxon, Region...">
+        </div>
+
+        <div class="seg-group" role="group" aria-label="Photo look">
+          <button type="button" class="seg-btn active" data-tone="archival" data-i18n="toneArc">Archiv</button>
+          <button type="button" class="seg-btn" data-tone="natural" data-i18n="toneNat">Natur</button>
+        </div>
+      </div>
+
+      <div class="pheno-legend">
+        <div class="pl-items">
+          <span class="type" style="font-size:0.7rem;" data-i18n="legTitle">12-MONATS-PHÄNOLOGIE (J–D):</span>
+          <span class="pl-item"><span class="swatch sw-3"></span><span data-i18n="leg3">3 = Hochsaison / Optimal</span></span>
+          <span class="pl-item"><span class="swatch sw-2"></span><span data-i18n="leg2">2 = Regelmäßig</span></span>
+          <span class="pl-item"><span class="swatch sw-1"></span><span data-i18n="leg1">1 = Selten</span></span>
+          <span class="pl-item"><span class="swatch sw-0"></span><span data-i18n="leg0">0 = Nicht nachgewiesen / Sehr selten</span></span>
+        </div>
+        <span class="type" id="shownCount" style="font-size:0.72rem;">28 / 28</span>
+      </div>
+    </section>
+
+    <!-- KARTEIKARTEN-GRID -->
+    <section class="cards-grid" id="cardsGrid"></section>
+
+    <!-- AUFKLAPPBARER JSON-ROHDATEN-INSPEKTOR -->
+    <details class="inspector-box" id="jsonInspector">
+      <summary class="inspector-summary">
+        <span data-i18n="inspectorTitle">JSON-Rohdaten-Inspektor (NAMIBIA_PACK_V4 · 28 Einträge)</span>
+        <span class="type" style="font-size:0.7rem;color:var(--terra);" data-i18n="inspectorHint">Klicken zum Aufklappen</span>
+      </summary>
+      <pre class="json-pre" id="jsonPre"></pre>
+    </details>
+  </main>
+
+  <!-- DETAIL-MODAL -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="cat-code" id="mCode">NAM-MAM-101</span>
+          <h2 class="sp-name" id="mName" style="font-size:1.45rem;">Art</h2>
+          <p class="sp-sci" id="mSci">Taxon</p>
+        </div>
+        <button type="button" class="btn" id="closeModalBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span data-i18n="btnClose">Schließen</span>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function() {
+    'use strict';
+
+    /* =========================================================================
+       1. I18N (DE / EN)
+       ========================================================================= */
+    const I18N = {
+      de: {
+        kicker:'NAMIBIA_PACK_V4 · OFFLINE-ERWEITERUNGSPAKET',
+        appTitle:'Namibia Feldbuch — Erweiterungspaket 3A (Säugetiere & Meeressäuger)',
+        lblCount:'Bestand:', lblSpecies:'Arten', btnDarkroom:'Dunkelkammer',
+        btnDownload:'JSON-Paket herunterladen (namibia_paket_3a_saeugetiere.json)',
+        btnCopy:'JSON kopieren',
+        step1:'JSON-Paket oben herunterladen (namibia_paket_3a_saeugetiere.json)',
+        step2:'In namibia_feldbuch_schritt2.html unter Foto-Labor & Export → + Arten-Pack (.json) importieren',
+        fAll:'Alle (28)', fMam:'Landsäugetiere (23)', fMar:'Meeressäuger (5)',
+        searchPh:'Suche nach Art, Taxon, Region...',
+        toneArc:'Archiv', toneNat:'Natur',
+        legTitle:'12-MONATS-PHÄNOLOGIE (J–D):',
+        leg3:'3 = Hochsaison / Optimal', leg2:'2 = Regelmäßig', leg1:'1 = Selten', leg0:'0 = Nicht nachgewiesen / Sehr selten',
+        inspectorTitle:'JSON-Rohdaten-Inspektor (NAMIBIA_PACK_V4 · 28 Einträge)',
+        inspectorHint:'Klicken zum Aufklappen', btnClose:'Schließen',
+        catMam:'Landsäugetier', catMar:'Meeressäuger',
+        mDesc:'Bestimmungsmerkmale', mTip:'Feld- & Fototipp', mHab:'Habitat & IUCN-Status', mReg:'Verbreitung (Regionen)',
+        monthsS:['J','F','M','A','M','J','J','A','S','O','N','D']
+      },
+      en: {
+        kicker:'NAMIBIA_PACK_V4 · OFFLINE EXTENSION PACK',
+        appTitle:'Namibia Field Journal — Extension Pack 3A (Mammals & Marine)',
+        lblCount:'Catalog:', lblSpecies:'Species', btnDarkroom:'Darkroom',
+        btnDownload:'Download JSON Pack (namibia_paket_3a_saeugetiere.json)',
+        btnCopy:'Copy JSON',
+        step1:'Download the JSON pack above (namibia_paket_3a_saeugetiere.json)',
+        step2:'Import inside namibia_feldbuch_schritt2.html under Photo Lab & Export → + Species Pack (.json)',
+        fAll:'All (28)', fMam:'Land Mammals (23)', fMar:'Marine Mammals (5)',
+        searchPh:'Search species, Latin taxon, region...',
+        toneArc:'Archival', toneNat:'Natural',
+        legTitle:'12-MONTH PHENOLOGY (J–D):',
+        leg3:'3 = Peak / Optimal', leg2:'2 = Regular', leg1:'1 = Rare', leg0:'0 = Absent / Very rare',
+        inspectorTitle:'JSON Raw Data Inspector (NAMIBIA_PACK_V4 · 28 Entries)',
+        inspectorHint:'Click to expand', btnClose:'Close',
+        catMam:'Land Mammal', catMar:'Marine Mammal',
+        mDesc:'Diagnostic Field Marks', mTip:'Field & Photo Tip', mHab:'Habitat & IUCN Status', mReg:'Distribution (Regions)',
+        monthsS:['J','F','M','A','M','J','J','A','S','O','N','D']
+      }
+    };
+
+    /* =========================================================================
+       2. EXAKT 28 VOLLSTÄNDIGE, BIOLOGISCH PRÄZISE EINTRÄGE (23 MAM + 5 MAR)
+       ========================================================================= */
+    const ENTRIES = [
+      { id:'NAM-MAM-101', cat:'mammals', de:'Großer Kudu', en:'Greater Kudu', sci:'Tragelaphus strepsiceros', wiki:'Greater_kudu', wikiDe:'Großer_Kudu', regions:['etosha','waterberg','damaraland','kalahari','caprivi'], months:[2,2,2,2,3,3,3,3,3,3,2,2], habitatDe:'Dornbuschsavanne, Mopane-Buschland & felsige Hänge', habitatEn:'Thornbush savanna, mopane woodland & rocky hillsides', status:'LC', descDe:'Große graubraune Antilope mit 6–10 feinen weißen Flankenstreifen, großen runden Ohren und bis 1,4 m langen Spiralhörnern (2,5 Windungen, nur Bullen).', descEn:'Tall grey-brown antelope with 6–10 vertical white flank stripes, large rounded ears, and 2.5-turn corkscrew horns up to 1.4 m (bulls only).', tipDe:'Frühmorgens und vor Sonnenuntergang an Buschrändern und Wasserlöchern; sehr vorsichtig an Pisten — Kudus springen aus dem Stand über 2 m hohe Zäune.', tipEn:'Scan woodland edges at dawn and dusk; drive cautiously along bush tracks as kudus clear 2 m fences from a standstill.', uv:false },
+      { id:'NAM-MAM-102', cat:'mammals', de:'Elenantilope', en:'Common Eland', sci:'Taurotragus oryx', wiki:'Common_eland', wikiDe:'Elenantilope', regions:['etosha','waterberg','kalahari','caprivi'], months:[2,2,2,2,2,3,3,3,3,3,2,2], habitatDe:'Offene Savannen, Trockenwälder & Waterberg-Plateau', habitatEn:'Open savannas, dry woodlands & Waterberg Plateau', status:'LC', descDe:'Schwerste Antilope Afrikas (Bullen bis 900 kg) mit rinderartiger Gestalt, großer Halswamme und eng korkenzieherartig gedrehten, geraden Hörnern bei beiden Geschlechtern.', descEn:'Africa\'s heaviest antelope (bulls to 900 kg) with ox-like build, prominent hanging dewlap, and tightly spiraled straight horns in both sexes.', tipDe:'Besonders im östlichen Etosha (Namutoni) und am Waterberg; im warmen Spätnachmittagslicht kommen die feinen Flankenstreifen gut heraus.', tipEn:'Most reliable in eastern Etosha (Namutoni) and Waterberg; warm late-afternoon light highlights their faint vertical stripes.', uv:false },
+      { id:'NAM-MAM-103', cat:'mammals', de:'Streifengnu', en:'Blue Wildebeest', sci:'Connochaetes taurinus', wiki:'Blue_wildebeest', wikiDe:'Streifengnu', regions:['etosha','kalahari','caprivi'], months:[2,2,2,2,3,3,3,3,3,3,2,2], habitatDe:'Kurzgras-Ebenen & Salzpfannenränder', habitatEn:'Short-grass plains & saline pan margins', status:'LC', descDe:'Kräftige Vorderhand, abfallender Rücken, schwarzer Kehlbart und ausladende Lenkerhörner; silbergraues Fell mit dunklen Vertikalstreifen.', descEn:'Heavy forequarters, sloping back, dark beard, and outward handlebar horns; silvery-slate coat with dark vertical brindling.', tipDe:'In Etosha oft in gemischten Herden mit Steppenzebras rund um Okaukuejo; Staubwolken beim Abzug vom Wasserloch im Gegenlicht fotografieren.', tipEn:'Often forms mixed herds with plains zebras around Okaukuejo; backlit dust clouds when leaving waterholes make dramatic frames.', uv:false },
+      { id:'NAM-MAM-104', cat:'mammals', de:'Kuhantilope', en:'Red Hartebeest', sci:'Alcelaphus buselaphus caama', wiki:'Red_hartebeest', wikiDe:'Südliche_Kuhantilope', regions:['etosha','kalahari','waterberg'], months:[2,2,2,2,3,3,3,3,3,3,2,2], habitatDe:'Offene Dornbuschsavanne & Kalahari-Grasland', habitatEn:'Open thornbush savanna & Kalahari grassland', status:'LC', descDe:'Langes schmales Gesicht mit dunkler Blesse, steil abfallender Rücken und herzförmig geknickte Hörner auf einem hohen Stirnsockel.', descEn:'Elongated narrow face with dark blaze, steeply sloping rump, and sharply kinked heart-shaped horns atop a tall bony pedicle.', tipDe:'Steht oft regungslos auf Termitenhügeln als Wachposten; eine der schnellsten Antilopen im offenen Grasland.', tipEn:'Frequently stands sentinel atop termite mounds; one of Africa\'s fastest sustained runners across open plains.', uv:false },
+      { id:'NAM-MAM-105', cat:'mammals', de:'Schwarznasenimpala', en:'Black-faced Impala', sci:'Aepyceros melampus petersi', wiki:'Black-faced_impala', wikiDe:'Schwarznasenimpala', regions:['etosha','kaokoland','damaraland'], months:[2,2,2,2,3,3,3,3,3,3,2,2], habitatDe:'Mopane-Buschland & Flussränder Nord-Namibias', habitatEn:'Mopane woodland & riverine thickets of northern Namibia', status:'VU', descDe:'Endemische Unterart Nordwest-Namibias: eleganter Körperbau, leierförmige Hörner (nur Männchen) und markanter senkrechter schwarzer Nasenstreifen.', descEn:'Endemic northwestern Namibian subspecies: graceful build, lyre-shaped horns (males only), and bold vertical black facial blaze.', tipDe:'Zuverlässig im westlichen Etosha (Dolomite, Olifantsrus) und um Halali; Porträt-Aufnahmen von vorn zeigen den schwarzen Nasenstreifen am besten.', tipEn:'Reliable in western Etosha (Dolomite, Olifantsrus) and Halali; frontal portraits best showcase the diagnostic black nose stripe.', uv:false },
+      { id:'NAM-MAM-106', cat:'mammals', de:'Kirk-Dikdik', en:'Kirk\'s Dik-dik', sci:'Madoqua kirkii', wiki:'Kirk%27s_dik-dik', wikiDe:'Kirk-Dikdik', regions:['etosha','waterberg','damaraland','kaokoland'], months:[2,2,2,3,3,3,3,3,3,3,2,2], habitatDe:'Dichtes Kalkstein-Unterholz & Buschdickicht', habitatEn:'Dense limestone thicket & dry bush undergrowth', status:'LC', descDe:'Winzige Zwergantilope (35 cm Schulterhöhe) mit beweglicher Rüsselnase, rötlichem Stirnschopf und weißem Augenring; winzige Spießhörner nur bei Männchen.', descEn:'Tiny 35 cm dwarf antelope with flexible elongated proboscis snout, rufous crown tuft, and white eye-ring; tiny spike horns in males only.', tipDe:'Lebt streng monogam; direkt am Halali-Hügel und am Waterberg im Schatten der Büsche mit 200–300 mm Tele aus tiefer Perspektive fotografieren.', tipEn:'Strictly monogamous; spot in shaded thickets at Halali hill and Waterberg using a 200–300 mm lens from a low angle.', uv:false },
+      { id:'NAM-MAM-107', cat:'mammals', de:'Klippspringer', en:'Klipspringer', sci:'Oreotragus oreotragus', wiki:'Klipspringer', wikiDe:'Klippspringer', regions:['spitzkoppe','damaraland','namib','kaokoland','waterberg'], months:[2,2,2,3,3,3,3,3,3,3,2,2], habitatDe:'Granit-Inselberge, Schluchten & Felsplateaus', habitatEn:'Granite inselbergs, canyons & rocky escarpments', status:'LC', descDe:'Kompakte Felsantilope mit grobem, oliv-gesprenkeltem Hohlhaar-Fell; balanciert trittsicher direkt auf den stumpfen Spitzen ihrer vertikalen Hufe.', descEn:'Compact rock antelope with coarse olive-speckled hollow hair; balances squarely on the blunt vertical tips of its rubbery hooves.', tipDe:'Frühmorgens regungslos als Silhouette auf exponierten Granitblöcken an der Spitzkoppe und im Kuiseb Canyon.', tipEn:'Often stands motionless at sunrise silhouetted atop granite boulders at Spitzkoppe and Kuiseb Canyon.', uv:false },
+      { id:'NAM-MAM-108', cat:'mammals', de:'Steinböckchen', en:'Steenbok', sci:'Raphicerus campestris', wiki:'Steenbok', wikiDe:'Steinböckchen', regions:['etosha','kalahari','namib','damaraland','waterberg'], months:[2,2,2,2,3,3,3,3,3,3,2,2], habitatDe:'Offenes Grasland & lichte Dornsavanne', habitatEn:'Open grasslands & light thorn savanna', status:'LC', descDe:'Zierliche, rotbraune Kleinantilope mit reinweißem Bauch, riesigen blattförmigen Ohren und kurzen, senkrechten Nadelhörnern (Männchen).', descEn:'Slender rufous-fawn small antelope with pure white belly, huge leaf-shaped ears, and short vertical needle horns (males).', tipDe:'Meist einzeln unterwegs; drückt sich bei Gefahr flach ins Gras und friert ein — ideal für ruhige Nahaufnahmen aus dem stehenden Fahrzeug.', tipEn:'Usually solitary; freezes low in dry grass when approached, allowing steady portraits from a parked vehicle.', uv:false },
+      { id:'NAM-MAM-109', cat:'mammals', de:'Hartmann-Bergzebra', en:'Hartmann\'s Mountain Zebra', sci:'Equus zebra hartmannae', wiki:'Hartmann%27s_mountain_zebra', wikiDe:'Hartmann-Bergzebra', regions:['damaraland','namib','spitzkoppe','kaokoland','etosha'], months:[2,2,2,3,3,3,3,3,3,3,2,2], habitatDe:'Felsige Randstufe, Naukluft & Damaraland', habitatEn:'Rocky escarpment, Naukluft Mountains & Damaraland', status:'VU', descDe:'Ausgeprägte Kehlwamme am Hals, reinweißer ungestreifter Bauch und enges Gittermuster auf der Kruppe; keine bräunlichen Schattenstreifen.', descEn:'Distinct throat dewlap, pure white unstriped belly, and tight gridiron rump pattern; lacks brownish shadow stripes.', tipDe:'In West-Etosha (Olifantsrus), im Naukluft-Gebirge und Damaraland; beim Fotografieren auf die kleine Hautfalte am Hals (Kehlwamme) achten.', tipEn:'Look for the small hanging throat dewlap in western Etosha, Naukluft, and Damaraland to separate it cleanly from plains zebra.', uv:false },
+      { id:'NAM-MAM-110', cat:'mammals', de:'Breitmaulnashorn', en:'White Rhinoceros', sci:'Ceratotherium simum', wiki:'White_rhinoceros', wikiDe:'Breitmaulnashorn', regions:['waterberg','etosha'], months:[2,2,2,2,3,3,3,3,3,3,2,2], habitatDe:'Grasreiche Savannen, Waterberg & Wildreservate', habitatEn:'Grassy savannas, Waterberg Plateau & wildlife reserves', status:'NT', descDe:'Breites quadratisches Grasmaul, ausgeprägter Nackenbuckel und tief gesenkter, schwerer Kopf; das Kalb läuft stets vor der Mutter.', descEn:'Broad square grazing lip, prominent nuchal hump, and lowered heavy head; the calf consistently walks ahead of its mother.', tipDe:'Grast im Gegensatz zum Spitzmaulnashorn auf offenen Wiesen; weiches Morgenlicht betont die schweren Hautfalten.', tipEn:'Grazes open grass flats unlike black rhino; low-angle morning light accentuates its massive skin folds.', uv:false },
+      { id:'NAM-MAM-111', cat:'mammals', de:'Tüpfelhyäne', en:'Spotted Hyena', sci:'Crocuta crocuta', wiki:'Spotted_hyena', wikiDe:'Tüpfelhyäne', regions:['etosha','caprivi','kalahari','kaokoland'], months:[2,2,2,2,3,3,3,3,3,3,2,2], habitatDe:'Savannen & Salzpfannenränder', habitatEn:'Savannas & saline pan edges', status:'LC', descDe:'Stark nach hinten abfallender Rücken, mächtiger Nacken, runde Bärenohren und dunkle Flecken auf sandfarbenem Fell.', descEn:'Steeply sloping back, heavy muscular neck, rounded bear-like ears, and dark spots across a tawny coat.', tipDe:'Frühmorgens auf dem Rückweg von der Nachtjagd sowie nachts an den beleuchteten Etosha-Wasserlöchern.', tipEn:'Often encountered trotting back from night hunts at sunrise or drinking at floodlit Etosha waterholes.', uv:false },
+      { id:'NAM-MAM-112', cat:'mammals', de:'Schabrackenhyäne (Strandwolf)', en:'Brown Hyena', sci:'Parahyaena brunnea', wiki:'Brown_hyena', wikiDe:'Schabrackenhyäne', regions:['skeleton','coast','namib','kalahari'], months:[2,2,2,2,2,3,3,3,3,2,2,2], habitatDe:'Küstenwüste, Robbenkolonien & Kalahari', habitatEn:'Coastal desert, seal colonies & Kalahari', status:'NT', descDe:'Spitze aufrechte Ohren, langer zotteliger Rückenmantel und markant quer gestreifte Beine; einzelgängerischer Küsten-Aasfresser.', descEn:'Pointed erect ears, long shaggy dorsal mantle, and crisp horizontally striped legs; solitary coastal scavenger.', tipDe:'Patrouilliert in der Dämmerung entlang der Robbenkolonien bei Cape Cross, Walvis Bay und Lüderitz.', tipEn:'Patrols Atlantic beaches near Cape Cross, Walvis Bay, and Lüderitz at dawn and dusk.', uv:false },
+      { id:'NAM-MAM-113', cat:'mammals', de:'Schabrackenschakal', en:'Black-backed Jackal', sci:'Lupulella mesomelas', wiki:'Black-backed_jackal', wikiDe:'Schabrackenschakal', regions:['etosha','coast','skeleton','namib','kalahari','damaraland'], months:[3,3,3,3,3,3,3,3,3,3,3,3], habitatDe:'Landesweit von Atlantik-Stränden bis Etosha', habitatEn:'Nationwide from Atlantic beaches to Etosha', status:'LC', descDe:'Kontrastreicher silber-schwarzer Rückensattel, rotbraune Flanken, spitze Ohren und buschiger Schwanz mit schwarzer Spitze.', descEn:'Contrasting silver-black dorsal saddle, rufous flanks, pointed ears, and bushy black-tipped tail.', tipDe:'Fast überall zuverlässig; am Cape Cross und an Etosha-Wasserlöchern ideal für dynamische Action-Aufnahmen.', tipEn:'Reliable almost everywhere; Cape Cross and Etosha waterholes offer great action-shot opportunities.', uv:false },
+      { id:'NAM-MAM-114', cat:'mammals', de:'Löffelhund', en:'Bat-eared Fox', sci:'Otocyon megalotis', wiki:'Bat-eared_fox', wikiDe:'Löffelhund', regions:['etosha','kalahari','namib','damaraland'], months:[2,2,2,2,2,3,3,3,3,2,2,2], habitatDe:'Kurzgras-Ebenen & offene Kalahari-Dünentäler', habitatEn:'Short-grass flats & open Kalahari dune valleys', status:'LC', descDe:'Übergroße 13 cm lange Radar-Ohren zum Orten unterirdischer Termiten, dunkle Gesichtsmaske und dunkle untere Beine.', descEn:'Oversized 13 cm radar ears for locating underground termites, dark facial mask, and dark lower legs.', tipDe:'An kühlen Wintermorgen (Jun–Sep) sonnen sich ganze Familien ausdauernd vor dem Bau; mit gesenktem Kopf lauschend.', tipEn:'On crisp winter mornings (Jun–Sep) families bask outside dens for hours; watch them tilt heads to listen for termites.', uv:false },
+      { id:'NAM-MAM-115', cat:'mammals', de:'Karakal', en:'Caracal', sci:'Caracal caracal', wiki:'Caracal', wikiDe:'Karakal', regions:['kalahari','damaraland','waterberg','etosha','namib'], months:[1,1,1,2,2,2,2,2,2,2,1,1], habitatDe:'Aride Savannen, Kalahari & Namib-Rand', habitatEn:'Arid savannas, Kalahari & Namib fringe', status:'LC', descDe:'Schlanke, einfarbig rotbraune Katze mit erhöhter Hinterhand und hohen schwarzen Ohren mit 5 cm langen Haarpinseln.', descEn:'Sleek uniform reddish-tawny cat with elevated hindquarters and tall black ears topped by 5 cm black tufts.', tipDe:'Sehr scheuer Dämmerungs- und Nachtjäger; am ehesten auf ruhigen Pisten im letzten Abendlicht zu erspähen.', tipEn:'Elusive crepuscular and nocturnal hunter; best spotted along quiet gravel tracks at last light.', uv:false },
+      { id:'NAM-MAM-116', cat:'mammals', de:'Erdmännchen', en:'Meerkat', sci:'Suricata suricatta', wiki:'Meerkat', wikiDe:'Erdmännchen', regions:['kalahari','namib'], months:[2,2,2,3,3,3,3,3,3,3,2,2], habitatDe:'Offene Sandflächen & Dünenränder der Kalahari', habitatEn:'Open sandy flats & Kalahari dune margins', status:'LC', descDe:'Kleine gesellige Manguste mit dunklen Augenringen und Querstreifen am Rücken; steht aufrecht auf den Hinterbeinen mit Stützschwanz.', descEn:'Social mongoose with dark eye patches and faint back bars; stands upright on hind legs propped by its tail.', tipDe:'Gegen 07:30–08:30 Uhr wärmt sich der gesamte Clan aufrecht vor den Erdbauen in der roten Kalahari.', tipEn:'Between 07:30 and 08:30 the entire mob stands upright soaking in the morning sun outside Kalahari burrows.', uv:false },
+      { id:'NAM-MAM-117', cat:'mammals', de:'Fuchsmanguste', en:'Yellow Mongoose', sci:'Cynictis penicillata', wiki:'Yellow_mongoose', wikiDe:'Fuchsmanguste', regions:['kalahari','etosha','waterberg'], months:[2,2,2,3,3,3,3,3,3,3,2,2], habitatDe:'Offene Sand- & Kurzgrasflächen', habitatEn:'Open sandy & short-grass plains', status:'LC', descDe:'Schlanke rötlich-ockerfarbene Manguste mit buschigem Schwanz und unverwechselbarer leuchtend weißer Schwanzspitze.', descEn:'Slender tawny-yellow mongoose with bushy tail ending in an unmistakable bright white tip.', tipDe:'Teilt sich oft Baue mit Kap-Borstenhörnchen; tagaktiv und deutlich weniger scheu als Nachtraubtiere.', tipEn:'Frequently shares burrows with ground squirrels; diurnal and relatively approachable from a vehicle.', uv:false },
+      { id:'NAM-MAM-118', cat:'mammals', de:'Honigdachs', en:'Honey Badger', sci:'Mellivora capensis', wiki:'Honey_badger', wikiDe:'Honigdachs', regions:['etosha','kalahari','damaraland','waterberg','caprivi'], months:[1,1,1,2,2,2,2,2,2,2,1,1], habitatDe:'Savannen, Trockenwälder & Camp-Umgebungen', habitatEn:'Savannas, dry woodlands & camp perimeters', status:'LC', descDe:'Flacher gedrungener Körper mit kontrastreicher weiß-grauer Rückenkappe über tiefschwarzem Unterkörper und massiven Grabkrallen.', descEn:'Low stocky profile with silver-white dorsal mantle over jet-black body and heavy digging foreclaws.', tipDe:'Dämmerungs- und nachtaktiv; berühmt-berüchtigter Besucher rund um Camp Halali in Etosha (Lebensmittel sicher verstauen).', tipEn:'Crepuscular and nocturnal; bold regular around Halali Camp in Etosha (keep all camp food locked away).', uv:false },
+      { id:'NAM-MAM-119', cat:'mammals', de:'Erdferkel', en:'Aardvark', sci:'Orycteropus afer', wiki:'Aardvark', wikiDe:'Erdferkel', regions:['kalahari','waterberg','etosha'], months:[1,1,1,1,2,2,2,2,2,1,1,1], habitatDe:'Sandige Savannen mit Termitenhügeln', habitatEn:'Sandy savannas with abundant termite mounds', status:'LC', descDe:'Unverwechselbarer Nachtgänger mit langer Rüsselschnauze, riesigen Eselsohren, kräftigen Grabkrallen und dickem Känguru-Schwanz.', descEn:'Unmistakable nocturnal mammal with tubular pig-like snout, huge donkey ears, stout digging claws, and tapered tail.', tipDe:'Extrem selten zu sehen; im kalten Winter in der Kalahari gelegentlich schon in der späten Nachmittagssonne aktiv.', tipEn:'Very elusive; on cold Kalahari winter afternoons occasionally emerges before sunset to forage on termites.', uv:false },
+      { id:'NAM-MAM-120', cat:'mammals', de:'Klippschliefer', en:'Rock Hyrax', sci:'Procavia capensis', wiki:'Rock_hyrax', wikiDe:'Klippschliefer', regions:['spitzkoppe','waterberg','damaraland','namib','kaokoland'], months:[3,3,3,3,3,3,3,3,3,3,3,3], habitatDe:'Granit-Inselberge, Felswände & Schluchten', habitatEn:'Granite inselbergs, cliffs & boulder outcrops', status:'LC', descDe:'Gedrungener, völlig schwanzloser Felsbewohner mit runden Ohren und dunklem Rückenfleck; evolutionär eng verwandt mit dem Elefanten.', descEn:'Stout tailless rock dweller with small round ears and dark dorsal gland patch; distant evolutionary relative of elephants.', tipDe:'Sonnt sich morgens in Kolonien auf warmen Granitplatten (Spitzkoppe, Waterberg) — Hauptbeute des Felsenadlers.', tipEn:'Basks in colonies on morning-warmed granite slabs (Spitzkoppe, Waterberg) — watch overhead for Verreaux\'s eagles.', uv:false },
+      { id:'NAM-MAM-121', cat:'mammals', de:'Warzenschwein', en:'Common Warthog', sci:'Phacochoerus africanus', wiki:'Common_warthog', wikiDe:'Warzenschwein', regions:['etosha','waterberg','kalahari','caprivi','damaraland'], months:[3,3,3,3,3,3,3,3,3,3,3,3], habitatDe:'Offene Savannen & Wasserlöcher', habitatEn:'Open savannas & waterholes', status:'LC', descDe:'Kräftige gebogene Hauer, Gesichtswarzen und beim Laufen kerzengerade aufgestellte Antennen-Rute; kniet beim Grasen auf den Handgelenken.', descEn:'Curved tusks, facial warts, and rigid vertical antenna-like tail when trotting; kneels on padded wrists to graze.', tipDe:'Tagaktiv; besonders reizvoll beim Suhlen am Wasserloch oder im schnellen Trab mit aufgestelltem Schwanz.', tipEn:'Diurnal; great character shots while wallowing in mud or trotting briskly with tails held straight up.', uv:false },
+      { id:'NAM-MAM-122', cat:'mammals', de:'Bärenpavian', en:'Chacma Baboon', sci:'Papio ursinus', wiki:'Chacma_baboon', wikiDe:'Bärenpavian', regions:['waterberg','damaraland','spitzkoppe','namib','kaokoland','caprivi'], months:[3,3,3,3,3,3,3,3,3,3,3,3], habitatDe:'Felsgebiete, Flussläufe & Waterberg', habitatEn:'Rocky hills, riverbeds & Waterberg cliffs', status:'LC', descDe:'Großer, dunkelgraubrauner Pavian mit langer Hundeschnauze und charakteristisch abgeknicktem Schwanz; lebt in großen, lautstarken Gruppen.', descEn:'Large dark grey-brown baboon with elongated dog-like muzzle and kinked tail; lives in complex vocal troops.', tipDe:'Am Waterberg und in Trockenflussbetten des Damaralandes allgegenwärtig; im Camp Fenster und Lebensmittel stets verschließen.', tipEn:'Common at Waterberg and Damaraland riverbeds; always keep vehicle windows and camp food secured.', uv:false },
+      { id:'NAM-MAM-123', cat:'mammals', de:'Kap-Borstenhörnchen', en:'South African Ground Squirrel', sci:'Geosciurus inauris', wiki:'South_African_ground_squirrel', wikiDe:'Kap-Borstenhörnchen', regions:['etosha','kalahari','namib','spitzkoppe'], months:[3,3,3,3,3,3,3,3,3,3,3,3], habitatDe:'Offene Sand- & Kiesflächen, Rastplätze', habitatEn:'Open sandy & gravel flats, rest camps', status:'LC', descDe:'Sandfarbenes Erdhörnchen mit weißem Seitenstreifen und langem, buschigem schwarz-weiß gebändertem Schwanz als mobilem Sonnenschirm.', descEn:'Sandy ground squirrel with white flank stripe and long bushy black-and-white tail held overhead as a sunshade.', tipDe:'Klappt mittags seinen buschigen Schwanz wie einen Schirm über den Rücken — perfekte Pose im harten Mittagslicht.', tipEn:'Holds its bushy tail over its back like a parasol at midday — an iconic desert adaptation to photograph.', uv:false },
+
+      // 5 MEERESSÄUGER DES BENGUELA-STROMS
+      { id:'NAM-MAR-101', cat:'marine', de:'Heaviside-Delfin', en:'Heaviside\'s Dolphin', sci:'Cephalorhynchus heavisidii', wiki:'Heaviside%27s_dolphin', wikiDe:'Heaviside-Delfin', regions:['coast','skeleton'], months:[2,2,2,2,3,3,3,3,3,3,2,2], habitatDe:'Kalter Benguela-Strom vor Walvis Bay & Lüderitz', habitatEn:'Cold Benguela Current off Walvis Bay & Lüderitz', status:'NT', descDe:'Endemisch an der Südwestküste Afrikas: kompakter Delfin (~1,7 m) mit stumpfer schnabelloser Stirn und unverwechselbarer dreieckiger Rückenfinne.', descEn:'Endemic to southwestern Africa: compact ~1.7 m dolphin with blunt beakless head and diagnostic triangular dorsal fin.', tipDe:'Vormittags auf Boots- und Kajaktouren in Walvis Bay; schnelle Verschlusszeit (1/1000s+) für Sprünge am Bug.', tipEn:'Regular on morning boat and kayak trips in Walvis Bay; use fast shutter speeds (1/1000s+) for bow-riding.', uv:false },
+      { id:'NAM-MAR-102', cat:'marine', de:'Großer Tümmler', en:'Common Bottlenose Dolphin', sci:'Tursiops truncatus', wiki:'Common_bottlenose_dolphin', wikiDe:'Großer_Tümmler', regions:['coast','skeleton'], months:[3,3,3,3,3,3,3,3,3,3,3,3], habitatDe:'Bucht von Walvis Bay, Swakopmund & Küste', habitatEn:'Walvis Bay, Swakopmund & coastal surf zone', status:'LC', descDe:'Deutlich größer (~3 m) als der Heaviside-Delfin, mit ausgeprägtem Flaschenschnabel und hoher, sichelförmig geschwungener Rückenfinne.', descEn:'Noticeably larger (~3 m) than Heaviside\'s dolphin, showing a distinct bottle rostrum and tall falcate (sickle) dorsal fin.', tipDe:'Ganzjährig in der geschützten Bucht von Walvis Bay; surft oft spielerisch in der Heckwelle der Katamarane.', tipEn:'Year-round resident in Walvis Bay; frequently surfs playfully in the wake of tour catamarans.', uv:false },
+      { id:'NAM-MAR-103', cat:'marine', de:'Buckelwal', en:'Humpback Whale', sci:'Megaptera novaeangliae', wiki:'Humpback_whale', wikiDe:'Buckelwal', regions:['coast','skeleton'], months:[0,0,0,0,1,2,3,3,3,3,2,1], habitatDe:'Atlantik-Wanderroute entlang der Namib-Küste', habitatEn:'Atlantic migration corridor off the Namib coast', status:'LC', descDe:'Riesige weiße Brustflossen (bis 5 m), höckerige Schnauze und breite, tief gezackte Schwanzflosse (Fluke) beim Abtauchen.', descEn:'Immense white pectoral flippers (to 5 m), knobbed rostrum, and broad serrated tail fluke lifted before deep dives.', tipDe:'Hochsaison Juli bis Oktober auf dem Zug zwischen Antarktis und Brutgebieten; spektakuläre Sprünge (Breaching) vor Walvis Bay.', tipEn:'Peak season July to October migrating along the coast; watch for dramatic full-body breaches off Walvis Bay.', uv:false },
+      { id:'NAM-MAR-104', cat:'marine', de:'Südkaper', en:'Southern Right Whale', sci:'Eubalaena australis', wiki:'Southern_right_whale', wikiDe:'Südkaper', regions:['coast','skeleton'], months:[0,0,0,0,0,1,3,3,3,3,2,0], habitatDe:'Geschützte Atlantik-Buchten (Walvis Bay, Lüderitz)', habitatEn:'Sheltered Atlantic bays (Walvis Bay, Lüderitz)', status:'LC', descDe:'Völlig glatter, finnenloser Rücken, helle Hautschwielen (Kallositäten) am Kopf und unverwechselbarer V-förmiger Doppelblas.', descEn:'Completely smooth finless back, pale head callosities, and unmistakable twin V-shaped blow spout.', tipDe:'Wintergast von Juli bis Oktober; der geteilte V-Blas ist bereits aus großer Entfernung sicher zu bestimmen.', tipEn:'Winter visitor July through October; the split V-shaped blow allows positive ID even from afar.', uv:false },
+      { id:'NAM-MAR-105', cat:'marine', de:'Schwarzdelfin', en:'Dusky Dolphin', sci:'Lagenorhynchus obscurus', wiki:'Dusky_dolphin', wikiDe:'Schwarzdelfin', regions:['coast','skeleton'], months:[2,2,2,2,2,3,3,3,3,2,2,2], habitatDe:'Kühler äußerer Benguela-Strom', habitatEn:'Cool offshore Benguela Current waters', status:'LC', descDe:'Akrobatischer Delfin mit dunklem Rücken, geschwungener zweifarbiger Rückenfinne und hellen, diagonal nach hinten ziehenden Flankenstreifen.', descEn:'Acrobatic dolphin with dark back, curved two-tone dorsal fin, and pale diagonal flank streaks sweeping toward the tail.', tipDe:'Tritt gelegentlich in großen, sehr sprungfreudigen Schulen vor der zentralen Küste auf — Serienbild-Modus bereithalten.', tipEn:'Appears in energetic leaping pods off the central coast — keep burst mode ready for aerial flips.', uv:false }
+    ];
+
+    /* =========================================================================
+       3. STATE, WIKIPEDIA-FOTOABRUF & NAMIBIA_PACK_V4 SERIALISIERUNG
+       ========================================================================= */
+    let lang = 'de';
+    let theme = 'day';
+    let photoTone = 'archival';
+    let catFilter = 'all';
+    let searchQuery = '';
+    let wikiUrls = {};
+
+    const t = k => I18N[lang][k] || k;
+    const getName = e => lang === 'de' ? e.de : e.en;
+
+    function buildPackJsonString() {
+      const payload = {
+        format: 'NAMIBIA_PACK_V4',
+        packId: 'pack-3a-mammals-marine',
+        title: 'Erweiterungspaket 3A — Säugetiere & Meeressäuger',
+        version: '4.0',
+        count: ENTRIES.length,
+        entries: ENTRIES
+      };
+      return JSON.stringify(payload, null, 2);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function downloadJson() {
+      const jsonStr = buildPackJsonString();
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'namibia_paket_3a_saeugetiere.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+      showToast(lang === 'de' ? 'namibia_paket_3a_saeugetiere.json heruntergeladen.' : 'namibia_paket_3a_saeugetiere.json downloaded.');
+    }
+
+    function copyJson() {
+      const jsonStr = buildPackJsonString();
+      const ta = document.createElement('textarea');
+      ta.value = jsonStr;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(lang === 'de' ? 'JSON (28 Arten) in die Zwischenablage kopiert.' : 'JSON (28 species) copied to clipboard.');
+      } catch (e) {
+        showToast(lang === 'de' ? 'Kopieren fehlgeschlagen.' : 'Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* Automatischer Wikipedia-/Wikimedia-Fotoabruf (EN -> DE Fallback) */
+    async function fetchWikiBatch(list, domain) {
+      const titleMap = {};
+      list.forEach(e => {
+        const raw = decodeURIComponent(domain === 'de' ? e.wikiDe : e.wiki).replace(/_/g, ' ');
+        if (!titleMap[raw]) titleMap[raw] = [];
+        titleMap[raw].push(e.id);
+      });
+      const titles = Object.keys(titleMap).join('|');
+      const url = `https://${domain}.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=520&titles=${encodeURIComponent(titles)}`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+        const q = data.query || {};
+        const norm = {}, redir = {};
+        (q.normalized || []).forEach(n => { norm[n.to] = n.from; });
+        (q.redirects || []).forEach(r => { redir[r.to] = r.from; });
+        Object.values(q.pages || {}).forEach(pg => {
+          if (!pg.thumbnail || !pg.thumbnail.source) return;
+          let orig = pg.title;
+          if (redir[orig]) orig = redir[orig];
+          if (norm[orig]) orig = norm[orig];
+          (titleMap[orig] || titleMap[pg.title] || []).forEach(id => {
+            if (!wikiUrls[id]) wikiUrls[id] = pg.thumbnail.source;
+          });
+        });
+      } catch (e) {}
+    }
+
+    async function hydratePhotos() {
+      await fetchWikiBatch(ENTRIES, 'en');
+      const missing = ENTRIES.filter(e => !wikiUrls[e.id]);
+      if (missing.length) await fetchWikiBatch(missing, 'de');
+      renderGrid();
+    }
+
+    /* =========================================================================
+       4. RENDERING: KARTEIKARTEN, DETAIL-MODAL & INSPEKTOR
+       ========================================================================= */
+    function renderPhotoBlock(e, idx) {
+      const isTape = idx % 2 === 0;
+      const tilt = ((idx % 2 === 0 ? -1 : 1) * (0.4 + (idx % 3) * 0.25)).toFixed(2) + 'deg';
+      const src = wikiUrls[e.id] || '';
+      const imgHtml = src
+        ? `<img class="photo-img" src="${src}" alt="${getName(e)}" loading="lazy">`
+        : `<div class="photo-fallback">
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+             <span class="type" style="font-size:0.64rem;">${e.id}</span>
+             <span class="serif" style="font-style:italic;font-size:0.8rem;">${e.sci}</span>
+           </div>`;
+      const corners = isTape ? '' : '<span class="p-corner tl"></span><span class="p-corner tr"></span><span class="p-corner bl"></span><span class="p-corner br"></span>';
+
+      return `
+        <div class="photo-stage">
+          <div class="photo-print ${isTape ? 'mount-tape' : ''}" style="--tilt:${tilt}">
+            ${corners}
+            <div class="print-window">${imgHtml}</div>
+            <div class="print-caption">
+              <span>${getName(e)}</span>
+              <span class="type" style="font-size:0.58rem;opacity:0.7;">${e.status}</span>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('cardsGrid');
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ENTRIES.filter(e => {
+        if (catFilter !== 'all' && e.cat !== catFilter) return false;
+        if (q) {
+          const hay = `${e.id} ${e.de} ${e.en} ${e.sci} ${e.regions.join(' ')} ${e.descDe} ${e.descEn}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('shownCount').textContent = `${filtered.length} / ${ENTRIES.length}`;
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="paper-sheet" style="grid-column:1/-1;text-align:center;">${lang === 'de' ? 'Keine passenden Arten gefunden.' : 'No matching species found.'}</div>`;
+        return;
+      }
+
+      const mS = I18N[lang].monthsS;
+      grid.innerHTML = filtered.map((e, i) => {
+        const pheno = e.months.map((v, mi) => `<span class="p-cell v${v}">${mS[mi]}</span>`).join('');
+        const regs = e.regions.slice(0, 4).map(r => `<span class="reg-tag">${r}</span>`).join('');
+        return `
+          <article class="folio-card wear-${i % 2}" data-id="${e.id}">
+            <div class="card-top">
+              <span class="cat-code">${e.id}</span>
+              <div class="badge-row">
+                <span class="badge ${e.cat === 'marine' ? 'marine' : ''}">${e.cat === 'marine' ? t('catMar') : t('catMam')}</span>
+                <span class="badge iucn">IUCN ${e.status}</span>
+              </div>
+            </div>
+            ${renderPhotoBlock(e, i)}
+            <div>
+              <h2 class="sp-name">${getName(e)}</h2>
+              <p class="sp-sci">${e.sci}</p>
+            </div>
+            <p class="sp-desc">${lang === 'de' ? e.descDe : e.descEn}</p>
+            <div class="reg-tags">${regs}</div>
+            <div class="pheno-bar">${pheno}</div>
+          </article>`;
+      }).join('');
+
+      grid.querySelectorAll('.folio-card').forEach(card => {
+        card.addEventListener('click', () => openModal(card.dataset.id));
+      });
+    }
+
+    function openModal(id) {
+      const idx = ENTRIES.findIndex(x => x.id === id);
+      const e = ENTRIES[idx];
+      if (!e) return;
+      const mS = I18N[lang].monthsS;
+      document.getElementById('mCode').textContent = `${e.id} · ${e.cat === 'marine' ? t('catMar') : t('catMam')} · IUCN ${e.status}`;
+      document.getElementById('mName').textContent = getName(e);
+      document.getElementById('mSci').textContent = e.sci;
+
+      document.getElementById('modalBody').innerHTML = `
+        <div class="modal-grid">
+          <div>${renderPhotoBlock(e, idx)}</div>
+          <div style="display:flex;flex-direction:column;gap:0.7rem;">
+            <div class="info-slip">
+              <span class="lbl-sm">${t('mDesc')}</span>
+              <p style="margin:0;font-size:0.9rem;">${lang === 'de' ? e.descDe : e.descEn}</p>
+            </div>
+            <div class="info-slip">
+              <span class="lbl-sm">${t('mTip')}</span>
+              <p style="margin:0;font-size:0.9rem;">${lang === 'de' ? e.tipDe : e.tipEn}</p>
+            </div>
+            <div class="info-slip">
+              <span class="lbl-sm">${t('mHab')}</span>
+              <p style="margin:0;font-size:0.88rem;">${lang === 'de' ? e.habitatDe : e.habitatEn} (IUCN: <strong>${e.status}</strong>)</p>
+            </div>
+          </div>
+        </div>
+        <div class="info-slip">
+          <span class="lbl-sm">${t('mReg')}</span>
+          <div class="reg-tags" style="margin-top:0.25rem;">${e.regions.map(r => `<span class="reg-tag">${r}</span>`).join('')}</div>
+        </div>
+        <div class="info-slip">
+          <span class="lbl-sm">${t('legTitle')}</span>
+          <div class="pheno-bar" style="margin-top:0.35rem;">${e.months.map((v, mi) => `<span class="p-cell v${v}" style="padding:5px 0;">${mS[mi]}</span>`).join('')}</div>
+        </div>`;
+
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function closeModal() { document.getElementById('detailModal').classList.remove('open'); }
+
+    function applyLanguage() {
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+      document.getElementById('searchInput').placeholder = t('searchPh');
+      document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      renderGrid();
+    }
+
+    /* =========================================================================
+       5. EVENT-BINDINGS & INITIALISIERUNG
+       ========================================================================= */
+    document.getElementById('downloadJsonBtn').addEventListener('click', downloadJson);
+    document.getElementById('copyJsonBtn').addEventListener('click', copyJson);
+
+    document.getElementById('nightBtn').addEventListener('click', () => {
+      theme = theme === 'night' ? 'day' : 'night';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('nightBtn').classList.toggle('active', theme === 'night');
+    });
+
+    document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+      lang = b.dataset.lang;
+      applyLanguage();
+    }));
+
+    document.querySelectorAll('[data-tone]').forEach(b => b.addEventListener('click', () => {
+      photoTone = b.dataset.tone;
+      document.documentElement.setAttribute('data-photo-tone', photoTone);
+      document.querySelectorAll('[data-tone]').forEach(x => x.classList.toggle('active', x === b));
+    }));
+
+    document.querySelectorAll('#catPills .filter-pill').forEach(b => b.addEventListener('click', () => {
+      catFilter = b.dataset.cat;
+      document.querySelectorAll('#catPills .filter-pill').forEach(x => x.classList.toggle('active', x === b));
+      renderGrid();
+    }));
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderGrid();
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('detailModal').addEventListener('click', e => { if (e.target.id === 'detailModal') closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // JSON-Inspektor befüllen & starten
+    document.getElementById('jsonPre').textContent = buildPackJsonString();
+    applyLanguage();
+    hydratePhotos();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="day" data-photo-tone="archival">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Namibia Feldbuch — Erweiterungspaket 3B: Vögel &amp; Reptilien</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       1. TAKTILES 1970er/80er ANALOG-FELDBUCH DESIGN-SYSTEM (BAND 3B)
+       ========================================================================= */
+    :root {
+      --desk: #D8C9AE;           /* Gealterter Kraftpapier-Schreibtisch */
+      --page: #ECE2CE;           /* Büttenpapier-Bogen */
+      --card: #F5EEDF;           /* Karteikarte */
+      --card-alt: #EFE6D3;       /* Leicht vergilbte Variante */
+      --manila: #DECFA9;         /* Manila-Aktendeckel */
+      --ink: #231A14;            /* Eisengallus-Tinte */
+      --ink-soft: #4B3D32;       /* Verblasste Tinte */
+      --ink-muted: #736354;      /* Bleistift-Notiz */
+      --rule: rgba(35, 26, 20, 0.22);
+      --rule-strong: rgba(35, 26, 20, 0.45);
+
+      /* 4-Stufen-Phänologie & Stempel */
+      --terra: #9A3B22;          /* 3 = Optimal / Hauptsaison */
+      --ochre: #B57A2E;          /* 2 = Gut / Übergang */
+      --sage: #4B664E;           /* 1 = Vereinzelt */
+      --dim: #CFC3AC;            /* 0 = Selten / Abwesend */
+      --slate: #2D4D5E;          /* Küste / Atlantik */
+      --tape: rgba(232, 217, 174, 0.84);
+
+      --font-body: 'EB Garamond', Georgia, 'Times New Roman', serif;
+      --font-type: 'Special Elite', 'Courier Prime', 'Courier New', monospace;
+      --font-mono: 'Courier Prime', ui-monospace, 'Courier New', monospace;
+      --font-hand: 'Caveat', 'Segoe Script', cursive;
+
+      --shadow-sheet:
+        0 1px 1px rgba(35, 26, 20, 0.14),
+        0 4px 12px rgba(35, 26, 20, 0.12),
+        0 12px 28px rgba(35, 26, 20, 0.09),
+        inset 0 0 36px rgba(154, 59, 34, 0.06);
+      --shadow-card:
+        0 1px 2px rgba(35, 26, 20, 0.18),
+        0 5px 12px rgba(35, 26, 20, 0.12),
+        inset 0 0 22px rgba(154, 59, 34, 0.07);
+      --shadow-btn: 0 2px 0 rgba(35, 26, 20, 0.45), 0 3px 6px rgba(35, 26, 20, 0.14);
+      --shadow-photo: 1px 3px 9px rgba(24, 15, 10, 0.34);
+      --ctrl-h: 38px;
+    }
+
+    /* DUNKELKAMMER-ROTLICHTMODUS (#140C0A + #C85A3A) */
+    [data-theme="night"] {
+      --desk: #140C0A;
+      --page: #1C120F;
+      --card: #241713;
+      --card-alt: #201410;
+      --manila: #2C1C16;
+      --ink: #E8C5B0;
+      --ink-soft: #C4977E;
+      --ink-muted: #946D58;
+      --rule: rgba(232, 197, 176, 0.18);
+      --rule-strong: rgba(232, 197, 176, 0.38);
+      --terra: #C85A3A;
+      --ochre: #C98B42;
+      --sage: #739476;
+      --dim: #382822;
+      --slate: #759CB0;
+      --tape: rgba(94, 52, 36, 0.72);
+      --shadow-sheet: 0 6px 24px rgba(0, 0, 0, 0.65), inset 0 0 32px rgba(200, 90, 58, 0.08);
+      --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(200, 90, 58, 0.06);
+      --shadow-btn: 0 2px 0 rgba(0, 0, 0, 0.8);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; background: var(--desk); color: var(--ink); -webkit-font-smoothing: antialiased; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 1.04rem;
+      line-height: 1.48;
+      color: var(--ink);
+      background-color: var(--desk);
+      background-image:
+        radial-gradient(ellipse at 10% 6%, rgba(154, 59, 34, 0.14) 0%, transparent 40%),
+        radial-gradient(ellipse at 92% 16%, rgba(181, 122, 46, 0.14) 0%, transparent 38%),
+        radial-gradient(ellipse at 86% 88%, rgba(154, 59, 34, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 50% 50%, transparent 56%, rgba(35, 26, 20, 0.16) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Dezente Papierfaser-Körnung */
+    .paper-grain {
+      position: fixed; inset: 0; pointer-events: none; z-index: 9998; opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    }
+    .ambient-stains { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .type { font-family: var(--font-type); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .hand { font-family: var(--font-hand); }
+
+    /* =========================================================================
+       2. HEADER MIT 48x48px TUSCHE-SIEGEL ("BAND 3B") & STEUERUNG
+       ========================================================================= */
+    .ledger-header {
+      position: relative; z-index: 15;
+      background-color: var(--card);
+      border-bottom: 2px solid var(--ink);
+      box-shadow: 0 6px 16px rgba(35, 26, 20, 0.18);
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), 95% 100%, 88% calc(100% - 3px), 78% 100%, 66% calc(100% - 3px), 52% 100%, 38% calc(100% - 3px), 22% 100%, 9% calc(100% - 3px), 0 100%);
+    }
+    .header-inner {
+      max-width: 1360px; margin: 0 auto; padding: 0.95rem 1.25rem 1.05rem;
+    }
+    .header-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.9rem; flex-wrap: wrap;
+    }
+    .brand-group { display: flex; align-items: center; gap: 0.85rem; }
+    .seal-svg {
+      width: 48px; height: 48px; flex-shrink: 0; color: var(--terra);
+      filter: url(#grunge-stamp); transform: rotate(-3deg);
+    }
+    .brand-kicker {
+      font-family: var(--font-type); font-size: 0.68rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--terra);
+    }
+    .brand-title {
+      font-family: var(--font-body); font-size: clamp(1.24rem, 2.3vw, 1.82rem);
+      font-weight: 600; margin: 0.04rem 0 0; line-height: 1.15;
+    }
+
+    .header-controls { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+
+    /* Geprägte 38px Karton-Buttons mit gestrichelter Innennaht */
+    .btn {
+      appearance: none; height: var(--ctrl-h); padding: 0 0.85rem;
+      background: var(--card); color: var(--ink);
+      border: 1.5px solid var(--ink); outline: 1px dashed var(--rule); outline-offset: -4px;
+      font-family: var(--font-type); font-size: 0.74rem; letter-spacing: 0.03em;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      box-shadow: var(--shadow-btn); transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .btn:hover { background: var(--card-alt); }
+    .btn:active { transform: translateY(2px); box-shadow: 0 0 0 rgba(35, 26, 20, 0.45); }
+    .btn-terra { background: var(--terra); border-color: var(--terra); outline-color: rgba(245, 238, 223, 0.35); color: #FAF4E8; }
+    .btn-terra:hover { filter: brightness(0.92); background: var(--terra); }
+    .btn-sage { background: var(--sage); border-color: var(--sage); outline-color: rgba(245, 238, 223, 0.35); color: #FAF4E8; }
+    .btn-sage:hover { filter: brightness(0.92); background: var(--sage); }
+    .btn-darkroom.active { background: var(--terra); border-color: var(--terra); color: #140C0A; }
+
+    .seg-group {
+      display: inline-flex; height: var(--ctrl-h); border: 1.5px solid var(--ink);
+      background: var(--card); box-shadow: var(--shadow-btn);
+    }
+    .seg-btn {
+      appearance: none; border: none; background: transparent; padding: 0 0.65rem;
+      font-family: var(--font-type); font-size: 0.72rem; color: var(--ink-soft); cursor: pointer;
+    }
+    .seg-btn.active { background: var(--ink); color: var(--card); }
+
+    /* =========================================================================
+       3. MANILA-INFOKASTEN, EXPORT-AKTIONEN & FILTERLEISTE (EXAKT 38px)
+       ========================================================================= */
+    .main-wrap { position: relative; z-index: 5; max-width: 1360px; margin: 0 auto; padding: 1.2rem 1.25rem 3.5rem; }
+
+    .manila-box {
+      position: relative; background: var(--manila); border: 1.5px solid var(--rule-strong);
+      box-shadow: var(--shadow-card); padding: 0.95rem 1.15rem; margin-bottom: 1.15rem;
+      display: flex; flex-direction: column; gap: 0.8rem;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+    }
+    .manila-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+    .manila-steps { display: flex; flex-wrap: wrap; gap: 0.55rem 1.35rem; align-items: center; font-size: 0.96rem; }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+      background: var(--ink); color: var(--card); font-family: var(--font-type); font-size: 0.72rem; margin-right: 0.35rem;
+    }
+    .export-actions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; position: relative; }
+
+    /* Bestätigungs-Stempel für Zwischenablage */
+    .copy-stamp {
+      display: inline-flex; align-items: center; padding: 0.2rem 0.6rem;
+      border: 2px solid var(--sage); color: var(--sage); background: rgba(245, 238, 223, 0.9);
+      font-family: var(--font-type); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
+      transform: rotate(-4deg); opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+      filter: url(#grunge-stamp);
+    }
+    .copy-stamp.show { opacity: 1; }
+
+    .paper-sheet {
+      background: var(--page); border: 1.5px solid var(--rule-strong);
+      box-shadow: var(--shadow-sheet); padding: 1rem 1.15rem; margin-bottom: 1.2rem;
+    }
+
+    .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap; }
+    .filter-pills { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .filter-pill {
+      appearance: none; height: var(--ctrl-h); padding: 0 0.85rem;
+      background: var(--card); border: 1.5px solid var(--rule-strong);
+      font-family: var(--font-type); font-size: 0.74rem; color: var(--ink-soft); cursor: pointer;
+      box-shadow: 0 1px 0 rgba(35, 26, 20, 0.25);
+    }
+    .filter-pill:hover { border-color: var(--ink); color: var(--ink); }
+    .filter-pill.active { background: var(--ink); border-color: var(--ink); color: var(--card); }
+
+    .search-wrap { position: relative; flex: 1; min-width: 230px; max-width: 420px; }
+    .search-wrap svg {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      width: 15px; height: 15px; color: var(--ink-muted); pointer-events: none;
+    }
+    .search-input {
+      width: 100%; height: var(--ctrl-h); padding: 0 0.7rem 0 2.15rem;
+      background: var(--card); border: 1.5px solid var(--rule-strong); color: var(--ink);
+      font-family: var(--font-body); font-size: 0.98rem;
+      box-shadow: inset 0 1px 3px rgba(35, 26, 20, 0.08);
+    }
+    .search-input:focus { outline: none; border-color: var(--ink); }
+
+    /* Mikro-Farblegende 0–3 */
+    .micro-legend {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem;
+      margin-top: 0.8rem; padding-top: 0.75rem; border-top: 1px dashed var(--rule-strong);
+      font-size: 0.88rem; color: var(--ink-soft);
+    }
+    .ml-items { display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: center; }
+    .ml-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .swatch { width: 15px; height: 11px; border: 1px solid var(--ink); display: inline-block; }
+    .sw-3 { background: var(--terra); }
+    .sw-2 { background: var(--ochre); }
+    .sw-1 { background: var(--sage); }
+    .sw-0 { background: var(--dim); }
+
+    /* =========================================================================
+       4. RESPONSIVE KARTEN-GRID (3 / 2 / 1) & 5 ANALOGE FOTO-BEFESTIGUNGEN
+       ========================================================================= */
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem;
+    }
+    @media (max-width: 1060px) { .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 700px)  { .cards-grid { grid-template-columns: 1fr; } }
+
+    .folio-card {
+      position: relative; background: var(--card); border: 1.5px solid var(--rule-strong);
+      box-shadow: var(--shadow-card); padding: 1rem; display: flex; flex-direction: column; gap: 0.55rem;
+      cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .folio-card:hover { border-color: var(--ink); transform: translateY(-2px); }
+    .folio-card.alt-bg { background: var(--card-alt); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; }
+    .cat-code { font-family: var(--font-type); font-size: 0.69rem; color: var(--ink-muted); letter-spacing: 0.05em; }
+    .badge-row { display: flex; gap: 0.24rem; flex-wrap: wrap; justify-content: flex-end; }
+    .badge {
+      font-family: var(--font-type); font-size: 0.58rem; text-transform: uppercase;
+      padding: 0.1rem 0.36rem; border: 1px solid var(--rule-strong); background: var(--page); color: var(--ink-soft);
+    }
+    .badge.rep { border-color: var(--sage); color: var(--sage); }
+    .badge.iucn-high { border-color: var(--terra); color: var(--terra); font-weight: 700; }
+
+    /* 5 rotierende Foto-Befestigungen (Kanten außen bleiben bündig) */
+    .photo-stage { padding: 8px 4px 4px; position: relative; }
+    .analog-print {
+      position: relative; background: #FAF6EE; border: 1px solid rgba(35, 26, 20, 0.38);
+      padding: 6px 6px 26px; box-shadow: var(--shadow-photo);
+      transform: rotate(var(--tilt, -0.6deg)); transition: transform 0.2s ease;
+    }
+    [data-theme="night"] .analog-print { background: #2D1E18; border-color: var(--rule-strong); }
+    .folio-card:hover .analog-print { transform: rotate(0deg); }
+
+    .print-window { position: relative; aspect-ratio: 4 / 3; width: 100%; overflow: hidden; background: #2B231D; }
+    .print-window::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 22px rgba(20, 12, 6, 0.48); }
+    .photo-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.25s ease; }
+    [data-photo-tone="archival"] .photo-img { filter: sepia(0.52) contrast(1.10) brightness(0.94) saturate(0.65); }
+    [data-theme="night"] .photo-img { filter: sepia(0.85) hue-rotate(-45deg) brightness(0.68) contrast(1.15) !important; }
+
+    /* Mount 0: Vergilbtes Kreppband */
+    .mount-0::before, .mount-0::after {
+      content: ""; position: absolute; top: -9px; width: 42px; height: 15px;
+      background: var(--tape); border: 1px solid rgba(110, 88, 52, 0.35); box-shadow: 0 1px 2px rgba(0,0,0,0.16);
+      z-index: 6; pointer-events: none;
+      clip-path: polygon(0 15%, 6% 0, 94% 0, 100% 18%, 97% 85%, 100% 100%, 4% 96%, 0 80%);
+    }
+    .mount-0::before { left: 10px; transform: rotate(-10deg); }
+    .mount-0::after  { right: 10px; transform: rotate(8deg); }
+
+    /* Mount 1: Schwarze Fotoecken */
+    .mount-1 .p-corner { position: absolute; width: 15px; height: 15px; background: #231E1B; z-index: 6; pointer-events: none; }
+    .mount-1 .p-corner.tl { top: 1px; left: 1px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+    .mount-1 .p-corner.tr { top: 1px; right: 1px; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+    .mount-1 .p-corner.bl { bottom: 20px; left: 1px; clip-path: polygon(0 0, 0 100%, 100% 100%); }
+    .mount-1 .p-corner.br { bottom: 20px; right: 1px; clip-path: polygon(100% 0, 0 100%, 100% 100%); }
+
+    /* Mount 2: Messing-Büroklammer */
+    .mount-2 .paperclip-svg {
+      position: absolute; top: -13px; right: 18px; width: 24px; height: 40px; z-index: 7; pointer-events: none;
+      color: #824E29; filter: drop-shadow(1px 2px 1px rgba(0,0,0,0.3));
+    }
+
+    /* Mount 3: 35mm Kontaktbogen-Perforation */
+    .mount-3 { background: #1E1A17; padding: 6px 18px 26px 18px; color: #D8C7A8; }
+    .mount-3 .sprockets {
+      position: absolute; top: 4px; bottom: 24px; width: 10px;
+      background-image: repeating-linear-gradient(to bottom, transparent 0 4px, var(--card) 4px 11px, transparent 11px 16px);
+      opacity: 0.78; pointer-events: none;
+    }
+    .mount-3 .sprockets.l { left: 4px; }
+    .mount-3 .sprockets.r { right: 4px; }
+    .mount-3 .print-caption { color: #DFB86C; }
+
+    /* Mount 4: Baryt-Rahmen */
+    .mount-4 { padding: 8px 8px 28px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+
+    .print-caption {
+      display: flex; justify-content: space-between; align-items: baseline; padding-top: 5px;
+      font-family: var(--font-hand); font-size: 1.08rem; color: var(--ink-soft); line-height: 1;
+    }
+
+    .photo-fallback {
+      width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0.75rem; text-align: center; color: #D2C4AA; background: #2B231D;
+      background-image: repeating-linear-gradient(-45deg, transparent, transparent 8px, rgba(255,255,255,0.03) 8px, rgba(255,255,255,0.03) 9px);
+    }
+    .photo-fallback svg { width: 28px; height: 28px; opacity: 0.72; margin-bottom: 0.3rem; }
+
+    .sp-name { font-size: 1.28rem; font-weight: 600; margin: 0; line-height: 1.16; }
+    .sp-sci { font-style: italic; font-size: 0.92rem; color: var(--ink-soft); margin: 0.04rem 0 0; }
+    .sp-desc { font-size: 0.92rem; color: var(--ink-soft); margin: 0; line-height: 1.38; flex-grow: 1; }
+
+    .reg-tags { display: flex; flex-wrap: wrap; gap: 0.24rem; }
+    .reg-tag {
+      font-family: var(--font-type); font-size: 0.58rem; color: var(--ink-soft);
+      background: var(--page); border: 1px solid var(--rule); padding: 0.08rem 0.3rem; text-transform: uppercase;
+    }
+
+    .mini-pheno { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; font-family: var(--font-type); font-size: 0.56rem; text-align: center; }
+    .mp-cell { padding: 2px 0; border: 1px solid rgba(35, 26, 20, 0.16); }
+    .mp-cell.v3 { background: var(--terra); color: #FAF4E8; }
+    .mp-cell.v2 { background: var(--ochre); color: #FAF4E8; }
+    .mp-cell.v1 { background: var(--sage); color: #FAF4E8; }
+    .mp-cell.v0 { background: var(--dim); color: var(--ink-muted); }
+
+    /* =========================================================================
+       5. KARTEIKARTEN-DOSSIER (DRAWER) & 12-MONATS-PHÄNOLOGIE-DIAGRAMM
+       ========================================================================= */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(20, 12, 10, 0.66); backdrop-filter: blur(2px);
+      z-index: 1000; display: none; justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .dossier-drawer {
+      width: 100%; max-width: 720px; height: 100vh; background: var(--page);
+      border-left: 2px solid var(--ink); box-shadow: -12px 0 36px rgba(0, 0, 0, 0.45);
+      overflow-y: auto; display: flex; flex-direction: column;
+    }
+    .drawer-head {
+      position: sticky; top: 0; background: var(--manila); border-bottom: 1.5px solid var(--ink);
+      padding: 0.95rem 1.2rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; z-index: 5;
+    }
+    .drawer-body { padding: 1.2rem; display: flex; flex-direction: column; gap: 1rem; }
+    .dossier-top { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1rem; align-items: start; }
+    .info-box { background: var(--card); border: 1px solid var(--rule-strong); padding: 0.78rem 0.92rem; }
+    .lbl-sm { display: block; font-family: var(--font-type); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); margin-bottom: 0.22rem; }
+
+    /* Millimeterpapier für 12-Monats-Phänologie */
+    .graph-paper {
+      background-color: var(--card);
+      background-image: linear-gradient(rgba(154, 59, 34, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(154, 59, 34, 0.08) 1px, transparent 1px);
+      background-size: 16px 16px; border: 1.5px solid var(--rule-strong); padding: 0.9rem 1rem;
+    }
+    .pheno-season-bar { display: grid; grid-template-columns: 4fr 6fr 2fr; gap: 4px; margin: 0 0 0.45rem 54px; font-family: var(--font-type); font-size: 0.62rem; text-align: center; }
+    .ps-tag { padding: 2px 4px; border-bottom: 2px solid currentColor; }
+    .ps-wet { color: var(--sage); background: rgba(75, 102, 78, 0.12); }
+    .ps-dry { color: var(--terra); background: rgba(154, 59, 34, 0.12); }
+    .pheno-chart-wrap { display: flex; align-items: stretch; gap: 0.5rem; }
+    .pheno-y-axis {
+      width: 48px; display: flex; flex-direction: column; justify-content: space-between; text-align: right;
+      font-family: var(--font-type); font-size: 0.6rem; color: var(--ink-muted); padding: 2px 4px 20px 0; border-right: 1.5px solid var(--ink);
+    }
+    .pheno-bars-grid { flex: 1; display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 108px; padding-top: 6px; }
+    .pheno-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+    .pheno-bar-track { width: 100%; flex: 1; display: flex; align-items: flex-end; padding: 0 2px; border-bottom: 1.5px solid var(--ink); }
+    .pheno-bar { width: 100%; border: 1px solid var(--ink); border-bottom: none; }
+    .pheno-bar.lvl-3 { height: 96%; background: var(--terra); }
+    .pheno-bar.lvl-2 { height: 66%; background: var(--ochre); }
+    .pheno-bar.lvl-1 { height: 36%; background: var(--sage); }
+    .pheno-bar.lvl-0 { height: 12%; background: var(--dim); }
+    .pheno-m-lbl { font-family: var(--font-type); font-size: 0.64rem; margin-top: 4px; color: var(--ink-soft); }
+
+    .toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--ink); color: var(--card);
+      font-family: var(--font-type); font-size: 0.76rem; padding: 0.62rem 1rem; z-index: 2500;
+      opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 768px) {
+      .dossier-top { grid-template-columns: 1fr; }
+      .dossier-drawer { max-width: 100%; border-left: none; }
+      .search-wrap { max-width: 100%; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <!-- SVG-STEMPEL-FILTER -->
+  <svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+    <defs>
+      <filter id="grunge-stamp" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.085" numOctaves="3" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.1" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div class="ambient-stains" aria-hidden="true">
+    <svg viewBox="0 0 180 180" style="position:absolute;top:115px;right:2%;width:145px;height:145px;opacity:0.10;color:var(--terra);">
+      <circle cx="90" cy="90" r="68" fill="none" stroke="currentColor" stroke-width="4.5" stroke-dasharray="135 12 82 9 112 14"/>
+    </svg>
+  </div>
+
+  <!-- =======================================================================
+       HEADER: 48x48px TUSCHE-SIEGEL ("BAND 3B"), DE/EN, ARCHIV/NATUR, ROTLICHT
+       ======================================================================= -->
+  <header class="ledger-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-group">
+          <svg class="seal-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="32" cy="32" r="29" stroke-width="1.8" stroke-dasharray="16 2 22 2"/>
+            <circle cx="32" cy="32" r="23" stroke-width="1.05"/>
+            <line x1="32" y1="3" x2="32" y2="8"/><line x1="32" y1="56" x2="32" y2="61"/>
+            <line x1="3" y1="32" x2="8" y2="32"/><line x1="56" y1="32" x2="61" y2="32"/>
+            <path d="M22,19 L36,19 L46,17 L47,19.5 L38,21 L37,45 L30,46 L26,38 L24,28 Z" fill="currentColor" fill-opacity="0.14" stroke-width="1.35"/>
+            <text x="32" y="15" text-anchor="middle" font-family="Special Elite, monospace" font-size="6.4" fill="currentColor" stroke="none">BAND 3B</text>
+            <text x="32" y="54" text-anchor="middle" font-family="Special Elite, monospace" font-size="5.4" fill="currentColor" stroke="none">NAMIBIA</text>
+          </svg>
+          <div>
+            <div class="brand-kicker" data-i18n="kicker">NAMIBIA_PACK_V4 · OFFLINE-ERWEITERUNGSPAKET</div>
+            <h1 class="brand-title" data-i18n="appTitle">Namibia Feldbuch — Erweiterungspaket 3B: Vögel &amp; Reptilien</h1>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="seg-group" role="group" aria-label="Photo look">
+            <button type="button" class="seg-btn active" data-tone="archival" data-i18n="toneArc">Archiv</button>
+            <button type="button" class="seg-btn" data-tone="natural" data-i18n="toneNat">Natur</button>
+          </div>
+          <button type="button" class="btn btn-darkroom" id="nightBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span data-i18n="btnDarkroom">Dunkelkammer</span>
+          </button>
+          <div class="seg-group" role="group" aria-label="Language">
+            <button type="button" class="seg-btn active" data-lang="de">DE</button>
+            <button type="button" class="seg-btn" data-lang="en">EN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- MANILA-INFOKASTEN MIT WORKFLOW-HINWEIS & EXPORT-BUTTONS -->
+    <section class="manila-box" aria-label="Export & Import">
+      <div class="manila-top">
+        <div class="manila-steps">
+          <span><span class="step-num">1</span><span data-i18n="step1">JSON-Paket herunterladen oder kopieren (28 Arten · NAMIBIA_PACK_V4)</span></span>
+          <span><span class="step-num">2</span><span data-i18n="step2">Im Haupt-Feldbuch unter Foto-Labor &amp; Export → + Arten-Pack (.json) importieren</span></span>
+        </div>
+        <span class="type" style="font-size:0.7rem;color:var(--terra);">20 VÖGEL · 8 REPTILIEN</span>
+      </div>
+      <div class="export-actions">
+        <button type="button" class="btn btn-terra" id="downloadJsonBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="btnDownload">namibia_paket_3b_voegel_reptilien.json herunterladen</span>
+        </button>
+        <button type="button" class="btn" id="copyJsonBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-i18n="btnCopy">JSON in Zwischenablage kopieren</span>
+        </button>
+        <span class="copy-stamp" id="copyStamp" data-i18n="stampCopied">KOPIERT</span>
+      </div>
+    </section>
+
+    <!-- FILTERLEISTE (38px) & MIKRO-FARBLEGENDE -->
+    <section class="paper-sheet">
+      <div class="filter-bar">
+        <div class="filter-pills" id="catPills">
+          <button type="button" class="filter-pill active" data-cat="all" data-i18n="fAll">Alle (28)</button>
+          <button type="button" class="filter-pill" data-cat="voegel" data-i18n="fAve">Vögel (20)</button>
+          <button type="button" class="filter-pill" data-cat="reptilien" data-i18n="fRep">Reptilien (8)</button>
+        </div>
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="searchInput" class="search-input" placeholder="Suche nach Name, wissenschaftlichem Namen, Region, Merkmal...">
+        </div>
+      </div>
+
+      <div class="micro-legend">
+        <div class="ml-items">
+          <span class="type" style="font-size:0.7rem;" data-i18n="legTitle">12-MONATS-PHÄNOLOGIE (J–D):</span>
+          <span class="ml-item"><span class="swatch sw-3"></span><span data-i18n="leg3">3 = Optimal / Hauptsaison</span></span>
+          <span class="ml-item"><span class="swatch sw-2"></span><span data-i18n="leg2">2 = Gut / Übergang</span></span>
+          <span class="ml-item"><span class="swatch sw-1"></span><span data-i18n="leg1">1 = Vereinzelt</span></span>
+          <span class="ml-item"><span class="swatch sw-0"></span><span data-i18n="leg0">0 = Selten / Abwesend</span></span>
+        </div>
+        <span class="type" id="shownCount" style="font-size:0.72rem;">28 / 28</span>
+      </div>
+    </section>
+
+    <!-- RESPONSIVE KARTEN-GRID -->
+    <section class="cards-grid" id="cardsGrid"></section>
+  </main>
+
+  <!-- KARTEIKARTEN-DOSSIER (SLIDE-OVER DRAWER) -->
+  <div class="drawer-backdrop" id="dossierBackdrop" role="dialog" aria-modal="true">
+    <aside class="dossier-drawer">
+      <div class="drawer-head">
+        <div>
+          <span class="cat-code" id="dCode">NAM-AVE-101</span>
+          <h2 class="sp-name" id="dName" style="font-size:1.52rem;">Art</h2>
+          <p class="sp-sci" id="dSci">Taxon</p>
+        </div>
+        <button type="button" class="btn" id="closeDrawerBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span data-i18n="btnClose">Schließen</span>
+        </button>
+      </div>
+      <div class="drawer-body" id="dossierBody"></div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function() {
+    'use strict';
+
+    /* =========================================================================
+       1. I18N (DE / EN)
+       ========================================================================= */
+    const I18N = {
+      de: {
+        kicker:'NAMIBIA_PACK_V4 · OFFLINE-ERWEITERUNGSPAKET',
+        appTitle:'Namibia Feldbuch — Erweiterungspaket 3B: Vögel & Reptilien',
+        toneArc:'Archiv', toneNat:'Natur', btnDarkroom:'Dunkelkammer',
+        step1:'JSON-Paket herunterladen oder kopieren (28 Arten · NAMIBIA_PACK_V4)',
+        step2:'Im Haupt-Feldbuch unter Foto-Labor & Export → + Arten-Pack (.json) importieren',
+        btnDownload:'namibia_paket_3b_voegel_reptilien.json herunterladen',
+        btnCopy:'JSON in Zwischenablage kopieren', stampCopied:'KOPIERT',
+        fAll:'Alle (28)', fAve:'Vögel (20)', fRep:'Reptilien (8)',
+        searchPh:'Suche nach Name, wissenschaftlichem Namen, Region, Merkmal...',
+        legTitle:'12-MONATS-PHÄNOLOGIE (J–D):',
+        leg3:'3 = Optimal / Hauptsaison', leg2:'2 = Gut / Übergang', leg1:'1 = Vereinzelt', leg0:'0 = Selten / Abwesend',
+        catAve:'Vogel', catRep:'Reptil', btnClose:'Schließen',
+        dDesc:'Beschreibung', dId:'Bestimmungsmerkmale', dPhoto:'Feld- & Fototipp', dHab:'Habitat & IUCN', dReg:'Verbreitung',
+        dPheno:'12-MONATS-PHÄNOLOGIE (JAN – DEZ · Y-ACHSE 0–3)',
+        wet1:'Regen (Jan–Apr)', dry:'Trockenwinter (Mai–Okt)', wet2:'Regen (Nov–Dez)',
+        monthsS:['J','F','M','A','M','J','J','A','S','O','N','D']
+      },
+      en: {
+        kicker:'NAMIBIA_PACK_V4 · OFFLINE EXPANSION PACK',
+        appTitle:'Namibia Field Journal — Expansion Pack 3B: Birds & Reptiles',
+        toneArc:'Archival', toneNat:'Natural', btnDarkroom:'Darkroom',
+        step1:'Download or copy JSON pack (28 species · NAMIBIA_PACK_V4)',
+        step2:'Import inside Master Field Journal under Photo Lab & Export → + Species Pack (.json)',
+        btnDownload:'Download namibia_paket_3b_voegel_reptilien.json',
+        btnCopy:'Copy JSON to Clipboard', stampCopied:'COPIED',
+        fAll:'All (28)', fAve:'Birds (20)', fRep:'Reptiles (8)',
+        searchPh:'Search name, scientific name, region, field marks...',
+        legTitle:'12-MONTH PHENOLOGY (J–D):',
+        leg3:'3 = Peak / Optimal', leg2:'2 = Good / Transition', leg1:'1 = Occasional', leg0:'0 = Rare / Absent',
+        catAve:'Bird', catRep:'Reptile', btnClose:'Close',
+        dDesc:'Description', dId:'Diagnostic Field Marks', dPhoto:'Field & Photo Tip', dHab:'Habitat & IUCN', dReg:'Distribution',
+        dPheno:'12-MONTH PHENOLOGY (JAN – DEC · Y-AXIS 0–3)',
+        wet1:'Wet (Jan–Apr)', dry:'Dry Winter (May–Oct)', wet2:'Wet (Nov–Dec)',
+        monthsS:['J','F','M','A','M','J','J','A','S','O','N','D']
+      }
+    };
+
+    /* =========================================================================
+       2. EXAKT 28 VOLLSTÄNDIGE, ZWEISPRACHIGE EINTRÄGE (20 VÖGEL + 8 REPTILIEN)
+       ========================================================================= */
+    const ENTRIES = [
+      // 20 VÖGEL (NAM-AVE-101 bis NAM-AVE-120)
+      { id:'NAM-AVE-101', cat:'voegel', de:'Ohrengeier', en:'Lappet-faced Vulture', sci:'Torgos tracheliotos', iucn:'EN', regions:['namib','etosha','kalahari','damaraland','kaokoland'], months:[2,2,2,2,3,3,3,3,3,3,2,2], wiki_en:'Lappet-faced_vulture', wiki_de:'Ohrengeier', habitat_de:'Aride Savannen, Namib-Kiesflächen & Akazienkronen', habitat_en:'Arid savannas, Namib gravel plains & flat-topped acacias', desc_de:'Größter und dominantester Geier des südlichen Afrikas mit bis zu 2,9 m Spannweite. Öffnet mit seinem gewaltigen Schnabel zähe Tierhäute für kleinere Geierarten.', desc_en:'Largest and most dominant vulture of southern Africa (wingspan to 2.9 m). Uses its massive bill to tear tough hide open for smaller vultures.', id_de:'Nackter rosa-roter Faltenkopf mit seitlichen Hautlappen, mächtiger Hakenschnabel, dunkles Gefieder und leuchtend weiße Federhosen.', id_en:'Bare pink-red wrinkled head with neck lappets, massive hooked bill, dark plumage, and contrasting white feathered thighs.', photo_de:'Tele 300–500 mm, f/5.6, 1/1000s; frühmorgens beim Sonnen auf Akazienkronen in der Namib oder an Etosha-Wasserlöchern.', photo_en:'300–500 mm, f/5.6, 1/1000s; morning sunning atop Namib acacias or bathing at Etosha waterholes.' },
+      { id:'NAM-AVE-102', cat:'voegel', de:'Kampfadler', en:'Martial Eagle', sci:'Polemaetus bellicosus', iucn:'EN', regions:['etosha','kalahari','waterberg','damaraland','caprivi'], months:[2,2,2,2,3,3,3,3,3,2,2,2], wiki_en:'Martial_eagle', wiki_de:'Kampfadler', habitat_de:'Offene Savannen, Dornbuschland & Trockenwälder', habitat_en:'Open savannas, thornbush & dry woodlands', desc_de:'Kraftvollster Adler Afrikas, der aus großer Höhe bis zu 5 km weit entfernte Beute (Perlhühner, Warane, kleine Antilopen) erspäht.', desc_en:'Africa\'s most powerful eagle, spotting prey (guineafowl, monitors, small antelope) from soaring heights up to 5 km away.', id_de:'Dunkelbraune Kapuze und Brust scharf abgesetzt gegen weißen, dunkel gefleckten Bauch; leuchtend gelbe Augen und lange befiederte Beine.', id_en:'Dark chocolate hood sharply demarcated against white spotted belly; piercing yellow eyes and long feathered legs.', photo_de:'Tele 400–600 mm, f/5.6, 1/1600s; ruht oft weithin sichtbar auf dem höchsten abgestorbenen Baum nahe einem Wasserloch.', photo_en:'400–600 mm, f/5.6, 1/1600s; frequently perches visibly atop the tallest dead tree near a waterhole.' },
+      { id:'NAM-AVE-103', cat:'voegel', de:'Gaukler', en:'Bateleur', sci:'Terathopius ecaudatus', iucn:'EN', regions:['etosha','kalahari','caprivi','waterberg','damaraland'], months:[3,3,3,3,3,3,3,3,3,3,3,3], wiki_en:'Bateleur', wiki_de:'Gaukler_(Vogel)', habitat_de:'Savannen & offene Trockenwälder landesweit', habitat_en:'Savannas & open dry woodlands nationwide', desc_de:'Unverwechselbarer Akrobat des namibischen Himmels, der täglich hunderte Kilometer im tiefen Gleitflug ohne Flügelschlag patrouilliert.', desc_en:'Unmistakable aerial acrobat patrolling hundreds of kilometers daily in low rocking glides without flapping.', id_de:'Nahezu schwanzlose, dreieckige Flugsilhouette; tiefschwarzes Gefieder, kastanienbrauner Rücken, leuchtend rotes Gesicht und rote Beine.', id_en:'Virtually tailless triangular wing silhouette; jet-black body, chestnut back, bright red bare face and legs.', photo_de:'400 mm, 1/2000s, +0.7 EV gegen hellen Himmel; im tiefen Gegenlicht schimmern die weißen Unterflügeldecken eindrucksvoll.', photo_en:'400 mm, 1/2000s, +0.7 EV against bright sky; low glides reveal crisp white underwing linings.' },
+      { id:'NAM-AVE-104', cat:'voegel', de:'Schreiseeadler', en:'African Fish Eagle', sci:'Icthyophaga vocifer', iucn:'LC', regions:['caprivi','kaokoland','fishriver'], months:[2,2,2,2,3,3,3,3,3,3,2,2], wiki_en:'African_fish_eagle', wiki_de:'Schreiseeadler', habitat_de:'Perennierende Flüsse (Zambezi, Kwando, Okavango, Kunene)', habitat_en:'Perennial rivers (Zambezi, Kwando, Okavango, Kunene)', desc_de:'Die ikonische Stimme Afrikas: wirft beim durchdringenden Ruf den Kopf weit in den Nacken. Stößt aus Uferbäumen pfeilschnell auf Fische.', desc_en:'Iconic voice of Africa, throwing its head back during its ringing call. Stoops swiftly from riverside trees to snatch fish.', id_de:'Schneeweißer Kopf, Hals, Brust und Schwanz; kastanienbrauner Bauch und tiefschwarze Schwingen.', id_en:'Snow-white head, neck, breast, and tail; rich chestnut belly and black wings.', photo_de:'Vom Boot im Caprivi mit 300–400 mm, 1/2000s für Sturzflug-Serien; Morgenlicht betont den weißen Kopf gegen dunkles Uferlaub.', photo_en:'From a Caprivi river boat with 300–400 mm, 1/2000s for swoop sequences; dawn light separates white head from dark foliage.' },
+      { id:'NAM-AVE-105', cat:'voegel', de:'Paradieskranich', en:'Blue Crane', sci:'Anthropoides paradiseus', iucn:'VU', regions:['etosha'], months:[3,3,3,2,1,1,1,1,1,2,2,3], wiki_en:'Blue_crane', wiki_de:'Paradieskranich', habitat_de:'Offene Grasebenen am Rand der Etosha-Pfanne (isolierte Population)', habitat_en:'Open grasslands bordering Etosha Pan (isolated population)', desc_de:'Elegante, stark gefährdete Reliktpopulation von nur wenigen Dutzend Brutpaaren rund um Etosha — hunderte Kilometer getrennt von Südafrika.', desc_en:'Elegant isolated relict population of only a few dozen pairs around Etosha Pan — separated by hundreds of kilometers from South Africa.', id_de:'Blass blaugraues Gefieder, runder weißlicher Oberkopf und lange, bis zum Boden schleppende dunkle Armschwingen.', id_en:'Pale blue-grey plumage, bulbous whitish crown, and long dark trailing tertial plumes.', photo_de:'Besonders um Andoni und Fischer\'s Pan (Ost-Etosha) nach Sommerregen; 400–500 mm, tiefe Perspektive aus dem Fahrzeug.', photo_en:'Best around Andoni and Fischer\'s Pan (eastern Etosha) after summer rains; 400–500 mm from low vehicle angle.' },
+      { id:'NAM-AVE-106', cat:'voegel', de:'Rüppelltrappe', en:'Rüppell\'s Korhaan', sci:'Heterotetrax rueppelii', iucn:'LC', regions:['namib','damaraland','kaokoland','spitzkoppe'], months:[2,2,2,3,3,3,3,3,3,3,2,2], wiki_en:'R%C3%BCppell%27s_korhaan', wiki_de:'R%C3%BCppelltrappe', habitat_de:'Aride Kieswüsten, Namib-Rand & Trockengras-Ebenen', habitat_en:'Arid gravel deserts, Namib fringe & dry grass flats', desc_de:'Charaktervogel der westnamibischen Kieswüsten; lebt in Paaren oder kleinen Familiengruppen und verrät sich durch krächzende Duettrufe.', desc_en:'Signature bustard of western Namibian gravel plains; lives in pairs or family trios announcing themselves with harsh frog-like duets.', id_de:'Sandbrauner Rücken, hellgrauer Hals mit zwei scharfen schwarzen Vertikalstreifen entlang von Kehle und Nacken.', id_en:'Sandy-brown back, pale grey neck marked by crisp black vertical stripes down throat and nape.', photo_de:'300–400 mm, f/5.6; bleibt auf Schotterpisten im Damaraland oft kurz stehen — Motor abstellen und ruhig im Seitenlicht fotografieren.', photo_en:'300–400 mm, f/5.6; often pauses beside Damaraland gravel tracks — cut engine and shoot in low sidelight.' },
+      { id:'NAM-AVE-107', cat:'voegel', de:'Gabelracke', en:'Lilac-breasted Roller', sci:'Coracias caudatus', iucn:'LC', regions:['etosha','caprivi','waterberg','kalahari','damaraland'], months:[2,2,2,2,3,3,3,3,3,3,2,2], wiki_en:'Lilac-breasted_roller', wiki_de:'Gabelracke', habitat_de:'Offene Savannen, Akazien- & Mopane-Buschland', habitat_en:'Open savannas, acacia & mopane woodland', desc_de:'Einer der farbenprächtigsten Ansitzjäger Afrikas; stürzt sich von exponierten Zweigen auf große Insekten, Skorpione und Eidechsen.', desc_en:'One of Africa\'s most colorful perch hunters; swoops from exposed acacia tips onto large insects, scorpions, and lizards.', id_de:'Fliederfarbene Brust, türkisblauer Bauch, kobaltblaue Flügel und zwei lange, spießförmige äußere Schwanzfedern.', id_en:'Lilac breast, turquoise belly, cobalt wings, and two elongated outer tail streamers.', photo_de:'300–400 mm, 1/2000s für Abflug-Aufnahmen (zeigt leuchtend blaue Flügel); im warmen Morgenlicht sitzen sie oft sehr zutraulich.', photo_en:'300–400 mm, 1/2000s for takeoff bursts showing electric-blue wings; very approachable on morning perches.' },
+      { id:'NAM-AVE-108', cat:'voegel', de:'Schwalbenschwanzspint', en:'Swallow-tailed Bee-eater', sci:'Merops hirundineus', iucn:'LC', regions:['etosha','kalahari','waterberg','damaraland','caprivi'], months:[2,2,2,3,3,3,3,3,3,3,2,2], wiki_en:'Swallow-tailed_bee-eater', wiki_de:'Schwalbenschwanzspint', habitat_de:'Trockene Dornbuschsavanne & Trockenflussränder', habitat_en:'Dry thornbush savanna & ephemeral river margins', desc_de:'Zierlicher Bienenfresser, der im Gegensatz zu Zugvogel-Arten auch im namibischen Trockenwinter zuverlässig in kleinen Trupps anzutreffen ist.', desc_en:'Dainty bee-eater reliably present even through Namibian dry winter in small cohesive groups.', id_de:'Tief gegabelter türkisblauer Schwanz, leuchtend gelbe Kehle mit blauem Brustband und schwarzer Augenmaske.', id_en:'Deeply forked turquoise tail, bright yellow throat bordered by a blue chest band, and black eye mask.', photo_de:'300–400 mm, f/5.6; kehrt nach jedem Insektenfang meist exakt auf denselben kahlen Dornenzweig zurück.', photo_en:'300–400 mm, f/5.6; reliably returns to the exact same bare thorn twig after hawking insects.' },
+      { id:'NAM-AVE-109', cat:'voegel', de:'Monteiro-Toko', en:'Monteiro\'s Hornbill', sci:'Tockus monteiri', iucn:'LC', regions:['damaraland','spitzkoppe','waterberg','kaokoland','namib'], months:[2,2,2,3,3,3,3,3,3,3,2,2], wiki_en:'Monteiro%27s_hornbill', wiki_de:'Monteiro-Toko', habitat_de:'Felsige Berghänge, Granit-Inselberge & Trockensavanne', habitat_en:'Rocky hillsides, granite inselbergs & arid savanna', desc_de:'Namibischer Nah-Endemit und größter der trockenen Nashornvögel; gräbt mit seinem schweren Schnabel nach Knollen und Insektenlarven.', desc_en:'Namibian near-endemic and largest dry-country hornbill; digs for bulbs and insect larvae with its heavy bill.', id_de:'Langer, abwärts gebogener tiefroter Schnabel, dunkle graubraune Kapuze, weiß gefleckte Flügel und breite weiße äußere Schwanzfedern.', id_en:'Long decurved deep-red bill, dark grey-brown hood, white-spotted wings, and broad white outer tail feathers.', photo_de:'Sehr zuverlässig an der Spitzkoppe und am Waterberg; 200–400 mm, Profil-Aufnahme betont die markante Schnabelform.', photo_en:'Very reliable at Spitzkoppe and Waterberg; 200–400 mm, clean side profile highlights the massive bill.' },
+      { id:'NAM-AVE-110', cat:'voegel', de:'Südlicher Gelbschnabeltoko', en:'Southern Yellow-billed Hornbill', sci:'Tockus leucomelas', iucn:'LC', regions:['etosha','kalahari','waterberg','damaraland','caprivi'], months:[3,3,3,3,3,3,3,3,3,3,3,3], wiki_en:'Southern_yellow-billed_hornbill', wiki_de:'S%C3%BCdlicher_Gelbschnabeltoko', habitat_de:'Mopane- & Akaziensavanne, Rastcamps', habitat_en:'Mopane & acacia savanna, rest camps', desc_de:'Bekannter „Flying Banana“-Vogel der Savanne; sehr gesellig und neugierig rund um Picknickplätze und Wasserlöcher.', desc_en:'Famous "flying banana" of southern African savannas; bold and inquisitive around picnic sites and camps.', id_de:'Großer gebogener, leuchtend gelber Schnabel, rosa Haut um das Auge und kräftig weiß gepunktete dunkle Flügel.', id_en:'Large decurved bright yellow bill, pink bare orbital skin, and boldly white-spotted dark wings.', photo_de:'100–300 mm; beim morgendlichen Balzruf („tok-tok-tok“) klappt er die Flügel tief herab — perfekter Moment für Action-Porträts.', photo_en:'100–300 mm; drops wings low while bowing during morning "tok-tok" display calls.' },
+      { id:'NAM-AVE-111', cat:'voegel', de:'Rosenköpfchen', en:'Rosy-faced Lovebird', sci:'Agapornis roseicollis', iucn:'LC', regions:['damaraland','spitzkoppe','waterberg','namib','fishriver','kaokoland'], months:[2,2,2,3,3,3,3,3,3,3,2,2], wiki_en:'Rosy-faced_lovebird', wiki_de:'Rosenk%C3%B6pfchen', habitat_de:'Trockene Felslandschaften & Canyons nahe Wasserstellen', habitat_en:'Arid rocky hills & canyons within flight range of water', desc_de:'Laute, farbenfrohe Zwergpapageien, die in dichten Schwärmen an Felsquellen trinken und oft in Siedelweber-Nestern brüten.', desc_en:'Noisy colorful lovebirds arriving in tight flocks at rock pools and frequently nesting inside sociable weaver colonies.', id_de:'Kompakter grüner Körper, kurzer gerundeter Schwanz, leuchtend pfirsich-rosarote Gesichtsmaske und blauer Bürzel.', id_en:'Compact green body, short rounded tail, bright peach-rose face mask, and electric-blue rump.', photo_de:'Morgens an kleinen Felsquellen (Spitzkoppe, Waterberg, Naukluft); 300 mm, 1/1600s für rasante Anflüge.', photo_en:'Wait at small rock springs at dawn (Spitzkoppe, Waterberg); 300 mm, 1/1600s for fast flock approaches.' },
+      { id:'NAM-AVE-112', cat:'voegel', de:'Dünenlerche', en:'Dune Lark', sci:'Calendulauda erythrochlamys', iucn:'LC', regions:['namib','swakop'], months:[3,3,3,3,3,3,3,3,3,3,3,3], wiki_en:'Dune_lark', wiki_de:'D%C3%BCnenlerche', habitat_de:'Ausschließlich Namib-Sandmeer (Stipagrostis-Grasbüschel)', habitat_en:'Strictly Namib Sand Sea (Stipagrostis grass hummocks)', desc_de:'Namibias EINZIGER strenger Vogel-Endemit! Kommt weltweit ausschließlich in den roten Sanddünen zwischen Kuiseb-Fluss und Lüderitz vor.', desc_en:'Namibia\'s ONLY true endemic bird! Occurs nowhere else on Earth except the red sand dunes between the Kuiseb River and Lüderitz.', id_de:'Warm sand-rötliches, perfekt getarntes Gefieder, weißer Überaugenstreif, schlanker leicht gebogener Schnabel und rascher Lauf.', id_en:'Warm rufous-sand camouflage plumage, crisp white supercilium, slender slightly decurved bill, brisk running gait.', photo_de:'Frühmorgens an den bewachsenen Dünenfüßen bei Sossusvlei oder Rooibank; 400 mm, sehr tiefe Bodenperspektive im roten Sand.', photo_en:'Dawn along vegetated dune bases at Sossusvlei or Rooibank; 400 mm, belly-low angle against red sand.' },
+      { id:'NAM-AVE-113', cat:'voegel', de:'Hartlaubfrankolin', en:'Hartlaub\'s Spurfowl', sci:'Pternistis hartlaubi', iucn:'LC', regions:['spitzkoppe','damaraland','waterberg','kaokoland'], months:[2,2,2,3,3,3,3,3,3,2,2,2], wiki_en:'Hartlaub%27s_spurfowl', wiki_de:'Hartlaubfrankolin', habitat_de:'Granit-Inselberge & steile Felsblöcke (Erongo, Spitzkoppe)', habitat_en:'Granite inselbergs & boulder-strewn kopjes (Erongo, Spitzkoppe)', desc_de:'Kleines, scheues Fels-Hühnervogel-Endemit der nordwestnamibischen Granitberge; verrät sich in der Morgendämmerung durch schrille Duette.', desc_en:'Small elusive rock-dwelling spurfowl of northwestern Namibian granite kopjes; reveals itself through ringing dawn duets.', id_de:'Kräftiger dunkler Schnabel, markanter weißer Augenstreif, gestrichelte Brust und gelbe Beine; bewegt sich gebückt über Granitplatten.', id_en:'Stout dark bill, bold white supercilium, streaked breast, and yellow legs; creeps over bare granite slabs.', photo_de:'Zum Sonnenaufgang an den Granitblöcken der Spitzkoppe oder im Erongo-Gebirge; 300–400 mm, auf warmen Felskontrast achten.', photo_en:'At sunrise on Spitzkoppe or Erongo granite domes; 300–400 mm, warm rock tones frame the bird cleanly.' },
+      { id:'NAM-AVE-114', cat:'voegel', de:'Weißschwanzwürger', en:'White-tailed Shrike', sci:'Lanioturdus torquatus', iucn:'LC', regions:['damaraland','spitzkoppe','waterberg','etosha','kaokoland'], months:[2,2,2,3,3,3,3,3,3,3,2,2], wiki_en:'White-tailed_shrike', wiki_de:'Wei%C3%9Fschwanzw%C3%BCrger', habitat_de:'Trockene Dornbuschsavanne & felsige Akazientäler', habitat_en:'Arid thornbush savanna & rocky acacia valleys', desc_de:'Charakteristischer Nah-Endemit Namibias mit unverwechselbarem, hüpfendem Gang am Boden und klaren, pfeifenden Rufen.', desc_en:'Distinctive Namibian near-endemic with a bouncy ground-hopping gait and loud clear whistling calls.', id_de:'Kontrastreich schwarz-weiß-graues Gefieder, breites schwarzes Brustband und extrem kurzer, fast reinweißer Stummelschwanz.', id_en:'Bold pied black-white-grey plumage, broad black breast band, and ultra-short almost pure white stubby tail.', photo_de:'Häufig am Waterberg und rund um Halali/Damaraland; 300–400 mm, schnelle Verschlusszeit (1/1250s) wegen ständigen Hüpfens.', photo_en:'Common at Waterberg and Halali/Damaraland; 300–400 mm, fast shutter (1/1250s) for constant hopping.' },
+      { id:'NAM-AVE-115', cat:'voegel', de:'Felsenspringer', en:'Rockrunner', sci:'Achaetops pycnopygius', iucn:'LC', regions:['spitzkoppe','damaraland','waterberg','kaokoland'], months:[2,2,2,3,3,3,3,3,3,2,2,2], wiki_en:'Rockrunner', wiki_de:'Felsenspringer', habitat_de:'Felsige Berghänge mit Grasbüscheln & Geröll', habitat_en:'Rocky boulder slopes with grass tufts & scrub', desc_de:'Einer der begehrtesten Spezialisten Namibias; hüpft flink wie eine Maus zwischen Felsblöcken und singt von exponierten Steinspitzen.', desc_en:'One of Namibia\'s most sought-after rock specialists; bounds mouse-like among boulders and sings from exposed rock tips.', id_de:'Kräftig schwarz-weiß gestrichelte Kehle und Kopfseiten, rötlich-kastanienbrauner Bauch und Bürzel sowie langer dunkler Schwanz.', id_en:'Boldly black-and-white streaked throat and face, rich rufous-chestnut belly and rump, and long dark tail.', photo_de:'Frühmorgens am Waterberg-Hang oder an der Spitzkoppe dem melodischen Gesang folgen; 400 mm, f/5.6.', photo_en:'Follow its clear melodious song at dawn on Waterberg or Spitzkoppe slopes; 400 mm, f/5.6.' },
+      { id:'NAM-AVE-116', cat:'voegel', de:'Damaraseeschwalbe', en:'Damara Tern', sci:'Sternula balaenarum', iucn:'VU', regions:['swakop','namib'], months:[3,3,2,1,0,0,0,0,1,2,3,3], wiki_en:'Damara_tern', wiki_de:'Damaraseeschwalbe', habitat_de:'Kiesflächen hinter den Küstendünen (Swakopmund–Walvis Bay)', habitat_en:'Coastal gravel plains behind dunes (Swakopmund–Walvis Bay)', desc_de:'Kleinste Seeschwalbe des südlichen Afrikas (~98 % des Weltbestandes brüten an der namibischen Küste). Streng geschützte Brutgebiete!', desc_en:'Smallest tern of southern Africa (~98% of the global population breeds along Namibia\'s coast). Strictly protected breeding plains!', id_de:'Tiefschwarze Kappe bis zum Schnabelansatz, komplett schwarzer Schnabel und zierlicher, schneller Rüttelflug über der Brandung.', id_en:'Full jet-black cap extending to bill base, all-black bill, and buoyant hovering flight over the surf.', photo_de:'Brutgebiete NIEMALS befahren! Am besten im Sommer (Nov–Mär) beim Jagen über der Lagune von Walvis Bay mit 400 mm, 1/2500s.', photo_en:'NEVER drive onto marked breeding plains! Photograph fishing over Walvis Bay Lagoon in summer (Nov–Mar) at 1/2500s.' },
+      { id:'NAM-AVE-117', cat:'voegel', de:'Kap-Tölpel', en:'Cape Gannet', sci:'Morus capensis', iucn:'EN', regions:['swakop','namib'], months:[2,2,2,2,3,3,3,3,3,3,2,2], wiki_en:'Cape_gannet', wiki_de:'Kapt%C3%B6lpel', habitat_de:'Kalter Benguela-Strom & Guano-Inseln (Ichaboe, Mercury)', habitat_en:'Cold Benguela Current & offshore guano islands', desc_de:'Spektakulärer Stoßtaucher, der aus bis zu 30 m Höhe mit angelegten Flügeln pfeilschnell in Sardinen-Schwärme stürzt.', desc_en:'Spectacular plunge-diver folding its wings to spear headfirst from 30 m into Benguela sardine shoals.', id_de:'Schneeweißes Gefieder mit tiefschwarzen Flügelspitzen und Schwanz, warm goldgelber Kopf und blauer Augenring.', id_en:'Snow-white body with black wingtips and tail, warm golden-ochre head, and electric-blue eye ring.', photo_de:'Auf Bootsfahrten vor Walvis Bay (300–400 mm, 1/2500s); im Gleitflug gegen das dunkle Atlantikwasser ideal freigestellt.', photo_en:'Boat trips off Walvis Bay (300–400 mm, 1/2500s); glides cleanly separated against dark Atlantic swells.' },
+      { id:'NAM-AVE-118', cat:'voegel', de:'Brillenpinguin', en:'African Penguin', sci:'Spheniscus demersus', iucn:'CR', regions:['swakop','namib'], months:[2,2,2,2,3,3,3,3,3,3,2,2], wiki_en:'African_penguin', wiki_de:'Brillenpinguin', habitat_de:'Küstengewässer & Inseln vor Lüderitz (Halifax Island)', habitat_en:'Coastal waters & islands off Lüderitz (Halifax Island)', desc_de:'Vom Aussterben bedrohter Pinguin des Benguela-Stroms; bekannt für seinen eselsähnlichen Ruf („Jackass Penguin“).', desc_en:'Critically endangered Benguela Current penguin famous for its donkey-like braying call ("Jackass Penguin").', id_de:'Schwarz-weißes Bauchmuster mit hufeisenförmigem schwarzem Brustband, feinen schwarzen Brustpunkten und rosa Hautfleck über dem Auge.', id_en:'Crisp black horseshoe chest band, unique black belly spots, and pink bare heat-exchange patch above each eye.', photo_de:'Per Katamaran-Tour ab Lüderitz zur Kolonie auf Halifax Island; 300–400 mm, 1/1250s gegen Schiffsbewegung.', photo_en:'Catamaran excursion from Lüderitz to Halifax Island colony; 300–400 mm, 1/1250s to counter swell motion.' },
+      { id:'NAM-AVE-119', cat:'voegel', de:'Kronenkiebitz', en:'Crowned Lapwing', sci:'Vanellus coronatus', iucn:'LC', regions:['etosha','kalahari','waterberg','damaraland','namib'], months:[3,3,3,3,3,3,3,3,3,3,3,3], wiki_en:'Crowned_lapwing', wiki_de:'Kronenkiebitz', habitat_de:'Kurzgras-Ebenen, Pfannenränder & Camp-Rasen', habitat_en:'Short-grass plains, pan edges & camp clearings', desc_de:'Wachsamer Bodenvogel, der Eindringlinge und Raubtiere mit durchdringenden Warnrufen und Scheinangriffen lautstark verjagt.', desc_en:'Alert ground plover loudly mobbing predators and intruders with piercing alarm calls and dive-bombing displays.', id_de:'Auffälliger weißer Ring um eine schwarze Scheitelkappe („Krone“), lange leuchtend rote Beine und roter Schnabel mit schwarzer Spitze.', id_en:'Striking white ring encircling a black crown ("halo"), long bright red legs, and red black-tipped bill.', photo_de:'Fast in jedem Camp und an Etosha-Pisten; 200–400 mm aus niedriger Perspektive, achte auf das typische Aufstellen bei Alarm.', photo_en:'Common in camps and along Etosha tracks; 200–400 mm from low angle captures its crisp crown pattern.' },
+      { id:'NAM-AVE-120', cat:'voegel', de:'Perlzwergkauz', en:'Pearl-spotted Owlet', sci:'Glaucidium perlatum', iucn:'LC', regions:['etosha','waterberg','kalahari','damaraland','caprivi'], months:[2,2,2,3,3,3,3,3,3,3,2,2], wiki_en:'Pearl-spotted_owlet', wiki_de:'Perlzwergkauz', habitat_de:'Akazien- & Mopane-Savanne, Camp-Bäume', habitat_en:'Acacia & mopane savanna, wooded camps', desc_de:'Nur starengroße, teilweise tagaktive Mini-Eule mit „falschen Augen“ im Nacken zur Abschreckung angreifender Kleinvögel.', desc_en:'Starling-sized partly diurnal mini-owl sporting false "eyes" on the back of its neck to deter mobbing songbirds.', id_de:'Weiß gepunkteter Oberkopf, leuchtend gelbe Augen und zwei markante schwarze, weiß gerandete Augenflecken am Hinterkopf.', id_en:'White-pearled crown, bright yellow eyes, and two bold black white-rimmed false eyespots on the nape.', photo_de:'Oft verraten aufgeregt warnende Kleinvögel seinen Sitzplatz; 300–500 mm, f/5.6 — im Camp Halali und am Waterberg häufig.', photo_en:'Mobbing songbirds often give away its daytime perch; 300–500 mm, f/5.6 around Halali and Waterberg.' },
+
+      // 8 REPTILIEN (NAM-REP-101 bis NAM-REP-108)
+      { id:'NAM-REP-101', cat:'reptilien', de:'Zwergpuffotter', en:'Péringuey\'s Adder', sci:'Bitis peringueyi', iucn:'LC', regions:['namib','swakop'], months:[3,3,2,2,1,1,1,1,2,2,3,3], wiki_en:'Bitis_peringueyi', wiki_de:'Zwergpuffotter', habitat_de:'Feiner Dünensand der Namib (Swakopmund bis Sossusvlei)', habitat_en:'Fine windblown Namib sand dunes (Swakopmund to Sossusvlei)', desc_de:'Winziger, hochspezialisierter Seitenwinder (20–30 cm), der sich bis auf die Augen im Sand eingräbt und Eidechsen mit der Schwanzspitze anlockt.', desc_en:'Tiny specialized sidewinder (20–30 cm) that buries itself flush in sand with only eyes exposed, wriggling its tail tip as a lure.', id_de:'Hoch auf der Kopfoberseite sitzende Augen, sandfarbene Tarnung, oft tiefschwarze Schwanzspitze und parallele J-förmige Seitenwinder-Spuren.', id_en:'Eyes positioned high on top of head, sandy camouflage, often jet-black tail tip, and parallel J-shaped sidewinding tracks.', photo_de:'Nur mit sicherem Abstand (giftig!) und 100–200 mm Makro/Tele auf geführter Living-Desert-Tour bei Swakopmund fotografieren.', photo_en:'Maintain safe distance (venomous!) using 100–200 mm macro/tele on a guided Living Desert tour near Swakopmund.' },
+      { id:'NAM-REP-102', cat:'reptilien', de:'Namib-Palmato-Gecko', en:'Namib Sand Gecko', sci:'Pachydactylus rangei', iucn:'LC', regions:['namib','swakop'], months:[3,3,3,2,1,1,1,1,2,2,3,3], wiki_en:'Pachydactylus_rangei', wiki_de:'Palmatogecko', habitat_de:'Feine Sanddünen der küstennahen Namib', habitat_en:'Fine coastal Namib sand dunes', desc_de:'Streng nachtaktiver, fast durchscheinender Dünengecko; nimmt Flüssigkeit auf, indem er morgens kondensierten Nebel von seinen Augen leckt.', desc_en:'Strictly nocturnal translucent dune gecko that drinks by licking condensed coastal fog directly off its large eyes.', id_de:'Lachsfarben-transparente Haut, riesige dunkle Augen ohne Lider und breite Schwimmhäute zwischen allen Zehen („Sand-Schneeschuhe“).', id_en:'Salmon-pink translucent skin, huge lidless eyes, and webbed toes acting as sand snowshoes.', photo_de:'90–105 mm Makro, f/8, weiches seitliches Licht (keine harte direkte LED); auf geführten Dünen-Exkursionen ab Swakopmund.', photo_en:'90–105 mm macro, f/8, soft diffused side-light; encountered on specialist dune tours from Swakopmund.' },
+      { id:'NAM-REP-103', cat:'reptilien', de:'Namib-Wüstenchamäleon', en:'Namaqua Chameleon', sci:'Chamaeleo namaquensis', iucn:'LC', regions:['namib','swakop','damaraland','fishriver'], months:[2,2,2,2,2,1,1,2,2,2,2,2], wiki_en:'Namaqua_chameleon', wiki_de:'W%C3%BCstencham%C3%A4leon', habitat_de:'Kieswüsten & spärlich bewachsene Dünenränder', habitat_en:'Gravel desert plains & sparse dune margins', desc_de:'Eines der wenigen bodenlebenden Chamäleons der Welt; reguliert seine Körpertemperatur durch extremen Farbwechsel von Tiefschwarz zu Hellgrau.', desc_en:'One of the world\'s few ground-dwelling chameleons; thermoregulates via dramatic color shifts from jet-black to pale ash-grey.', id_de:'Hoher Helm, spitz gesägter Rückenkamm, Greifzangen-Füße und kurzer, nicht zum Greifen eingerollter Bodenläufer-Schwanz.', id_en:'Elevated casque, spiky dorsal crest, zygodactyl feet, and short non-prehensile ground-walking tail.', photo_de:'Tiefe Bodenperspektive mit 100–200 mm, f/5.6; morgens tiefschwarz zur Wärmeaufnahme, mittags hellgrau zur Reflexion.', photo_en:'Belly-low angle with 100–200 mm, f/5.6; jet-black at dawn to absorb heat, pale grey by midday.' },
+      { id:'NAM-REP-104', cat:'reptilien', de:'Schaufelschnauzen-Eidechse', en:'Shovel-snouted Lizard', sci:'Meroles anchietae', iucn:'LC', regions:['namib','swakop'], months:[3,3,3,3,2,2,2,2,3,3,3,3], wiki_en:'Meroles_anchietae', wiki_de:'Schaufelschnauzeneidechse', habitat_de:'Vegetationslose Lee-Hänge (Slipfaces) der Namib-Dünen', habitat_en:'Barren slipfaces of Namib sand dunes', desc_de:'Berühmt für ihren „Thermotanz“ auf bis zu 60 °C heißem Dünensand; bei Gefahr taucht sie kopfüber wie ein Fisch in den lockeren Sand.', desc_en:'Famous for its "thermal dance" atop 60 °C dune sand; dives headfirst into loose sand like a fish when threatened.', id_de:'Keilförmige Schaufelschnauze, fein genetzte Sandtarnung und abwechselndes diagonales Hochheben von Vorder- und Hinterbein.', id_en:'Wedge-shaped shovel snout, fine reticulated sand pattern, and alternating diagonal lifting of opposite legs.', photo_de:'300–400 mm, 1/2000s, Serienbild auf den sonnigen Dünenhängen bei Sossusvlei oder Walvis Bay ab ca. 10 Uhr.', photo_en:'300–400 mm, 1/2000s burst mode on sunlit dune slipfaces at Sossusvlei or Walvis Bay from ~10:00.' },
+      { id:'NAM-REP-105', cat:'reptilien', de:'Kap-Kobra', en:'Cape Cobra', sci:'Naja nivea', iucn:'LC', regions:['kalahari','fishriver','namib','waterberg'], months:[3,3,2,2,1,0,0,1,2,2,3,3], wiki_en:'Cape_cobra', wiki_de:'Kapkobra', habitat_de:'Aride Savannen, Kalahari-Dünen & Siedelweber-Nester', habitat_en:'Arid savannas, Kalahari dunes & sociable weaver nests', desc_de:'Tagaktive, hochgiftige Giftnatter des südlichen Namibias; klettert geschickt in Kameldornbäume, um Siedelweber-Nester zu plündern.', desc_en:'Diurnal highly venomous elapid of southern Namibia; climbs agilely into camel thorns to raid sociable weaver nests.', id_de:'Farbvariabel von honiggelb über kupferbraun bis gesprenkelt; spreizt bei Drohung einen breiten, symmetrischen Nackenschild.', id_en:'Variable color from golden-yellow to copper-brown; spreads a broad symmetrical defensive hood when cornered.', photo_de:'Strengen Sicherheitsabstand (> 4 m) einhalten! Nur mit langem Tele (300–500 mm) aus dem Fahrzeug heraus fotografieren.', photo_en:'Maintain strict safe distance (> 4 m)! Photograph strictly with long telephoto (300–500 mm) from inside vehicle.' },
+      { id:'NAM-REP-106', cat:'reptilien', de:'Schwarze Mamba', en:'Black Mamba', sci:'Dendroaspis polylepis', iucn:'LC', regions:['etosha','waterberg','damaraland','caprivi','kaokoland'], months:[3,3,2,2,1,0,0,1,2,2,3,3], wiki_en:'Black_mamba', wiki_de:'Schwarze_Mamba', habitat_de:'Felsige Hügel, Termitenhügel & lichte Trockenwälder', habitat_en:'Rocky hills, termite mounds & open dry woodlands', desc_de:'Längste Giftschlange Afrikas (bis > 3 m) und extrem schnell, jedoch ausgesprochen scheu — weicht Menschen wann immer möglich rasch aus.', desc_en:'Africa\'s longest venomous snake (to > 3 m) and remarkably fast, yet extremely shy — flees human presence whenever possible.', id_de:'Trotz des Namens nicht schwarz, sondern olivgrau bis metallisch graubraun; sargförmiger Kopf und tiefschwarzes Maulinnere bei Drohung.', id_en:'Not black but olive-grey to gunmetal brown; coffin-shaped head and jet-black mouth interior displayed only when cornered.', photo_de:'Niemals in die Enge treiben oder Weg abschneiden! Zufällige Sichtungen nur aus sicherem Fahrzeugabstand mit langem Tele.', photo_en:'Never corner or block its escape path! Document chance encounters strictly from inside a vehicle with long tele.' },
+      { id:'NAM-REP-107', cat:'reptilien', de:'Felsenwaran', en:'Rock Monitor', sci:'Varanus albigularis', iucn:'LC', regions:['waterberg','etosha','kalahari','damaraland','caprivi','fishriver'], months:[3,3,3,2,1,0,0,1,2,2,3,3], wiki_en:'Rock_monitor', wiki_de:'Steppenwaran', habitat_de:'Felsige Savannen, Baumhöhlen & Waterberg-Plateau', habitat_en:'Rocky savannas, tree hollows & Waterberg Plateau', desc_de:'Massiver, bis 1,5 m langer Landwaran, der im kühlen Winter monatelang ruht und ab den ersten Sommerregen aktiv auf Nahrungssuche geht.', desc_en:'Heavy-limbed terrestrial monitor up to 1.5 m long; aestivates through cool winter and becomes active with summer warmth.', id_de:'Kräftige Gliedmaßen mit starken Krallen, runde Nasenlöcher nahe den Augen, lange gegabelte Zunge und gebänderter Schwanz.', id_en:'Stout clawed limbs, slit nostrils near eyes, long forked tongue, and stout banded tail.', photo_de:'200–400 mm, f/8; im Sommer oft beim Überqueren von Pisten oder beim Sonnen auf Felsen am Waterberg.', photo_en:'200–400 mm, f/8; frequently seen crossing warm tracks or basking on rocks at Waterberg in summer.' },
+      { id:'NAM-REP-108', cat:'reptilien', de:'Pantherschildkröte', en:'Leopard Tortoise', sci:'Stigmochelys pardalis', iucn:'LC', regions:['waterberg','etosha','kalahari','caprivi','damaraland'], months:[3,3,3,2,1,0,0,1,2,2,3,3], wiki_en:'Leopard_tortoise', wiki_de:'Pantherschildkr%C3%B6te', habitat_de:'Gras- & Dornbuschsavannen landesweit (außer Vollwüste)', habitat_en:'Grass & thornbush savannas nationwide (absent in true desert)', desc_de:'Größte Landschildkröte des südlichen Afrikas (bis 40 cm Panzerlänge); überquert nach Sommerregen häufig unbefestigte Pisten.', desc_en:'Largest tortoise of southern Africa (carapace to 40 cm); frequently crosses gravel tracks after summer rains.', id_de:'Hochgewölbter, kuppelförmiger Panzer mit pyramidenförmigen Schildplatten und kontrastreichem schwarz-gelbem Leopardenmuster.', id_en:'High-domed carapace with pyramidal scutes and bold black-and-yellow leopard markings.', photo_de:'Tiefe Bodenperspektive (50–105 mm, f/5.6); bitte niemals hochheben (Stress führt zum Verlust lebenswichtiger Wasserreserven!).', photo_en:'Low ground-level shot (50–105 mm, f/5.6); never pick up (stress causes fatal voiding of water reserves!).' }
+    ];
+
+    /* =========================================================================
+       3. STATE, WIKIPEDIA-LOADER & NAMIBIA_PACK_V4 EXPORT
+       ========================================================================= */
+    let lang = 'de';
+    let theme = 'day';
+    let photoTone = 'archival';
+    let catFilter = 'all';
+    let searchQuery = '';
+    let openId = null;
+    let wikiUrls = {};
+
+    const t = k => I18N[lang][k] || k;
+    const getName = e => lang === 'de' ? e.de : e.en;
+
+    function buildPackJson() {
+      return JSON.stringify({
+        format: 'NAMIBIA_PACK_V4',
+        packId: 'namibia_paket_3b_voegel_reptilien',
+        title_de: 'Erweiterungspaket 3B: Vögel & Reptilien',
+        title_en: 'Expansion Pack 3B: Birds & Reptiles',
+        version: '4.0',
+        count: ENTRIES.length,
+        entries: ENTRIES
+      }, null, 2);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function downloadJson() {
+      const blob = new Blob([buildPackJson()], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'namibia_paket_3b_voegel_reptilien.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+      showToast(lang === 'de' ? 'namibia_paket_3b_voegel_reptilien.json heruntergeladen.' : 'namibia_paket_3b_voegel_reptilien.json downloaded.');
+    }
+
+    function copyJson() {
+      const ta = document.createElement('textarea');
+      ta.value = buildPackJson();
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        const st = document.getElementById('copyStamp');
+        st.classList.add('show');
+        clearTimeout(st._t);
+        st._t = setTimeout(() => st.classList.remove('show'), 2400);
+        showToast(lang === 'de' ? 'JSON (28 Arten) kopiert.' : 'JSON (28 species) copied.');
+      } catch (e) {
+        showToast(lang === 'de' ? 'Kopieren fehlgeschlagen.' : 'Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* Gedrosselter Batch-Abruf über MediaWiki API (EN -> DE Fallback) */
+    async function fetchWikiBatch(list, domain) {
+      const map = {};
+      list.forEach(e => {
+        const key = decodeURIComponent(domain === 'de' ? e.wiki_de : e.wiki_en).replace(/_/g, ' ');
+        if (!map[key]) map[key] = [];
+        map[key].push(e.id);
+      });
+      const url = `https://${domain}.wikipedia.org/w/api.php?action=query&prop=pageimages&format=json&origin=*&redirects=1&piprop=thumbnail&pithumbsize=640&titles=${encodeURIComponent(Object.keys(map).join('|'))}`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+        const q = data.query || {};
+        const norm = {}, redir = {};
+        (q.normalized || []).forEach(n => { norm[n.to] = n.from; });
+        (q.redirects || []).forEach(r => { redir[r.to] = r.from; });
+        Object.values(q.pages || {}).forEach(pg => {
+          if (!pg.thumbnail || !pg.thumbnail.source) return;
+          let orig = pg.title;
+          if (redir[orig]) orig = redir[orig];
+          if (norm[orig]) orig = norm[orig];
+          (map[orig] || map[pg.title] || []).forEach(id => { if (!wikiUrls[id]) wikiUrls[id] = pg.thumbnail.source; });
+        });
+      } catch (e) {}
+    }
+
+    async function hydratePhotos() {
+      for (let i = 0; i < ENTRIES.length; i += 14) {
+        await fetchWikiBatch(ENTRIES.slice(i, i + 14), 'en');
+      }
+      const missing = ENTRIES.filter(e => !wikiUrls[e.id]);
+      if (missing.length) await fetchWikiBatch(missing, 'de');
+      renderGrid();
+      if (openId) renderDossier(openId);
+    }
+
+    /* =========================================================================
+       4. RENDERING: 5 ROTIERENDE FOTO-BEFESTIGUNGEN, GRID & DOSSIER
+       ========================================================================= */
+    function renderPrintFrame(e, idx, isDossier) {
+      const mountIdx = idx % 5;
+      const tilt = isDossier ? '-0.35deg' : ((idx % 2 === 0 ? -1 : 1) * (0.4 + (idx % 3) * 0.28)).toFixed(2) + 'deg';
+      const src = wikiUrls[e.id] || '';
+      const imgHtml = src
+        ? `<img class="photo-img" src="${src}" alt="${getName(e)}" loading="lazy">`
+        : `<div class="photo-fallback">
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+             <span class="type" style="font-size:0.64rem;">${e.id}</span>
+             <span style="font-style:italic;font-size:0.84rem;">${e.sci}</span>
+           </div>`;
+
+      let decor = '';
+      if (mountIdx === 1) decor = '<span class="p-corner tl"></span><span class="p-corner tr"></span><span class="p-corner bl"></span><span class="p-corner br"></span>';
+      else if (mountIdx === 2) decor = '<svg class="paperclip-svg" viewBox="0 0 24 44" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 12 V34 A5 5 0 0 1 6 34 V9 A7 7 0 0 1 20 9 V29 A3 3 0 0 1 14 29 V13"/></svg>';
+      else if (mountIdx === 3) decor = '<span class="sprockets l"></span><span class="sprockets r"></span>';
+
+      const cap = mountIdx === 3 ? `TRI-X 400 · ${String(idx + 1).padStart(2, '0')}B` : getName(e);
+      return `
+        <div class="photo-stage">
+          <div class="analog-print mount-${mountIdx}" style="--tilt:${tilt}">
+            ${decor}
+            <div class="print-window">${imgHtml}</div>
+            <div class="print-caption">
+              <span>${cap}</span>
+              <span class="type" style="font-size:0.58rem;opacity:0.74;">IUCN ${e.iucn}</span>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('cardsGrid');
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ENTRIES.filter(e => {
+        if (catFilter !== 'all' && e.cat !== catFilter) return false;
+        if (q) {
+          const hay = `${e.id} ${e.de} ${e.en} ${e.sci} ${e.regions.join(' ')} ${e.desc_de} ${e.desc_en} ${e.id_de} ${e.id_en}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('shownCount').textContent = `${filtered.length} / ${ENTRIES.length}`;
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="paper-sheet" style="grid-column:1/-1;text-align:center;">${lang === 'de' ? 'Keine passenden Einträge gefunden.' : 'No matching entries found.'}</div>`;
+        return;
+      }
+
+      const mS = I18N[lang].monthsS;
+      grid.innerHTML = filtered.map((e, i) => {
+        const highRisk = ['CR','EN','VU'].includes(e.iucn);
+        const pheno = e.months.map((v, mi) => `<span class="mp-cell v${v}">${mS[mi]}</span>`).join('');
+        const regs = e.regions.slice(0, 4).map(r => `<span class="reg-tag">${r}</span>`).join('');
+        return `
+          <article class="folio-card ${i % 2 === 1 ? 'alt-bg' : ''}" data-id="${e.id}">
+            <div class="card-top">
+              <span class="cat-code">${e.id}</span>
+              <div class="badge-row">
+                <span class="badge ${e.cat === 'reptilien' ? 'rep' : ''}">${e.cat === 'reptilien' ? t('catRep') : t('catAve')}</span>
+                <span class="badge ${highRisk ? 'iucn-high' : ''}">IUCN ${e.iucn}</span>
+              </div>
+            </div>
+            ${renderPrintFrame(e, i, false)}
+            <div>
+              <h2 class="sp-name">${getName(e)}</h2>
+              <p class="sp-sci">${e.sci}</p>
+            </div>
+            <p class="sp-desc">${lang === 'de' ? e.id_de : e.id_en}</p>
+            <div class="reg-tags">${regs}</div>
+            <div class="mini-pheno">${pheno}</div>
+          </article>`;
+      }).join('');
+
+      grid.querySelectorAll('.folio-card').forEach(card => {
+        card.addEventListener('click', () => openDossier(card.dataset.id));
+      });
+    }
+
+    function openDossier(id) {
+      openId = id;
+      renderDossier(id);
+      document.getElementById('dossierBackdrop').classList.add('open');
+    }
+    function closeDossier() {
+      openId = null;
+      document.getElementById('dossierBackdrop').classList.remove('open');
+    }
+
+    function renderDossier(id) {
+      const idx = ENTRIES.findIndex(x => x.id === id);
+      const e = ENTRIES[idx];
+      if (!e) return;
+      const mS = I18N[lang].monthsS;
+
+      document.getElementById('dCode').textContent = `${e.id} · ${e.cat === 'reptilien' ? t('catRep') : t('catAve')} · IUCN ${e.iucn}`;
+      document.getElementById('dName').textContent = getName(e);
+      document.getElementById('dSci').textContent = e.sci;
+
+      const bars = e.months.map((v, mi) => `
+        <div class="pheno-col">
+          <div class="pheno-bar-track"><div class="pheno-bar lvl-${v}"></div></div>
+          <span class="pheno-m-lbl">${mS[mi]}</span>
+        </div>`).join('');
+
+      document.getElementById('dossierBody').innerHTML = `
+        <div class="dossier-top">
+          <div>${renderPrintFrame(e, idx, true)}</div>
+          <div style="display:flex;flex-direction:column;gap:0.75rem;">
+            <div class="info-box">
+              <span class="lbl-sm">${t('dDesc')}</span>
+              <p style="margin:0;">${lang === 'de' ? e.desc_de : e.desc_en}</p>
+            </div>
+            <div class="info-box">
+              <span class="lbl-sm">${t('dId')}</span>
+              <p style="margin:0;">${lang === 'de' ? e.id_de : e.id_en}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <span class="lbl-sm">${t('dPhoto')}</span>
+          <p style="margin:0;">${lang === 'de' ? e.photo_de : e.photo_en}</p>
+        </div>
+
+        <div class="info-box">
+          <span class="lbl-sm">${t('dHab')}</span>
+          <p style="margin:0 0 0.5rem;">${lang === 'de' ? e.habitat_de : e.habitat_en} · <strong>IUCN ${e.iucn}</strong></p>
+          <span class="lbl-sm">${t('dReg')}</span>
+          <div class="reg-tags">${e.regions.map(r => `<span class="reg-tag">${r}</span>`).join('')}</div>
+        </div>
+
+        <div class="graph-paper">
+          <span class="lbl-sm" style="color:var(--ink);">${t('dPheno')}</span>
+          <div class="pheno-season-bar">
+            <div class="ps-tag ps-wet">${t('wet1')}</div>
+            <div class="ps-tag ps-dry">${t('dry')}</div>
+            <div class="ps-tag ps-wet">${t('wet2')}</div>
+          </div>
+          <div class="pheno-chart-wrap">
+            <div class="pheno-y-axis"><span>3·Opt</span><span>2·Gut</span><span>1·Ver</span><span>0·Selt</span></div>
+            <div class="pheno-bars-grid">${bars}</div>
+          </div>
+        </div>`;
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+      document.getElementById('searchInput').placeholder = t('searchPh');
+      document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      renderGrid();
+      if (openId) renderDossier(openId);
+    }
+
+    /* =========================================================================
+       5. EVENT-BINDINGS & START
+       ========================================================================= */
+    document.getElementById('downloadJsonBtn').addEventListener('click', downloadJson);
+    document.getElementById('copyJsonBtn').addEventListener('click', copyJson);
+
+    document.getElementById('nightBtn').addEventListener('click', () => {
+      theme = theme === 'night' ? 'day' : 'night';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('nightBtn').classList.toggle('active', theme === 'night');
+    });
+
+    document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; applyLanguage(); }));
+    document.querySelectorAll('[data-tone]').forEach(b => b.addEventListener('click', () => {
+      photoTone = b.dataset.tone;
+      document.documentElement.setAttribute('data-photo-tone', photoTone);
+      document.querySelectorAll('[data-tone]').forEach(x => x.classList.toggle('active', x === b));
+    }));
+
+    document.querySelectorAll('#catPills .filter-pill').forEach(b => b.addEventListener('click', () => {
+      catFilter = b.dataset.cat;
+      document.querySelectorAll('#catPills .filter-pill').forEach(x => x.classList.toggle('active', x === b));
+      renderGrid();
+    }));
+
+    document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; renderGrid(); });
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDossier);
+    document.getElementById('dossierBackdrop').addEventListener('click', e => { if (e.target.id === 'dossierBackdrop') closeDossier(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDossier(); });
+
+    applyLanguage();
+    hydratePhotos();
+  })();
+  </script>
+</body>
+</html>
