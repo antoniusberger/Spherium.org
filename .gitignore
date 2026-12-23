@@ -15,6 +15,7 @@ mars/
 # Local handoff archives (already integrated into ./kora/)
 UEBERGABE_Antigravity/
 UEBERGABE_Webseite/
+UEBERGABE_SPHERIUM.md
 expedition-kora-2d/
 
 # Large local raw assets (not needed for static GitHub Pages serving)

@@ -130,8 +130,8 @@
       pathFromSub: '../kora/',
       domain: 'kora.spherium.org',
       accent: '#2DD4BF',
-      subDe: 'Eigenständige 3D-Ozean-Expedition (Schiff, U-Boot, Ballon & Riffe)',
-      subEn: 'Standalone 3D ocean expedition (ship, sub, balloon & reefs)',
+      subDe: 'Mit Schiff, U-Boot und Ballon Müll bergen, Riffe retten und Tiere fotografieren',
+      subEn: 'Collect rubbish, save reefs and photograph animals by ship, submarine and balloon',
       tagDe: 'SUBDOMAIN',
       tagEn: 'SUBDOMAIN',
       kind: 'link'

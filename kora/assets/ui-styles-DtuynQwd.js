@@ -1095,7 +1095,7 @@ h4.sub small{color:var(--sandSecondary);font-family:var(--sans);font-size:12px}
 .r14-net-stage{position:relative;height:210px;border-radius:16px;background:radial-gradient(circle at 50% 50%,rgba(52,191,166,.22),rgba(6,26,33,.78) 78%);border:1px solid rgba(242,236,225,.16);overflow:hidden;touch-action:none}
 .r14-net-stage.thrash{border-color:rgba(232,106,88,.72);box-shadow:inset 0 0 28px rgba(232,106,88,.24)}
 .r14-animal-badge{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none;color:var(--sandCream)}
-.r14-animal-badge span{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(6,26,33,.72)}
+.r14-animal-badge span{position:absolute;left:8px;top:8px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(6,26,33,.72)}
 .r14-knot{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:999px;display:grid;place-items:center;cursor:pointer;border:2px solid var(--ochreGold);background:rgba(11,42,54,.88);color:var(--ochreGold);transition:transform .15s,opacity .2s}
 .r14-knot.ready{border-color:var(--lagoonTeal);color:var(--lagoonTeal);box-shadow:0 0 12px rgba(52,191,166,.5)}
 .r14-knot.wait{border-color:var(--coralRed);color:var(--coralRed);opacity:.78}
@@ -1304,7 +1304,7 @@ h4.sub small{color:var(--sandSecondary);font-family:var(--sans);font-size:12px}
 
 /* Runde 22: schwebender Laufstick – unsichtbarer Laufbereich unten links */
 .luft{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 18px);display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:rgba(14,24,30,.72);color:#fff;font-size:12px;pointer-events:none}.luft .bar{width:96px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}.luft .bar i{display:block;height:100%;background:#8fd8d2;transition:width .4s}.luft.wenig .bar i{background:#e6ad47}
-.mapfelder{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:2px;font-size:13px}.mapfelder li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.mapfelder b{font-weight:600}.mapfelder span{opacity:.82}
+.mapliste{margin:0 0 8px;font-size:14px}.mapliste summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:600}.mapliste summary::before{content:'';width:7px;height:7px;margin:0 10px 0 3px;border-right:2px solid;border-bottom:2px solid;transform:rotate(-45deg);transition:transform .15s}.mapliste[open] summary::before{transform:rotate(45deg)}.mapliste ul{max-height:190px;overflow:auto}.mapfelder{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:2px;font-size:13px}.mapfelder li{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.mapfelder b{font-weight:600}.mapfelder span{opacity:.82}
 .walk-pad{position:absolute;left:0;bottom:calc(var(--safe-b) + 40px);width:min(46vw,260px);height:min(42vh,300px);z-index:7;touch-action:none}
 .walk-pad .walk-stick{pointer-events:none}
 .walk-pad .walk-stick.live{transition:none;opacity:1}

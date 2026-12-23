@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-module="kora">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -11,13 +11,40 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Expedition Kora</title>
-    <script type="module" crossorigin src="./assets/index-zHLHbzG0.js"></script>
+    <title>SPHERIUM · Kora — Expedition &amp; Ozean-Simulation</title>
+    <!-- SPHERIUM: gemeinsame Leiste und Brücke (liegen in Spherium.org/shared/). Keine Google-Schriften: das Spiel verspricht „ohne Tracking“. -->
+    <link rel="stylesheet" href="../shared/spherium-shell.css" />
+    <script src="../shared/spherium-state.js"></script>
+    <script src="../shared/spherium-bridge.js"></script>
+    <script>
+      // Sprache: die Webseite nutzt „spherium-lang“, das Spiel „kora-lang“. Beim Öffnen übernehmen, beim Verlassen zurückgeben.
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search).get('lang'), l = q === 'de' || q === 'en' ? q : localStorage.getItem('spherium-lang');
+          if (l === 'de' || l === 'en') localStorage.setItem('kora-lang', l);
+          var gib = function () { var k = localStorage.getItem('kora-lang'); if ((k === 'de' || k === 'en') && k !== localStorage.getItem('spherium-lang')) window.SpheriumState ? SpheriumState.setLang(k) : localStorage.setItem('spherium-lang', k); };
+          addEventListener('pagehide', gib); addEventListener('click', function () { gib(); setTimeout(gib, 60); }, true); // vor jedem Wechsel über die Leiste
+        } catch (e) { /* privater Modus */ }
+      })();
+    </script>
+    <style>
+      /* Die Spherium-Auswahl erscheint nur im Start- und Hauptmenü. Im Spiel gehört die Ecke links oben dem Ziel. */
+      .sph-brand-wrap { display: none; }
+      body:has(.sp-menu) .sph-brand-wrap { display: block; top: calc(84px + env(safe-area-inset-top, 0px)); left: calc(14px + env(safe-area-inset-left, 0px)); z-index: 9600; }
+      .sph-brand-pill { height: 44px; }
+      .sph-brand-menu { max-height: calc(100dvh - 150px); overflow-y: auto; }
+    </style>
+    <script type="module" crossorigin src="./assets/index-B-nJEuLy.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/vendor-react-Bt4lNSbZ.js">
     <link rel="modulepreload" crossorigin href="./assets/vendor-three-BzaEXKAl.js">
-    <link rel="modulepreload" crossorigin href="./assets/ui-styles-5FjHnBVB.js">
+    <link rel="modulepreload" crossorigin href="./assets/ui-styles-DtuynQwd.js">
   </head>
   <body>
     <div id="root"></div>
+      <script>
+      window.addEventListener('DOMContentLoaded', function () {
+        if (window.SpheriumShell) window.SpheriumShell.mount({ module: 'kora', title: 'KORA', showBrand: true, showSearch: false, showPresets: false, showTopRight: false, showDock: false, showBottomRight: false });
+      });
+    </script>
   </body>
 </html>
