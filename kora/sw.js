@@ -1,6 +1,6 @@
 // Offline-Cache (Runde 18/28 PWA): Spiel-Dateien, Welten, Icons, Unterricht & Modelle lokal gecacht.
 // Der Cache-Name wird beim Build automatisch aus dem Hash des Index-Chunks gesetzt (siehe vite.config.ts).
-const RAW_CACHE = 'kora-B-nJEuLy';
+const RAW_CACHE = 'kora-DiP7ykVs';
 const CACHE = RAW_CACHE.startsWith('__') ? 'kora-dev' : RAW_CACHE;
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
