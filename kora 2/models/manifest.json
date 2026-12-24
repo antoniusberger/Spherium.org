@@ -1,0 +1,1718 @@
+{
+  "MainShip": {
+    "file": "MainShip.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/MainShip.usdz",
+    "originalSize": [
+      0.959,
+      0.3569,
+      0.2925
+    ],
+    "triangles": 6364,
+    "animated": false,
+    "bytes": 236156
+  },
+  "Submarine": {
+    "file": "Submarine.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Submarine.usdz",
+    "originalSize": [
+      0.9507,
+      0.4048,
+      0.7798
+    ],
+    "triangles": 6649,
+    "animated": false,
+    "bytes": 481236
+  },
+  "Ballon": {
+    "file": "Ballon.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Ballon.usdz",
+    "originalSize": [
+      0.5586,
+      0.9512,
+      0.5581
+    ],
+    "triangles": 5039,
+    "animated": false,
+    "bytes": 427664
+  },
+  "FinWhale": {
+    "file": "FinWhale.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/FinWhale.usdz",
+    "originalSize": [
+      0.4844,
+      0.2363,
+      0.9541
+    ],
+    "triangles": 3157,
+    "animated": false,
+    "bytes": 358520
+  },
+  "Turtle": {
+    "file": "Turtle.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Turtle.usdz",
+    "originalSize": [
+      0.9507,
+      0.2065,
+      0.8164
+    ],
+    "triangles": 2586,
+    "animated": false,
+    "bytes": 180908
+  },
+  "Pelican": {
+    "file": "Pelican.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/Pelican.usdz",
+    "originalSize": [
+      0.957,
+      0.2285,
+      0.4272
+    ],
+    "triangles": 1902,
+    "animated": false,
+    "bytes": 139368
+  },
+  "Dugong": {
+    "file": "Dugong.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/Dugong.usdz",
+    "originalSize": [
+      0.3672,
+      0.2388,
+      0.9497
+    ],
+    "triangles": 2627,
+    "animated": false,
+    "bytes": 77824
+  },
+  "SaltwaterCrocodile": {
+    "file": "SaltwaterCrocodile.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/SaltwaterCrocodile.usdz",
+    "originalSize": [
+      0.2856,
+      0.0972,
+      0.9561
+    ],
+    "triangles": 2956,
+    "animated": false,
+    "bytes": 116520
+  },
+  "Clownfish": {
+    "file": "Clownfish.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Clownfish.usdz",
+    "originalSize": [
+      0.394,
+      0.5088,
+      0.958
+    ],
+    "triangles": 822,
+    "animated": false,
+    "bytes": 152760
+  },
+  "Nautilus": {
+    "file": "Nautilus.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Nautilus.usdz",
+    "originalSize": [
+      0.3726,
+      0.7251,
+      0.9526
+    ],
+    "triangles": 2443,
+    "animated": false,
+    "bytes": 165288
+  },
+  "MantaRay": {
+    "file": "MantaRay.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/MantaRay.usdz",
+    "originalSize": [
+      0.813,
+      0.1606,
+      0.9546
+    ],
+    "triangles": 2719,
+    "animated": false,
+    "bytes": 154920
+  },
+  "HammerheadShark": {
+    "file": "HammerheadShark.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/HammerheadShark.usdz",
+    "originalSize": [
+      0.3594,
+      0.3213,
+      0.9507
+    ],
+    "triangles": 2599,
+    "animated": false,
+    "bytes": 216336
+  },
+  "Sunfish": {
+    "file": "Sunfish.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Sunfish.usdz",
+    "originalSize": [
+      0.2583,
+      0.9492,
+      0.6719
+    ],
+    "triangles": 2512,
+    "animated": false,
+    "bytes": 178716
+  },
+  "WhaleShark": {
+    "file": "WhaleShark.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/WhaleShark.usdz",
+    "originalSize": [
+      0.5034,
+      0.2881,
+      0.9487
+    ],
+    "triangles": 3881,
+    "animated": false,
+    "bytes": 416756
+  },
+  "HumpbackWhale": {
+    "file": "HumpbackWhale.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/HumpbackWhale.usdz",
+    "originalSize": [
+      0.3335,
+      0.251,
+      0.9497
+    ],
+    "triangles": 2779,
+    "animated": false,
+    "bytes": 177592
+  },
+  "SpermWhale": {
+    "file": "SpermWhale.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/SpermWhale.usdz",
+    "originalSize": [
+      0.4185,
+      0.2534,
+      0.9521
+    ],
+    "triangles": 2942,
+    "animated": false,
+    "bytes": 382204
+  },
+  "PuffinStanding": {
+    "file": "PuffinStanding.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/PuffinStanding.usdz",
+    "originalSize": [
+      0.5454,
+      0.9526,
+      0.9502
+    ],
+    "triangles": 1650,
+    "animated": false,
+    "bytes": 164324
+  },
+  "FlyingPuffin": {
+    "file": "FlyingPuffin.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/FlyingPuffin.usdz",
+    "originalSize": [
+      0.9575,
+      0.3555,
+      0.6455
+    ],
+    "triangles": 1850,
+    "animated": false,
+    "bytes": 167824
+  },
+  "ArcticSeal": {
+    "file": "ArcticSeal.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/ArcticSeal.usdz",
+    "originalSize": [
+      0.4521,
+      0.3271,
+      0.9541
+    ],
+    "triangles": 2708,
+    "animated": false,
+    "bytes": 93228
+  },
+  "WalrusStanding": {
+    "file": "WalrusStanding.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/WalrusStanding.usdz",
+    "originalSize": [
+      1.48,
+      1.3428,
+      1.9025
+    ],
+    "triangles": 24000,
+    "animated": false,
+    "bytes": 174284
+  },
+  "BelugaWhale": {
+    "file": "BelugaWhale.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/BelugaWhale.usdz",
+    "originalSize": [
+      0.5103,
+      0.2661,
+      0.9478
+    ],
+    "triangles": 2628,
+    "animated": false,
+    "bytes": 445740
+  },
+  "PolarBearStanding": {
+    "file": "PolarBearStanding.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/PolarBearStanding.usdz",
+    "originalSize": [
+      0.3325,
+      0.501,
+      0.9492
+    ],
+    "triangles": 2721,
+    "animated": false,
+    "bytes": 175428
+  },
+  "Orca": {
+    "file": "Orca.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Orca.usdz",
+    "originalSize": [
+      0.396,
+      0.4814,
+      0.9502
+    ],
+    "triangles": 2527,
+    "animated": false,
+    "bytes": 249592
+  },
+  "GreenlandShark": {
+    "file": "GreenlandShark.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/GreenlandShark.usdz",
+    "originalSize": [
+      0.3286,
+      0.2397,
+      0.9521
+    ],
+    "triangles": 2616,
+    "animated": false,
+    "bytes": 178464
+  },
+  "Narwhal": {
+    "file": "Narwhal.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Narwhal.usdz",
+    "originalSize": [
+      0.3315,
+      0.165,
+      0.9497
+    ],
+    "triangles": 2614,
+    "animated": false,
+    "bytes": 159460
+  },
+  "BowheadWhale": {
+    "file": "BowheadWhale.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/BowheadWhale.usdz",
+    "originalSize": [
+      0.4907,
+      0.2832,
+      0.9551
+    ],
+    "triangles": 2659,
+    "animated": false,
+    "bytes": 118868
+  },
+  "OilTanker": {
+    "file": "OilTanker.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/OilTanker.usdz",
+    "originalSize": [
+      0.9502,
+      0.4307,
+      0.2612
+    ],
+    "triangles": 4370,
+    "animated": false,
+    "bytes": 454368
+  },
+  "FishingTrawler": {
+    "file": "FishingTrawler.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/FishingTrawler.usdz",
+    "originalSize": [
+      0.9512,
+      0.4185,
+      0.46
+    ],
+    "triangles": 4182,
+    "animated": false,
+    "bytes": 186040
+  },
+  "Buoy": {
+    "file": "Buoy.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Buoy.usdz",
+    "originalSize": [
+      0.4292,
+      0.9521,
+      0.4292
+    ],
+    "triangles": 846,
+    "animated": false,
+    "bytes": 144584
+  },
+  "TabularIceberg": {
+    "file": "TabularIceberg.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/TabularIceberg.usdz",
+    "originalSize": [
+      0.9478,
+      0.5146,
+      0.9502
+    ],
+    "triangles": 1218,
+    "animated": false,
+    "bytes": 156968
+  },
+  "ArchIceberg": {
+    "file": "ArchIceberg.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/ArchIceberg.usdz",
+    "originalSize": [
+      0.9526,
+      0.5815,
+      0.7915
+    ],
+    "triangles": 2454,
+    "animated": false,
+    "bytes": 410988
+  },
+  "TwinPeakIceberg": {
+    "file": "TwinPeakIceberg.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/TwinPeakIceberg.usdz",
+    "originalSize": [
+      0.9468,
+      0.6118,
+      0.5879
+    ],
+    "triangles": 1349,
+    "animated": false,
+    "bytes": 163912
+  },
+  "Iceberg2": {
+    "file": "Iceberg2.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Iceberg2.usdz",
+    "originalSize": [
+      0.6514,
+      0.9512,
+      0.6318
+    ],
+    "triangles": 3068,
+    "animated": false,
+    "bytes": 197536
+  },
+  "ShipWhreck": {
+    "file": "ShipWhreck.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/ShipWhreck.usdz",
+    "originalSize": [
+      0.9565,
+      0.5229,
+      0.4136
+    ],
+    "triangles": 4189,
+    "animated": false,
+    "bytes": 190984
+  },
+  "MedRedCoral": {
+    "file": "MedRedCoral.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/MedRedCoral.usdz",
+    "originalSize": [
+      0.958,
+      0.9541,
+      0.3208
+    ],
+    "triangles": 846,
+    "animated": false,
+    "bytes": 126428
+  },
+  "MedSeaFanCoral": {
+    "file": "MedSeaFanCoral.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/MedSeaFanCoral.usdz",
+    "originalSize": [
+      0.9614,
+      0.9058,
+      0.2739
+    ],
+    "triangles": 1371,
+    "animated": false,
+    "bytes": 186892
+  },
+  "OceaniaCoralBase": {
+    "file": "OceaniaCoralBase.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/OceaniaCoralBase.usdz",
+    "originalSize": [
+      0.9341,
+      0.4521,
+      0.9438
+    ],
+    "triangles": 7255,
+    "animated": false,
+    "bytes": 268088
+  },
+  "ArcticColdCoral": {
+    "file": "ArcticColdCoral.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/ArcticColdCoral.usdz",
+    "originalSize": [
+      0.9463,
+      0.8135,
+      0.9238
+    ],
+    "triangles": 2603,
+    "animated": false,
+    "bytes": 230524
+  },
+  "ArcticSpongeCoral": {
+    "file": "ArcticSpongeCoral.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/ArcticSpongeCoral.usdz",
+    "originalSize": [
+      0.9653,
+      0.7656,
+      0.8999
+    ],
+    "triangles": 2554,
+    "animated": false,
+    "bytes": 193488
+  },
+  "CoralTreeNursery": {
+    "file": "CoralTreeNursery.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/CoralTreeNursery.usdz",
+    "originalSize": [
+      0.5122,
+      0.9517,
+      0.2446
+    ],
+    "triangles": 2402,
+    "animated": false,
+    "bytes": 178556
+  },
+  "CoralTransportCrate": {
+    "file": "CoralTransportCrate.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/CoralTransportCrate.usdz",
+    "originalSize": [
+      0.9478,
+      0.5854,
+      0.8442
+    ],
+    "triangles": 2362,
+    "animated": false,
+    "bytes": 198272
+  },
+  "BleachedCoral": {
+    "file": "BleachedCoral.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/BleachedCoral.usdz",
+    "originalSize": [
+      0.9233,
+      0.6104,
+      0.9619
+    ],
+    "triangles": 2691,
+    "animated": false,
+    "bytes": 191612
+  },
+  "AFrameCoral": {
+    "file": "AFrameCoral.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/AFrameCoral.usdz",
+    "originalSize": [
+      0.938,
+      0.9526,
+      0.8364
+    ],
+    "triangles": 2321,
+    "animated": false,
+    "bytes": 147044
+  },
+  "CoralReefCluster": {
+    "file": "CoralReefCluster.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/CoralReefCluster.usdz",
+    "originalSize": [
+      0.9575,
+      0.6987,
+      0.8164
+    ],
+    "triangles": 2458,
+    "animated": false,
+    "bytes": 161940
+  },
+  "BlueDrillingPlatform": {
+    "file": "BlueDrillingPlatform.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/BlueDrillingPlatform.usdz",
+    "originalSize": [
+      0.6733,
+      0.9517,
+      0.7505
+    ],
+    "triangles": 6861,
+    "animated": false,
+    "bytes": 228404
+  },
+  "DevilRay": {
+    "file": "DevilRay.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/DevilRay.usdz",
+    "originalSize": [
+      0.8804,
+      0.1338,
+      0.9502
+    ],
+    "triangles": 2576,
+    "animated": false,
+    "bytes": 144896
+  },
+  "GreatDolphin": {
+    "file": "GreatDolphin.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/GreatDolphin.usdz",
+    "originalSize": [
+      0.4419,
+      0.4033,
+      0.9502
+    ],
+    "triangles": 2559,
+    "animated": false,
+    "bytes": 153716
+  },
+  "GreatWhiteShark": {
+    "file": "GreatWhiteShark.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/GreatWhiteShark.usdz",
+    "originalSize": [
+      0.5142,
+      0.3569,
+      0.9521
+    ],
+    "triangles": 2682,
+    "animated": false,
+    "bytes": 213412
+  },
+  "Jellyfish": {
+    "file": "Jellyfish.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Jellyfish.usdz",
+    "originalSize": [
+      0.6069,
+      0.5947,
+      0.958
+    ],
+    "triangles": 1548,
+    "animated": false,
+    "bytes": 170324
+  },
+  "MonkSeal": {
+    "file": "MonkSeal.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/MonkSeal.usdz",
+    "originalSize": [
+      0.2896,
+      0.23,
+      0.9502
+    ],
+    "triangles": 2484,
+    "animated": false,
+    "bytes": 93412
+  },
+  "OceanDriftNet": {
+    "file": "OceanDriftNet.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/OceanDriftNet.usdz",
+    "originalSize": [
+      0.9561,
+      0.9297,
+      0.1812
+    ],
+    "triangles": 2345,
+    "animated": false,
+    "bytes": 152816
+  },
+  "Ocutopus": {
+    "file": "Ocutopus.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Ocutopus.usdz",
+    "originalSize": [
+      0.9497,
+      0.3784,
+      0.9512
+    ],
+    "triangles": 2524,
+    "animated": false,
+    "bytes": 181392
+  },
+  "OilBarrels": {
+    "file": "OilBarrels.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/OilBarrels.usdz",
+    "originalSize": [
+      0.9185,
+      0.8501,
+      0.9492
+    ],
+    "triangles": 2906,
+    "animated": false,
+    "bytes": 155708
+  },
+  "Seahorse": {
+    "file": "Seahorse.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/Seahorse.usdz",
+    "originalSize": [
+      0.1714,
+      0.9531,
+      0.4077
+    ],
+    "triangles": 2578,
+    "animated": false,
+    "bytes": 132504
+  },
+  "SingleContainer": {
+    "file": "SingleContainer.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/SingleContainer.usdz",
+    "originalSize": [
+      0.9536,
+      0.5205,
+      0.4839
+    ],
+    "triangles": 1837,
+    "animated": false,
+    "bytes": 154036
+  },
+  "Swordfish": {
+    "file": "Swordfish.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/Swordfish.usdz",
+    "originalSize": [
+      0.2046,
+      0.3076,
+      0.957
+    ],
+    "triangles": 2709,
+    "animated": false,
+    "bytes": 108536
+  },
+  "TankerWreck": {
+    "file": "TankerWreck.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/TankerWreck.usdz",
+    "originalSize": [
+      0.9575,
+      0.5083,
+      0.3408
+    ],
+    "triangles": 4253,
+    "animated": false,
+    "bytes": 376096
+  },
+  "ToxicWasteBarrels": {
+    "file": "ToxicWasteBarrels.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/ToxicWasteBarrels.usdz",
+    "originalSize": [
+      1.8889,
+      1.224,
+      1.6488
+    ],
+    "triangles": 5882,
+    "animated": false,
+    "bytes": 267104
+  },
+  "WindTurbine": {
+    "file": "WindTurbine.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/WindTurbine.usdz",
+    "originalSize": [
+      1.2662,
+      1.9028,
+      0.5611
+    ],
+    "triangles": 24000,
+    "animated": false,
+    "bytes": 256208
+  },
+  "PalmTree": {
+    "file": "PalmTree.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/PalmTree.usdz",
+    "originalSize": [
+      1.9022,
+      1.8512,
+      1.4479
+    ],
+    "triangles": 23999,
+    "animated": false,
+    "bytes": 274732
+  },
+  "PalmTreeCocnuts": {
+    "file": "PalmTreeCocnuts.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/PalmTreeCocnuts.usdz",
+    "originalSize": [
+      0.9614,
+      0.9292,
+      0.9258
+    ],
+    "triangles": 900,
+    "animated": false,
+    "bytes": 125968
+  },
+  "Tropical_Palms": {
+    "file": "Tropical_Palms.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/Tropical_Palms.usdz",
+    "originalSize": [
+      1.0,
+      0.9023,
+      0.668
+    ],
+    "triangles": 4194,
+    "animated": false,
+    "bytes": 164916
+  },
+  "stone_pine_tree": {
+    "file": "stone_pine_tree.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/stone_pine_tree.usdz",
+    "originalSize": [
+      0.9653,
+      0.832,
+      0.8076
+    ],
+    "triangles": 2703,
+    "animated": false,
+    "bytes": 118240
+  },
+  "tropical_banyan_tree": {
+    "file": "tropical_banyan_tree.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/tropical_banyan_tree.usdz",
+    "originalSize": [
+      0.8364,
+      0.9497,
+      0.9399
+    ],
+    "triangles": 4571,
+    "animated": false,
+    "bytes": 190832
+  },
+  "Grove": {
+    "file": "Grove.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/Grove.usdz",
+    "originalSize": [
+      1.0,
+      0.9805,
+      0.7891
+    ],
+    "triangles": 3862,
+    "animated": false,
+    "bytes": 136844
+  },
+  "Emerald_Grove": {
+    "file": "Emerald_Grove.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/Emerald_Grove.usdz",
+    "originalSize": [
+      1.8943,
+      1.3911,
+      1.8278
+    ],
+    "triangles": 6240,
+    "animated": false,
+    "bytes": 308600
+  },
+  "Golden_Grove": {
+    "file": "Golden_Grove.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/Golden_Grove.usdz",
+    "originalSize": [
+      0.9512,
+      0.6118,
+      0.6748
+    ],
+    "triangles": 3085,
+    "animated": false,
+    "bytes": 183700
+  },
+  "Golden_Canopy_Tree": {
+    "file": "Golden_Canopy_Tree.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/Golden_Canopy_Tree.usdz",
+    "originalSize": [
+      0.7759,
+      0.9517,
+      0.5298
+    ],
+    "triangles": 3173,
+    "animated": false,
+    "bytes": 162596
+  },
+  "Bonsai_Tree": {
+    "file": "Bonsai_Tree.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/Bonsai_Tree.usdz",
+    "originalSize": [
+      1.8785,
+      1.6484,
+      1.6515
+    ],
+    "triangles": 6973,
+    "animated": false,
+    "bytes": 380928
+  },
+  "Starleaf_Bush": {
+    "file": "Starleaf_Bush.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/Starleaf_Bush.usdz",
+    "originalSize": [
+      0.9863,
+      0.4854,
+      0.9922
+    ],
+    "triangles": 3097,
+    "animated": false,
+    "bytes": 268076
+  },
+  "Rocky_Outcrop": {
+    "file": "Rocky_Outcrop.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/Rocky_Outcrop.usdz",
+    "originalSize": [
+      0.9575,
+      0.4194,
+      0.7358
+    ],
+    "triangles": 10214,
+    "animated": false,
+    "bytes": 228352
+  },
+  "Stone": {
+    "file": "Stone.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Stone.usdz",
+    "originalSize": [
+      0.9507,
+      0.8921,
+      0.9526
+    ],
+    "triangles": 420,
+    "animated": false,
+    "bytes": 95188
+  },
+  "Sunlit_Stone_Pile": {
+    "file": "Sunlit_Stone_Pile.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/Sunlit_Stone_Pile.usdz",
+    "originalSize": [
+      1.9042,
+      0.7065,
+      1.8864
+    ],
+    "triangles": 5778,
+    "animated": false,
+    "bytes": 257176
+  },
+  "Shadowstone_Pillars": {
+    "file": "Shadowstone_Pillars.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/Shadowstone_Pillars.usdz",
+    "originalSize": [
+      1.343,
+      1.9019,
+      1.1181
+    ],
+    "triangles": 4874,
+    "animated": false,
+    "bytes": 219872
+  },
+  "AbandonedSeaPlatform": {
+    "file": "AbandonedSeaPlatform.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/AbandonedSeaPlatform.usdz",
+    "originalSize": [
+      0.4248,
+      0.9526,
+      0.4731
+    ],
+    "triangles": 4826,
+    "animated": false,
+    "bytes": 180188
+  },
+  "Albatross": {
+    "file": "Albatross.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/Albatross.usdz",
+    "originalSize": [
+      0.9575,
+      0.1211,
+      0.4575
+    ],
+    "triangles": 1592,
+    "animated": false,
+    "bytes": 151668
+  },
+  "AmphoraCluster": {
+    "file": "AmphoraCluster.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/AmphoraCluster.usdz",
+    "originalSize": [
+      0.9478,
+      0.5913,
+      0.937
+    ],
+    "triangles": 1515,
+    "animated": false,
+    "bytes": 170376
+  },
+  "ArcticCoalMine": {
+    "file": "ArcticCoalMine.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/ArcticCoalMine.usdz",
+    "originalSize": [
+      0.9575,
+      0.5542,
+      0.7354
+    ],
+    "triangles": 2651,
+    "animated": false,
+    "bytes": 338380
+  },
+  "ArcticPolarBase": {
+    "file": "ArcticPolarBase.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/ArcticPolarBase.usdz",
+    "originalSize": [
+      0.7412,
+      0.4551,
+      0.9551
+    ],
+    "triangles": 7478,
+    "animated": false,
+    "bytes": 242328
+  },
+  "BlueShark": {
+    "file": "BlueShark.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/BlueShark.usdz",
+    "originalSize": [
+      0.4517,
+      0.3481,
+      0.9531
+    ],
+    "triangles": 2558,
+    "animated": false,
+    "bytes": 332308
+  },
+  "BrokenColumn": {
+    "file": "BrokenColumn.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/BrokenColumn.usdz",
+    "originalSize": [
+      0.9565,
+      0.4282,
+      0.4727
+    ],
+    "triangles": 2277,
+    "animated": false,
+    "bytes": 191920
+  },
+  "CatamaranRobot": {
+    "file": "CatamaranRobot.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/CatamaranRobot.usdz",
+    "originalSize": [
+      1.9043,
+      0.8002,
+      1.2746
+    ],
+    "triangles": 23999,
+    "animated": false,
+    "bytes": 415960
+  },
+  "ClimateResearchBlimp": {
+    "file": "ClimateResearchBlimp.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/ClimateResearchBlimp.usdz",
+    "originalSize": [
+      0.9497,
+      0.2905,
+      0.2417
+    ],
+    "triangles": 4346,
+    "animated": false,
+    "bytes": 302356
+  },
+  "CoastalHarborPier": {
+    "file": "CoastalHarborPier.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/CoastalHarborPier.usdz",
+    "originalSize": [
+      0.9507,
+      0.9321,
+      0.4639
+    ],
+    "triangles": 4450,
+    "animated": false,
+    "bytes": 439168
+  },
+  "CoastalLighthouse": {
+    "file": "CoastalLighthouse.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/CoastalLighthouse.usdz",
+    "originalSize": [
+      0.6377,
+      0.9531,
+      0.6431
+    ],
+    "triangles": 3729,
+    "animated": false,
+    "bytes": 334084
+  },
+  "CoastalRescueBoat": {
+    "file": "CoastalRescueBoat.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/CoastalRescueBoat.usdz",
+    "originalSize": [
+      0.957,
+      0.3828,
+      0.4629
+    ],
+    "triangles": 2598,
+    "animated": false,
+    "bytes": 187068
+  },
+  "ConstructionDrillingPlatform": {
+    "file": "ConstructionDrillingPlatform.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/ConstructionDrillingPlatform.usdz",
+    "originalSize": [
+      0.8442,
+      0.9521,
+      0.8442
+    ],
+    "triangles": 6038,
+    "animated": false,
+    "bytes": 196120
+  },
+  "ContainerShip": {
+    "file": "ContainerShip.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/ContainerShip.usdz",
+    "originalSize": [
+      0.9536,
+      0.2612,
+      0.1987
+    ],
+    "triangles": 5476,
+    "animated": false,
+    "bytes": 250944
+  },
+  "DeepseaFishing": {
+    "file": "DeepseaFishing.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/DeepseaFishing.usdz",
+    "originalSize": [
+      0.9536,
+      0.5093,
+      0.3355
+    ],
+    "triangles": 4388,
+    "animated": false,
+    "bytes": 191564
+  },
+  "EcoSailboat": {
+    "file": "EcoSailboat.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/EcoSailboat.usdz",
+    "originalSize": [
+      0.958,
+      0.8496,
+      0.2896
+    ],
+    "triangles": 4812,
+    "animated": false,
+    "bytes": 113464
+  },
+  "Flamingo": {
+    "file": "Flamingo.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Flamingo.usdz",
+    "originalSize": [
+      0.9263,
+      0.3247,
+      0.9556
+    ],
+    "triangles": 1562,
+    "animated": false,
+    "bytes": 152536
+  },
+  "FishingNet": {
+    "file": "FishingNet.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/FishingNet.usdz",
+    "originalSize": [
+      0.9604,
+      0.4624,
+      0.9194
+    ],
+    "triangles": 2726,
+    "animated": false,
+    "bytes": 196576
+  },
+  "FloatingOutpostBase": {
+    "file": "FloatingOutpostBase.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/FloatingOutpostBase.usdz",
+    "originalSize": [
+      0.9575,
+      0.7354,
+      0.8794
+    ],
+    "triangles": 5556,
+    "animated": false,
+    "bytes": 148416
+  },
+  "GarbagePatch": {
+    "file": "GarbagePatch.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/GarbagePatch.usdz",
+    "originalSize": [
+      0.9575,
+      0.207,
+      0.9346
+    ],
+    "triangles": 1515,
+    "animated": false,
+    "bytes": 188908
+  },
+  "GiantKelp": {
+    "file": "GiantKelp.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/GiantKelp.usdz",
+    "originalSize": [
+      0.4541,
+      0.9531,
+      0.1851
+    ],
+    "triangles": 4078,
+    "animated": false,
+    "bytes": 169124
+  },
+  "GreenContainerShip": {
+    "file": "GreenContainerShip.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/GreenContainerShip.usdz",
+    "originalSize": [
+      0.9502,
+      0.3936,
+      0.2144
+    ],
+    "triangles": 4988,
+    "animated": false,
+    "bytes": 174124
+  },
+  "Gull": {
+    "file": "Gull.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Gull.usdz",
+    "originalSize": [
+      0.9575,
+      0.1489,
+      0.5723
+    ],
+    "triangles": 788,
+    "animated": false,
+    "bytes": 111364
+  },
+  "HydrothermalVent": {
+    "file": "HydrothermalVent.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/HydrothermalVent.usdz",
+    "originalSize": [
+      0.9048,
+      0.9512,
+      0.8706
+    ],
+    "triangles": 2106,
+    "animated": false,
+    "bytes": 126464
+  },
+  "Icebreaker": {
+    "file": "Icebreaker.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Icebreaker.usdz",
+    "originalSize": [
+      0.9526,
+      0.3618,
+      0.2935
+    ],
+    "triangles": 7662,
+    "animated": false,
+    "bytes": 487904
+  },
+  "KillerAlgae": {
+    "file": "KillerAlgae.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/KillerAlgae.usdz",
+    "originalSize": [
+      0.6152,
+      0.9526,
+      0.0479
+    ],
+    "triangles": 313,
+    "animated": false,
+    "bytes": 154068
+  },
+  "Kora_Tier1": {
+    "file": "Kora_Tier1.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/Kora_Tier1.usdz",
+    "originalSize": [
+      1.8992,
+      0.9211,
+      0.8643
+    ],
+    "triangles": 24000,
+    "animated": false,
+    "bytes": 767708
+  },
+  "Kora_Tier2": {
+    "file": "Kora_Tier2.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/Kora_Tier2.usdz",
+    "originalSize": [
+      1.8999,
+      0.6384,
+      0.6616
+    ],
+    "triangles": 24000,
+    "animated": false,
+    "bytes": 732760
+  },
+  "Kora_Tier3": {
+    "file": "Kora_Tier3.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/Kora_Tier3.usdz",
+    "originalSize": [
+      1.8997,
+      0.7271,
+      0.6899
+    ],
+    "triangles": 24000,
+    "animated": false,
+    "bytes": 761272
+  },
+  "MedBaseHarbor": {
+    "file": "MedBaseHarbor.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/MedBaseHarbor.usdz",
+    "originalSize": [
+      0.8418,
+      0.3257,
+      0.9517
+    ],
+    "triangles": 7556,
+    "animated": false,
+    "bytes": 570024
+  },
+  "MediterraneanBoat": {
+    "file": "MediterraneanBoat.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/MediterraneanBoat.usdz",
+    "originalSize": [
+      0.9575,
+      0.3579,
+      0.3477
+    ],
+    "triangles": 3101,
+    "animated": false,
+    "bytes": 204884
+  },
+  "NeptuneGrass": {
+    "file": "NeptuneGrass.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/NeptuneGrass.usdz",
+    "originalSize": [
+      0.5532,
+      0.9517,
+      0.5376
+    ],
+    "triangles": 386,
+    "animated": false,
+    "bytes": 116696
+  },
+  "NorthernGannet": {
+    "file": "NorthernGannet.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/NorthernGannet.usdz",
+    "originalSize": [
+      0.9551,
+      0.27,
+      0.5166
+    ],
+    "triangles": 2331,
+    "animated": false,
+    "bytes": 107900
+  },
+  "OilContainmentBoom": {
+    "file": "OilContainmentBoom.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/OilContainmentBoom.usdz",
+    "originalSize": [
+      0.9512,
+      0.1602,
+      0.0903
+    ],
+    "triangles": 1785,
+    "animated": false,
+    "bytes": 105372
+  },
+  "OverwaterResearch": {
+    "file": "OverwaterResearch.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/OverwaterResearch.usdz",
+    "originalSize": [
+      0.7222,
+      0.9126,
+      0.9517
+    ],
+    "triangles": 3358,
+    "animated": false,
+    "bytes": 216428
+  },
+  "OverwaterResearch2": {
+    "file": "OverwaterResearch2.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/OverwaterResearch2.usdz",
+    "originalSize": [
+      0.5688,
+      0.7344,
+      0.9526
+    ],
+    "triangles": 3252,
+    "animated": false,
+    "bytes": 216628
+  },
+  "Plane": {
+    "file": "Plane.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Plane.usdz",
+    "originalSize": [
+      0.729,
+      0.3135,
+      0.9478
+    ],
+    "triangles": 5128,
+    "animated": false,
+    "bytes": 168228
+  },
+  "PlasticWasteCluster": {
+    "file": "PlasticWasteCluster.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/PlasticWasteCluster.usdz",
+    "originalSize": [
+      0.9658,
+      0.8281,
+      0.7134
+    ],
+    "triangles": 865,
+    "animated": false,
+    "bytes": 176020
+  },
+  "ReefDomeModule": {
+    "file": "ReefDomeModule.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/ReefDomeModule.usdz",
+    "originalSize": [
+      0.9277,
+      0.6118,
+      0.9536
+    ],
+    "triangles": 2454,
+    "animated": false,
+    "bytes": 174584
+  },
+  "RigJacketFrame": {
+    "file": "RigJacketFrame.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/RigJacketFrame.usdz",
+    "originalSize": [
+      0.772,
+      0.9546,
+      0.7656
+    ],
+    "triangles": 4131,
+    "animated": false,
+    "bytes": 367996
+  },
+  "Salema": {
+    "file": "Salema.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/Salema.usdz",
+    "originalSize": [
+      0.3242,
+      0.4795,
+      0.959
+    ],
+    "triangles": 314,
+    "animated": false,
+    "bytes": 131640
+  },
+  "ScientificBuoy": {
+    "file": "ScientificBuoy.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/ScientificBuoy.usdz",
+    "originalSize": [
+      0.6919,
+      0.9526,
+      0.6978
+    ],
+    "triangles": 2180,
+    "animated": false,
+    "bytes": 170128
+  },
+  "SeaAnemoneCluster": {
+    "file": "SeaAnemoneCluster.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/SeaAnemoneCluster.usdz",
+    "originalSize": [
+      0.9575,
+      0.918,
+      0.9155
+    ],
+    "triangles": 4450,
+    "animated": false,
+    "bytes": 170804
+  },
+  "SeagrassMeadowPatch": {
+    "file": "SeagrassMeadowPatch.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/SeagrassMeadowPatch.usdz",
+    "originalSize": [
+      0.9575,
+      0.4229,
+      0.8677
+    ],
+    "triangles": 3877,
+    "animated": false,
+    "bytes": 189024
+  },
+  "ShearwaterBird": {
+    "file": "ShearwaterBird.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/ShearwaterBird.usdz",
+    "originalSize": [
+      0.9575,
+      0.1338,
+      0.3965
+    ],
+    "triangles": 1053,
+    "animated": false,
+    "bytes": 118716
+  },
+  "SolarTrashInterceptor": {
+    "file": "SolarTrashInterceptor.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/SolarTrashInterceptor.usdz",
+    "originalSize": [
+      0.9536,
+      0.2217,
+      0.4497
+    ],
+    "triangles": 5261,
+    "animated": false,
+    "bytes": 179372
+  },
+  "SunkenContainers": {
+    "file": "SunkenContainers.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/SunkenContainers.usdz",
+    "originalSize": [
+      0.9526,
+      0.4873,
+      0.938
+    ],
+    "triangles": 2975,
+    "animated": false,
+    "bytes": 181180
+  },
+  "SunkenPropPlane": {
+    "file": "SunkenPropPlane.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/SunkenPropPlane.usdz",
+    "originalSize": [
+      0.73,
+      0.3994,
+      0.9521
+    ],
+    "triangles": 5480,
+    "animated": false,
+    "bytes": 218936
+  },
+  "SunkenRomanTemple": {
+    "file": "SunkenRomanTemple.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/SunkenRomanTemple.usdz",
+    "originalSize": [
+      0.9609,
+      0.7261,
+      0.5913
+    ],
+    "triangles": 6829,
+    "animated": false,
+    "bytes": 424400
+  },
+  "SunkenTempleArch": {
+    "file": "SunkenTempleArch.glb",
+    "source": "_ref_assets_3d/AssetsKora V4/SunkenTempleArch.usdz",
+    "originalSize": [
+      0.9077,
+      0.9526,
+      0.3286
+    ],
+    "triangles": 5821,
+    "animated": false,
+    "bytes": 448284
+  },
+  "SwimmingPlastic": {
+    "file": "SwimmingPlastic.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/SwimmingPlastic.usdz",
+    "originalSize": [
+      0.9614,
+      0.0815,
+      0.9619
+    ],
+    "triangles": 741,
+    "animated": false,
+    "bytes": 156504
+  },
+  "SwimmingWalrus": {
+    "file": "SwimmingWalrus.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/SwimmingWalrus.usdz",
+    "originalSize": [
+      0.4331,
+      0.3135,
+      0.9512
+    ],
+    "triangles": 2744,
+    "animated": false,
+    "bytes": 169624
+  },
+  "TikiStatueHead": {
+    "file": "TikiStatueHead.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/TikiStatueHead.usdz",
+    "originalSize": [
+      0.6782,
+      0.9531,
+      0.7051
+    ],
+    "triangles": 2288,
+    "animated": false,
+    "bytes": 118668
+  },
+  "Tropical_Hammock_Hideaway": {
+    "file": "Tropical_Hammock_Hideaway.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/Tropical_Hammock_Hideaway.usdz",
+    "originalSize": [
+      1.8418,
+      1.2379,
+      1.8663
+    ],
+    "triangles": 24000,
+    "animated": false,
+    "bytes": 454640
+  },
+  "UnderwaterPipeline": {
+    "file": "UnderwaterPipeline.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/UnderwaterPipeline.usdz",
+    "originalSize": [
+      0.9614,
+      0.5439,
+      0.4136
+    ],
+    "triangles": 2410,
+    "animated": false,
+    "bytes": 117228
+  },
+  "Upgrade_BioFilter": {
+    "file": "Upgrade_BioFilter.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/Upgrade_BioFilter.usdz",
+    "originalSize": [
+      0.834,
+      0.9517,
+      0.3433
+    ],
+    "triangles": 2624,
+    "animated": false,
+    "bytes": 178448
+  },
+  "Upgrade_BiorockLab": {
+    "file": "Upgrade_BiorockLab.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/Upgrade_BiorockLab.usdz",
+    "originalSize": [
+      0.957,
+      0.2983,
+      0.7148
+    ],
+    "triangles": 2529,
+    "animated": false,
+    "bytes": 190204
+  },
+  "Upgrade_CatchNet": {
+    "file": "Upgrade_CatchNet.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/Upgrade_CatchNet.usdz",
+    "originalSize": [
+      0.9575,
+      0.5581,
+      0.1519
+    ],
+    "triangles": 2509,
+    "animated": false,
+    "bytes": 188552
+  },
+  "Upgrade_EDriveSolar": {
+    "file": "Upgrade_EDriveSolar.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/Upgrade_EDriveSolar.usdz",
+    "originalSize": [
+      0.728,
+      0.0356,
+      0.9507
+    ],
+    "triangles": 1250,
+    "animated": false,
+    "bytes": 113100
+  },
+  "Upgrade_EcoSonar": {
+    "file": "Upgrade_EcoSonar.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/Upgrade_EcoSonar.usdz",
+    "originalSize": [
+      0.7568,
+      0.9512,
+      0.8042
+    ],
+    "triangles": 2514,
+    "animated": false,
+    "bytes": 149692
+  },
+  "Upgrade_Skimmer": {
+    "file": "Upgrade_Skimmer.glb",
+    "source": "_ref_assets_3d/AssetsKora V3/Upgrade_Skimmer.usdz",
+    "originalSize": [
+      0.6431,
+      0.4243,
+      0.9448
+    ],
+    "triangles": 2550,
+    "animated": false,
+    "bytes": 183948
+  },
+  "WeatherSonde": {
+    "file": "WeatherSonde.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/WeatherSonde.usdz",
+    "originalSize": [
+      0.4907,
+      0.9521,
+      0.4985
+    ],
+    "triangles": 1941,
+    "animated": false,
+    "bytes": 151504
+  },
+  "WhaleSkeleton": {
+    "file": "WhaleSkeleton.glb",
+    "source": "_ref_assets_3d/AssetsKora V2/WhaleSkeleton.usdz",
+    "originalSize": [
+      0.5161,
+      0.1992,
+      0.957
+    ],
+    "triangles": 3485,
+    "animated": false,
+    "bytes": 436336
+  },
+  "YellowDrillingPlatform": {
+    "file": "YellowDrillingPlatform.glb",
+    "source": "_ref_assets_3d/AssetsKora V1/YellowDrillingPlatform.usdz",
+    "originalSize": [
+      0.7744,
+      0.9507,
+      0.5967
+    ],
+    "triangles": 3797,
+    "animated": false,
+    "bytes": 204620
+  },
+  "arctic_research_cabin": {
+    "file": "arctic_research_cabin.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/arctic_research_cabin.usdz",
+    "originalSize": [
+      0.5732,
+      0.9526,
+      0.7056
+    ],
+    "triangles": 3871,
+    "animated": false,
+    "bytes": 120232
+  },
+  "giant_clam": {
+    "file": "giant_clam.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/giant_clam.usdz",
+    "originalSize": [
+      0.9556,
+      0.7222,
+      0.7837
+    ],
+    "triangles": 3885,
+    "animated": false,
+    "bytes": 137056
+  },
+  "mediterranean_coastal_house": {
+    "file": "mediterranean_coastal_house.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/mediterranean_coastal_house.usdz",
+    "originalSize": [
+      0.9541,
+      0.9517,
+      0.8682
+    ],
+    "triangles": 5270,
+    "animated": false,
+    "bytes": 183660
+  },
+  "reef_crab": {
+    "file": "reef_crab.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/reef_crab.usdz",
+    "originalSize": [
+      0.9541,
+      0.437,
+      0.7158
+    ],
+    "triangles": 2918,
+    "animated": false,
+    "bytes": 142200
+  },
+  "starfish_cluster": {
+    "file": "starfish_cluster.glb",
+    "source": "_ref_assets_3d/AssetsKora V5/starfish_cluster.usdz",
+    "originalSize": [
+      0.9575,
+      0.2378,
+      0.9224
+    ],
+    "triangles": 4115,
+    "animated": false,
+    "bytes": 143452
+  }
+}
