@@ -16,12 +16,15 @@
   const LANG_KEY_LEGACY = 'spherium-lang';
 
   const MODULES = [
-    { slug: 'bios',   domain: 'bios.spherium.org',   name: 'Duality', short: 'Duality', color: '#10B981', rgb: '16, 185, 129',  planet: 'earth', subDe: 'Biodiversität vs. Gelände',      subEn: 'Biodiversity vs. Terrain' },
-    { slug: 'rail',   domain: 'rail.spherium.org',   name: 'Rail',    short: 'Rail',    color: '#C84B31', rgb: '200, 75, 49',   planet: 'earth', subDe: 'Globales Schienennetz',          subEn: 'Global Rail Network' },
-    { slug: 'ocean',  domain: 'ocean.spherium.org',  name: 'Ocean',   short: 'Ocean',   color: '#06B6D4', rgb: '6, 182, 212',   planet: 'earth', subDe: 'Ozean-Belastungs-Atlas',         subEn: 'Ocean Pollution Atlas' },
-    { slug: 'nexus',  domain: 'nexus.spherium.org',  name: 'Nexus',   short: 'Nexus',   color: '#E87A54', rgb: '232, 122, 84',  planet: 'earth', subDe: '400+ Arten & Kaskaden',          subEn: '400+ Species & Cascades' },
-    { slug: 'kora',   domain: 'kora.spherium.org',   name: 'Kora',    short: 'Kora',    color: '#2DD4BF', rgb: '45, 212, 191',  planet: 'earth', subDe: 'Expedition & Ozean-Simulation',  subEn: 'Expedition & Ocean Simulation' },
-    { slug: 'relief', domain: 'relief.spherium.org', name: 'Relief',  short: 'Relief',  color: '#94A3B8', rgb: '148, 163, 184', planet: 'earth', subDe: '3D-Druck-Studio · STL / 3MF',    subEn: '3D Print Studio · STL / 3MF' }
+    { slug: 'bios',       domain: 'bios.spherium.org',     name: 'Duality',        short: 'Duality',    color: '#10B981', rgb: '16, 185, 129',  planet: 'earth', subDe: 'Biodiversität vs. Gelände',         subEn: 'Biodiversity vs. Terrain' },
+    { slug: 'rail',       domain: 'rail.spherium.org',     name: 'Rail',           short: 'Rail',       color: '#C84B31', rgb: '200, 75, 49',   planet: 'earth', subDe: 'Globales Schienennetz',             subEn: 'Global Rail Network' },
+    { slug: 'ocean',      domain: 'ocean.spherium.org',    name: 'Ocean',          short: 'Ocean',      color: '#06B6D4', rgb: '6, 182, 212',   planet: 'earth', subDe: 'Ozean-Belastungs-Atlas',            subEn: 'Ocean Pollution Atlas' },
+    { slug: 'nexus',      domain: 'nexus.spherium.org',    name: 'Nexus',          short: 'Nexus',      color: '#E87A54', rgb: '232, 122, 84',  planet: 'earth', subDe: '400+ Arten & Kaskaden',             subEn: '400+ Species & Cascades' },
+    { slug: 'relief',     domain: 'relief.spherium.org',   name: 'Relief',         short: 'Relief',     color: '#94A3B8', rgb: '148, 163, 184', planet: 'earth', subDe: '3D-Druck-Studio · STL / 3MF',       subEn: '3D Print Studio · STL / 3MF' },
+    { slug: 'acoustic',   domain: 'acoustic.spherium.org', name: 'Acoustic Earth', short: 'Acoustic',   color: '#D4A359', rgb: '212, 163, 89',  planet: 'earth', subDe: 'Globale Klangstationen & DSP',      subEn: 'Global Sound Stations & DSP' },
+    { slug: 'deeptime',   domain: 'deeptime.spherium.org', name: 'Deep Time',      short: 'Deep Time',  color: '#C86D51', rgb: '200, 109, 81',  planet: 'earth', subDe: '550 Mio. Jahre Plattentektonik',    subEn: '550 Myr Plate Tectonics' },
+    { slug: 'skies',      domain: 'skies.spherium.org',    name: 'Silent Skies',   short: 'Skies',      color: '#E89B3C', rgb: '232, 155, 60',  planet: 'earth', subDe: 'Lichtverschmutzung & Zugvögel',     subEn: 'Light Pollution & Flyways' },
+    { slug: 'fieldbooks', domain: 'feldbuch.spherium.org', name: 'Feldbücher',     short: 'Feldbücher', color: '#D4A373', rgb: '212, 163, 115', planet: 'earth', subDe: 'Namibia, Taiwan & Thailand Archiv', subEn: 'Namibia, Taiwan & Thailand Archive' }
   ];
 
   const UPCOMING_MODULES = [
@@ -140,6 +143,11 @@
     try {
       global.localStorage.setItem(LANG_KEY, safe);
       global.localStorage.setItem(LANG_KEY_LEGACY, safe);
+      if (global.location && global.location.search && global.location.search.includes('lang=')) {
+        const u = new URL(global.location.href);
+        u.searchParams.set('lang', safe);
+        global.history.replaceState(null, '', u.toString());
+      }
     } catch (_) {}
     document.documentElement.lang = safe;
     if (emit && !_emittingLang) {
@@ -299,12 +307,8 @@
       global.location.href = `${targetBase}?lang=${encodeURIComponent(getLang())}`;
       return;
     }
-    // Expedition Kora bleibt eine komplett eigenständige Subdomain/Seite ohne Query-Rückkopplung oder iframe-Wrapping
     if (slug === 'kora') {
-      try {
-        if (global.self !== global.top) { global.top.location.href = targetBase; return; }
-      } catch (_) {}
-      global.location.href = targetBase;
+      global.location.href = getModuleUrlPrefix('home');
       return;
     }
 
@@ -330,7 +334,16 @@
         if (v !== undefined && v !== null && v !== '') params.set(k, String(v));
       }
     }
-    global.location.href = `${targetBase}?${params.toString()}`;
+    const nextUrl = `${targetBase}?${params.toString()}`;
+    let embedded = false;
+    try { embedded = global.self !== global.top; } catch (_) {}
+    if (embedded) {
+      try {
+        global.parent.postMessage({ type: 'SPHERIUM_OPEN_MODULE', slug, url: nextUrl, from: currentMod }, '*');
+        return;
+      } catch (_) {}
+    }
+    global.location.href = nextUrl;
   }
 
   global.addEventListener('pagehide', () => { if (latestView) flushView(latestView); });
@@ -501,7 +514,9 @@
       const searchRow = document.createElement('div');
       searchRow.className = 'sph-search-row';
 
-      const placeholderTxt = cfg.searchPlaceholder || (isMars ? dict.searchMarsPlaceholder : dict.searchPlaceholder);
+      const placeholderTxt = (cfg.searchPlaceholder && typeof cfg.searchPlaceholder === 'object')
+        ? (cfg.searchPlaceholder[lang] || cfg.searchPlaceholder.de || dict.searchPlaceholder)
+        : (cfg.searchPlaceholder || (isMars ? dict.searchMarsPlaceholder : dict.searchPlaceholder));
       const searchWrap = document.createElement('div');
       searchWrap.className = 'sph-search-wrap sph-interactive';
       searchWrap.innerHTML =
@@ -816,7 +831,13 @@
       const d = SHELL_I18N[newLang] || SHELL_I18N.de;
       root.querySelectorAll('.sph-lang-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.sphLang === newLang));
       const inp = root.querySelector('#sphSearchInput');
-      if (inp && !cfg.searchPlaceholder) inp.placeholder = isMars ? d.searchMarsPlaceholder : d.searchPlaceholder;
+      if (inp) {
+        if (cfg.searchPlaceholder && typeof cfg.searchPlaceholder === 'object') {
+          inp.placeholder = cfg.searchPlaceholder[newLang] || cfg.searchPlaceholder.de || d.searchPlaceholder;
+        } else if (!cfg.searchPlaceholder) {
+          inp.placeholder = isMars ? d.searchMarsPlaceholder : d.searchPlaceholder;
+        }
+      }
       const sb = root.querySelector('#sphSearchBtn');
       if (sb) sb.textContent = d.searchBtn;
       const sendTxt = root.querySelector('.sph-send-text');

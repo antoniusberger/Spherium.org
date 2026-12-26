@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="de" data-module="acoustic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <style>html,body{background:#14171A;color:#E8E3DA;margin:0;}</style>
+  <title>SPHERIUM · Acoustic Earth — Globale Klanglandschaften</title>
+  <meta name="description" content="16 globale Klangstationen auf einem hochauflösenden 3D-Relief-Globus mit Web-Audio-Synthese, Openverse CC0 & Echtzeit-Spektrogramm." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/spherium-core.css" />
+  <script src="../shared/spherium-state.js"></script>
+  <script src="../shared/spherium-bridge.js"></script>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg-base: #14171A;
+      --surface: #1E2328;
+      --surface-glass: rgba(20, 23, 26, 0.78);
+      --surface-glass-strong: rgba(18, 22, 26, 0.90);
+      --hairline: rgba(255, 255, 255, 0.12);
+      --hairline-strong: rgba(255, 255, 255, 0.24);
+      --accent: #D4A359;
+      --accent-dim: rgba(212, 163, 89, 0.20);
+      --text-primary: #E8E3DA;
+      --text-secondary: rgba(232, 227, 218, 0.68);
+      --text-muted: rgba(232, 227, 218, 0.44);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #14171A; color: var(--text-primary);
+      font-family: var(--font-sans); font-size: 13px; line-height: 1.45;
+      -webkit-font-smoothing: antialiased; user-select: none;
+    }
+
+    #globe-container {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 1; cursor: grab;
+    }
+    #globe-container:active { cursor: grabbing; }
+    #globe-container canvas { display: block; width: 100%; height: 100%; }
+
+    /* Category Filter Bar cleanly tucked below unified SpheriumCore topbar */
+    .filter-bar {
+      position: fixed; top: 62px; left: 16px; right: 16px; z-index: 20;
+      display: flex; align-items: center; gap: 7px;
+      overflow-x: auto; scrollbar-width: none; pointer-events: none;
+      transition: opacity 260ms var(--ease);
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      pointer-events: auto;
+      display: inline-flex; align-items: center; gap: 7px;
+      height: 31px; padding: 0 12px; white-space: nowrap;
+      font-family: var(--font-sans); font-size: 11.5px; font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      cursor: pointer; transition: all 180ms var(--ease);
+    }
+    .filter-pill:hover { color: var(--text-primary); border-color: var(--hairline-strong); }
+    .filter-pill.active {
+      color: var(--text-primary); border-color: rgba(212, 163, 89, 0.65);
+      background: rgba(30, 35, 40, 0.90);
+    }
+    .filter-pill .dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted);
+    }
+    .filter-pill.active .dot { background: var(--accent); box-shadow: 0 0 8px rgba(212, 163, 89, 0.7); }
+    .filter-pill .count { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+    .filter-pill.active .count { color: var(--accent); }
+
+    .info-pill-btn {
+      pointer-events: auto; margin-left: auto; flex-shrink: 0;
+      width: 31px; height: 31px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--hairline); cursor: pointer;
+      transition: all 180ms var(--ease);
+    }
+    .info-pill-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* Hover Tooltip */
+    .globe-tooltip {
+      position: fixed; z-index: 30; pointer-events: none;
+      padding: 6px 10px; background: rgba(18, 22, 26, 0.92);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--hairline-strong); border-radius: 8px;
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--text-primary);
+      opacity: 0; transform: translate(-50%, -130%); transition: opacity 120ms ease;
+      white-space: nowrap;
+    }
+    .globe-tooltip.visible { opacity: 1; }
+    .globe-tooltip .tt-code { color: var(--accent); margin-right: 6px; }
+
+    /* Right Station Card */
+    .station-card {
+      position: fixed; top: 104px; right: 16px; z-index: 20;
+      width: 332px; max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 216px); overflow-y: auto;
+      background: var(--surface-glass-strong);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 14px;
+      padding: 15px; display: flex; flex-direction: column; gap: 11px;
+      transition: opacity 260ms var(--ease);
+    }
+    .station-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 9px; border-bottom: 1px solid var(--hairline);
+    }
+    .station-code { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--accent); }
+    .station-cat { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
+    .station-title { font-size: 16.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+
+    .station-metrics {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      padding: 9px 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
+    }
+    .metric-cell { display: flex; flex-direction: column; gap: 2px; }
+    .metric-cell.full { grid-column: 1 / -1; }
+    .metric-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-muted); }
+    .metric-value { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+    .station-desc { font-size: 12px; line-height: 1.52; color: var(--text-secondary); }
+
+    .source-box {
+      padding: 9px 10px; background: rgba(14, 17, 20, 0.72);
+      border: 1px solid var(--hairline); border-radius: 9px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .source-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .source-badge {
+      font-family: var(--font-mono); font-size: 9.5px; font-weight: 500;
+      letter-spacing: 0.06em; color: var(--accent); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .source-badge .pulse-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+    .source-mode-btn {
+      font-family: var(--font-mono); font-size: 9.5px; color: var(--text-secondary);
+      background: transparent; border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 2px 8px; cursor: pointer; transition: all 150ms ease;
+    }
+    .source-mode-btn:hover { border-color: var(--accent); color: var(--text-primary); }
+    .source-attribution { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); line-height: 1.38; word-break: break-word; }
+
+    .relief-cta-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 34px; width: 100%; padding: 0 14px; border-radius: 999px;
+      border: 1px solid rgba(212, 163, 89, 0.50);
+      background: linear-gradient(135deg, rgba(212, 163, 89, 0.22), rgba(20, 23, 26, 0.90));
+      color: var(--text-primary); font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
+      letter-spacing: 0.04em; cursor: pointer; transition: all 180ms var(--ease);
+    }
+    .relief-cta-btn:hover {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(212, 163, 89, 0.36), rgba(26, 30, 34, 0.95));
+      transform: translateY(-1px);
+    }
+
+    .station-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .nav-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 32px; font-family: var(--font-mono); font-size: 10.5px;
+      color: var(--text-primary); background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--hairline); border-radius: 999px; cursor: pointer;
+      transition: all 160ms var(--ease);
+    }
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Bottom Hardware Instrument Panel */
+    .instrument-panel {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 20;
+      width: calc(100% - 32px); max-width: 960px;
+      background: var(--surface-glass-strong);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 14px;
+      padding: 12px 16px;
+      display: grid; grid-template-columns: auto 1fr 1fr auto; align-items: center; gap: 16px;
+      transition: opacity 260ms var(--ease);
+    }
+
+    .play-btn {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--hairline-strong);
+      color: var(--text-primary); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: all 180ms var(--ease);
+    }
+    .play-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .play-btn.playing { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); box-shadow: 0 0 18px rgba(212, 163, 89, 0.28); }
+
+    .scope-block { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .scope-header {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .scope-readout { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    .scope-canvas-wrap {
+      position: relative; width: 100%; height: 50px;
+      background: #101316; border: 1px solid var(--hairline); border-radius: 5px; overflow: hidden;
+    }
+    .scope-canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    .sliders-block { display: flex; flex-direction: column; gap: 9px; width: 185px; flex-shrink: 0; }
+    .slider-row { display: flex; flex-direction: column; gap: 3px; }
+    .slider-meta { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--text-secondary); }
+    .slider-val { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 16px; background: transparent; cursor: pointer; }
+    input[type="range"]:focus { outline: none; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--hairline-strong); border-radius: 1px; }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 12px; height: 12px; border-radius: 50%;
+      background: var(--text-primary); border: 2px solid var(--bg-base); box-shadow: 0 0 0 1px var(--accent);
+      margin-top: -5px; transition: transform 120ms ease, background 120ms ease;
+    }
+    input[type="range"]:hover::-webkit-slider-thumb { background: var(--accent); transform: scale(1.12); }
+
+    /* Hardware Manual Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 9800;
+      background: rgba(10, 12, 14, 0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      opacity: 0; pointer-events: none; transition: opacity 220ms ease;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal-card {
+      width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto;
+      background: #1A1F24; border: 1px solid var(--hairline-strong); border-radius: 14px;
+      padding: 20px 22px; display: flex; flex-direction: column; gap: 15px;
+    }
+    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--hairline); }
+    .modal-kicker { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; color: var(--accent); }
+    .modal-title { font-size: 17px; font-weight: 600; color: var(--text-primary); }
+    .modal-close {
+      width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--hairline);
+      background: transparent; color: var(--text-primary); cursor: pointer; font-size: 15px;
+    }
+    .modal-close:hover { border-color: var(--accent); color: var(--accent); }
+    .modal-section h3 { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 5px; }
+    .modal-section p { font-size: 12.5px; color: var(--text-secondary); line-height: 1.55; }
+    .signal-chain {
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--accent);
+      background: #121518; border: 1px solid var(--hairline); border-radius: 7px; padding: 9px 11px; overflow-x: auto; white-space: nowrap;
+    }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 12px; background: #121518; border: 1px solid var(--hairline); border-radius: 7px;
+    }
+    .toggle-label strong { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--text-primary); }
+    .toggle-label span { font-size: 11.5px; color: var(--text-muted); }
+    .switch-btn {
+      position: relative; width: 38px; height: 20px; border-radius: 999px;
+      background: #282E35; border: 1px solid var(--hairline-strong); cursor: pointer; flex-shrink: 0;
+    }
+    .switch-btn::after {
+      content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+      border-radius: 50%; background: var(--text-secondary); transition: transform 180ms ease, background 180ms ease;
+    }
+    .switch-btn.on { background: var(--accent-dim); border-color: var(--accent); }
+    .switch-btn.on::after { transform: translateX(18px); background: var(--accent); }
+    .shortcuts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .shortcut-item { display: flex; align-items: center; gap: 7px; padding: 8px 10px; background: #121518; border: 1px solid var(--hairline); border-radius: 7px; font-size: 11px; color: var(--text-secondary); }
+    .kbd-chip { font-family: var(--font-mono); font-size: 10px; padding: 1px 6px; border: 1px solid var(--hairline-strong); border-radius: 4px; color: var(--text-primary); }
+
+    @media (max-width: 900px) {
+      .instrument-panel { grid-template-columns: auto 1fr 1fr; gap: 10px; padding: 10px 12px; }
+      .sliders-block { grid-column: 1 / -1; width: 100%; flex-direction: row; gap: 14px; }
+      .slider-row { flex: 1; }
+    }
+    @media (max-width: 680px) {
+      .filter-bar { top: 54px; left: 10px; right: 10px; }
+      .station-card {
+        top: auto; right: 10px; left: 10px; bottom: 146px;
+        width: auto; max-width: none; max-height: 40vh; padding: 12px; gap: 8px;
+      }
+      .station-desc { font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .instrument-panel { bottom: 10px; width: calc(100% - 20px); grid-template-columns: auto 1fr; }
+      .scope-block.spectrogram-block { display: none; }
+      .shortcuts-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="globe-container" aria-label="Interactive 3D Acoustic Relief Globe"></div>
+
+  <div id="globe-tooltip" class="globe-tooltip" role="tooltip">
+    <span class="tt-code" id="tt-code"></span><span id="tt-name"></span>
+  </div>
+
+  <!-- Category Filter Bar -->
+  <nav id="filter-bar" class="filter-bar" aria-label="Sound Categories"></nav>
+
+  <!-- Right Station Inspector Card -->
+  <aside id="station-card" class="station-card" aria-label="Active Sound Station">
+    <div class="station-header">
+      <span id="stn-code" class="station-code">STN-01</span>
+      <span id="stn-cat" class="station-cat">TIEFSEE &amp; HYDROPHONE</span>
+    </div>
+    <h1 id="stn-title" class="station-title">Marianengraben</h1>
+
+    <div class="station-metrics">
+      <div class="metric-cell full">
+        <span class="metric-label" id="lbl-coords">KOORDINATEN</span>
+        <span class="metric-value" id="stn-coords">11.3733° N · 142.5917° E</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label" id="lbl-elev">HÖHE / TIEFE</span>
+        <span class="metric-value" id="stn-elev">-10,984 m</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label" id="lbl-db">RICHTWERT</span>
+        <span class="metric-value" id="stn-db">118 dB re 1 µPa</span>
+      </div>
+    </div>
+
+    <p id="stn-desc" class="station-desc"></p>
+
+    <div class="source-box">
+      <div class="source-row">
+        <span class="source-badge">
+          <span class="pulse-dot"></span>
+          <span id="source-badge-text">WEB AUDIO SYNTH</span>
+        </span>
+        <button id="source-mode-btn" class="source-mode-btn" type="button">AUTO API + SYNTH</button>
+      </div>
+      <div id="source-attribution" class="source-attribution"></div>
+    </div>
+
+    <button id="relief-send-btn" class="relief-cta-btn" type="button">
+      <span id="lbl-relief">An Relief Studio senden</span>
+      <span aria-hidden="true">↗</span>
+    </button>
+
+    <div class="station-nav">
+      <button id="prev-stn-btn" class="nav-btn" type="button"><span>←</span><span id="lbl-prev">ZURÜCK</span></button>
+      <button id="next-stn-btn" class="nav-btn" type="button"><span id="lbl-next">WEITER</span><span>→</span></button>
+    </div>
+  </aside>
+
+  <!-- Bottom Hardware Instrument Panel -->
+  <section class="instrument-panel" aria-label="Audio Instrument Panel">
+    <button id="play-toggle-btn" class="play-btn" type="button" aria-label="Play or Pause Audio">
+      <svg id="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round">
+        <polygon points="7,4 20,12 7,20"></polygon>
+      </svg>
+      <svg id="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" style="display:none;">
+        <line x1="8" y1="5" x2="8" y2="19"></line>
+        <line x1="16" y1="5" x2="16" y2="19"></line>
+      </svg>
+    </button>
+
+    <div class="scope-block">
+      <div class="scope-header">
+        <span id="lbl-osc">OSZILLOSKOP</span>
+        <span class="scope-readout" id="osc-readout">STANDBY</span>
+      </div>
+      <div class="scope-canvas-wrap"><canvas id="oscilloscope-canvas"></canvas></div>
+    </div>
+
+    <div class="scope-block spectrogram-block">
+      <div class="scope-header">
+        <span id="lbl-spec">SPEKTROGRAMM</span>
+        <span class="scope-readout" id="spec-readout">PEAK -- Hz</span>
+      </div>
+      <div class="scope-canvas-wrap"><canvas id="spectrogram-canvas"></canvas></div>
+    </div>
+
+    <div class="sliders-block">
+      <div class="slider-row">
+        <div class="slider-meta">
+          <span id="lbl-vol">LAUTSTÄRKE</span>
+          <span class="slider-val" id="vol-val">72%</span>
+        </div>
+        <input id="vol-slider" type="range" min="0" max="100" value="72" aria-label="Volume" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-meta">
+          <span id="lbl-lpf">TIEFPASS</span>
+          <span class="slider-val" id="lpf-val">18.0 kHz</span>
+        </div>
+        <input id="lpf-slider" type="range" min="0" max="100" value="100" aria-label="Low-Pass Filter" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Hardware Manual Modal -->
+  <div id="info-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-kicker">SPH-07 · HARDWARE MANUAL</div>
+          <h2 id="info-modal-title" class="modal-title">Acoustic Earth — Datenquellen &amp; Signalweg</h2>
+        </div>
+        <button id="info-close-btn" class="modal-close" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-section">
+        <h3 id="info-h-sources">AUDIO-DATENQUELLEN (100 % FREE TIER)</h3>
+        <p id="info-p-sources"></p>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <strong id="xeno-title">Xeno-canto Bioakustik-API</strong>
+          <span id="xeno-desc"></span>
+        </div>
+        <button id="xeno-toggle" class="switch-btn" type="button" role="switch" aria-checked="false"></button>
+      </div>
+      <div class="modal-section">
+        <h3 id="info-h-chain">WEB AUDIO SIGNALWEG</h3>
+        <div class="signal-chain">Station Crossfade Bus → BiquadFilterNode (LPF) → Master GainNode → AnalyserNode (2048 FFT) → Destination</div>
+      </div>
+      <div class="modal-section">
+        <h3 id="info-h-keys">TASTENKÜRZEL</h3>
+        <div class="shortcuts-grid">
+          <div class="shortcut-item"><span class="kbd-chip">P</span><span id="key-p">Ambient-Modus</span></div>
+          <div class="shortcut-item"><span class="kbd-chip">Space</span><span id="key-space">Start / Pause</span></div>
+          <div class="shortcut-item"><span class="kbd-chip">←/→</span><span id="key-arrows">Station wechseln</span></div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <h3 id="info-h-license">LIZENZ &amp; KARTENDATEN</h3>
+        <p id="info-p-license"></p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import {
+      SPHERIUM_GLSL,
+      loadEarthRasters,
+      createReliefSphereGeometry,
+      createAtmosphereMesh,
+      createStarfield,
+      createElevatedArc,
+      latLonToVec3,
+      haversineKm,
+      detectCompactDevice
+    } from '../shared/spherium-globe.js';
+
+    /* =========================================================================
+       1. I18N & 16 CURATED GLOBAL SOUND STATIONS
+       ========================================================================= */
+    const I18N = {
+      de: {
+        catAll: 'Alle',
+        catDeepsea: 'Tiefsee & Hydrophone',
+        catIce: 'Eis & Wind',
+        catForest: 'Wälder & Biodiversität',
+        catTransit: 'Mensch & Transit',
+        coords: 'KOORDINATEN',
+        elev: 'HÖHE / TIEFE',
+        db: 'RICHTWERT',
+        prev: 'ZURÜCK',
+        next: 'WEITER',
+        osc: 'OSZILLOSKOP',
+        spec: 'SPEKTROGRAMM',
+        vol: 'LAUTSTÄRKE',
+        lpf: 'TIEFPASS',
+        standby: 'STANDBY',
+        active: 'AKTIV',
+        modeAuto: 'AUTO API + SYNTH',
+        modeSynth: 'NUR SYNTH',
+        reliefBtn: 'An Relief Studio senden',
+        synthAttribution: 'Prozedurale Web-Audio-Synthese · SPH-07 DSP-Engine (CC0)',
+        loadingApi: 'Suche CC0-Aufnahme über Openverse…',
+        modalTitle: 'Acoustic Earth — Datenquellen & Signalweg',
+        infoHSources: 'AUDIO-DATENQUELLEN (100 % FREE TIER)',
+        infoPSources: 'Primäre Feldaufnahmen werden lizenzfrei (CC0 / Public Domain) über die Openverse API geladen. Ist eine Quelle offline oder CORS-beschränkt, übernimmt sofort die integrierte prozedurale Web-Audio-Engine.',
+        xenoTitle: 'Xeno-canto Bioakustik-API',
+        xenoDesc: 'Optionale Wildtier- und Vogelstimmen für Wald-Stationen abrufen.',
+        infoHChain: 'WEB AUDIO SIGNALWEG',
+        infoHKeys: 'TASTENKÜRZEL',
+        keyP: 'Ambient-Modus',
+        keySpace: 'Start / Pause',
+        keyArrows: 'Station wechseln',
+        infoHLicense: 'LIZENZ & RELIEF-DATEN',
+        infoPLicense: 'Hochauflösendes 2K-Basisrelief (Natural Earth / ETOPO) mit Echtzeit-Schattenwurf, geteilt über das SPHERIUM-Globus-System. Externe Streams: CC0 / PDM (Openverse) bzw. CC (Xeno-canto).'
+      },
+      en: {
+        catAll: 'All',
+        catDeepsea: 'Deep Sea & Hydrophones',
+        catIce: 'Ice & Wind',
+        catForest: 'Forests & Biodiversity',
+        catTransit: 'Human & Transit',
+        coords: 'COORDINATES',
+        elev: 'ELEVATION / DEPTH',
+        db: 'REFERENCE LEVEL',
+        prev: 'PREV',
+        next: 'NEXT',
+        osc: 'OSCILLOSCOPE',
+        spec: 'SPECTROGRAM',
+        vol: 'VOLUME',
+        lpf: 'LOW-PASS',
+        standby: 'STANDBY',
+        active: 'ACTIVE',
+        modeAuto: 'AUTO API + SYNTH',
+        modeSynth: 'PURE SYNTH',
+        reliefBtn: 'Send to Relief Studio',
+        synthAttribution: 'Procedural Web Audio Synthesis · SPH-07 DSP Engine (CC0)',
+        loadingApi: 'Querying Openverse CC0 field recordings…',
+        modalTitle: 'Acoustic Earth — Data Sources & Signal Chain',
+        infoHSources: 'AUDIO DATA SOURCES (100% FREE TIER)',
+        infoPSources: 'Primary field recordings are queried without API keys from Openverse (CC0 / Public Domain). Whenever a stream is offline or CORS-restricted, procedural Web Audio synthesis runs with zero latency.',
+        xenoTitle: 'Xeno-canto Bioacoustics API',
+        xenoDesc: 'Optionally query wildlife and bird vocalizations for forest stations.',
+        infoHChain: 'WEB AUDIO SIGNAL CHAIN',
+        infoHKeys: 'KEYBOARD SHORTCUTS',
+        keyP: 'Ambient Mode',
+        keySpace: 'Play / Pause',
+        keyArrows: 'Cycle Station',
+        infoHLicense: 'LICENSE & RELIEF DATA',
+        infoPLicense: 'High-detail 2K relief base (Natural Earth / ETOPO) with real-time terrain self-shadowing, shared across SPHERIUM. External streams: CC0 / PDM (Openverse) or CC (Xeno-canto).'
+      }
+    };
+
+    const CATEGORIES = [
+      { id: 'all', key: 'catAll' },
+      { id: 'deepsea', key: 'catDeepsea' },
+      { id: 'ice', key: 'catIce' },
+      { id: 'forest', key: 'catForest' },
+      { id: 'transit', key: 'catTransit' }
+    ];
+
+    const STATIONS = [
+      { id: 'STN-01', category: 'deepsea', lat: 11.3733, lon: 142.5917, elev: '-10,984 m', db: '118 dB re 1 µPa', openverseQuery: 'underwater deep ocean hydrophone', synthProfile: { baseFreq: 44, subFreq: 68, whaleRate: 0.14 }, name: { de: 'Marianengraben', en: 'Mariana Trench' }, desc: { de: 'In elf Kilometern Tiefe dringen tieffrequente Erdbebenwellen und ferne Schiffspropeller durch die dichte Wassersäule. Ein autonomes Titan-Hydrophon zeichnet das subsonische Druckfeld des Challengertiefs auf.', en: 'Eleven kilometers beneath the surface, low-frequency tectonic tremors and distant ship propellers travel through the dense water column. An autonomous titanium hydrophone captures Challenger Deep.' } },
+      { id: 'STN-02', category: 'deepsea', lat: 78.9600, lon: 11.9300, elev: '-340 m', db: '104 dB re 1 µPa', openverseQuery: 'underwater ice bubbles ocean', synthProfile: { baseFreq: 58, subFreq: 92, whaleRate: 0.22 }, name: { de: 'Spitzbergen-Fjord', en: 'Svalbard Kongsfjorden' }, desc: { de: 'Unter der arktischen Wasseroberfläche erzeugen schmelzende Gletscherblasen ein feines Knistern. Dazwischen hallen tiefe Resonanzen kalbender Eiskanten durch den kalten Fjord.', en: 'Beneath the Arctic surface, air escaping melting glacier ice creates a delicate crackle while deep resonances from calving fronts echo across the fjord.' } },
+      { id: 'STN-03', category: 'deepsea', lat: 36.7500, lon: -122.0500, elev: '-1,850 m', db: '112 dB re 1 µPa', openverseQuery: 'whale song underwater ocean', synthProfile: { baseFreq: 52, subFreq: 78, whaleRate: 0.35 }, name: { de: 'Pazifik-Walroute', en: 'Monterey Whale Corridor' }, desc: { de: 'Entlang des submarinen Monterey-Canyons ziehen Blau- und Buckelwale durch akustische Tiefenkanäle. Ihre modulierten Gesänge tragen hunderte Kilometer weit durch den Pazifik.', en: 'Along Monterey Canyon, blue and humpback whales navigate deep sound channels. Their modulated vocalizations carry hundreds of kilometers across the Pacific.' } },
+      { id: 'STN-04', category: 'deepsea', lat: 26.1367, lon: -44.8267, elev: '-3,650 m', db: '122 dB re 1 µPa', openverseQuery: 'deep sea rumble underwater', synthProfile: { baseFreq: 38, subFreq: 62, whaleRate: 0.08 }, name: { de: 'Mittelatlantischer Rücken', en: 'Mid-Atlantic Vent' }, desc: { de: 'Überhitztes Mineralwasser strömt mit dumpfem Grollen aus schwarzen Rauchern am Ozeanboden. Das hydrothermale Rauschen bildet eine permanente Signatur der Tiefsee.', en: 'Superheated mineral plumes surge with a low rumble from black smokers along the ocean floor, creating a persistent abyssal acoustic signature.' } },
+      { id: 'STN-05', category: 'ice', lat: 79.7000, lon: 24.0000, elev: '+783 m', db: '64 dB SPL', openverseQuery: 'arctic wind glacier ice', synthProfile: { windFreq: 420, windQ: 2.8, crackRate: 0.35, duneHum: 0 }, name: { de: 'Svalbard-Gletscher', en: 'Austfonna Ice Cap' }, desc: { de: 'Über der gewölbten Eiskappe von Austfonna fegt trockener Polarwind über Schneekristalle. Aus dem Inneren dringen kristalline Spannungsrisse an die Oberfläche.', en: 'Across Austfonna’s domed ice cap, dry polar wind sweeps snow crystals while crystalline tension fractures echo upward from deep within the glacier.' } },
+      { id: 'STN-06', category: 'ice', lat: -75.1000, lon: 123.3500, elev: '+3,233 m', db: '52 dB SPL', openverseQuery: 'antarctica wind cold snow', synthProfile: { windFreq: 310, windQ: 4.0, crackRate: 0.15, duneHum: 0 }, name: { de: 'Antarktis-Plateau', en: 'Concordia Dome C' }, desc: { de: 'Auf dem ostantarktischen Hochplateau herrscht eine der leisesten Atmosphären der Erde. Nur katabatische Fallwinde formen die kalte Luft in langsame Druckwellen.', en: 'The East Antarctic plateau holds one of Earth’s quietest atmospheres, sculpted solely by katabatic winds into slow pressure waves.' } },
+      { id: 'STN-07', category: 'ice', lat: -24.7275, lon: 15.2939, elev: '+610 m', db: '71 dB SPL', openverseQuery: 'desert wind sand dunes', synthProfile: { windFreq: 540, windQ: 3.2, crackRate: 0.05, duneHum: 96 }, name: { de: 'Namib-Dünen', en: 'Sossusvlei Singing Dunes' }, desc: { de: 'Wenn trockene Sandlawinen die steilen Flanken der Namib-Dünen hinabgleiten, geraten Millionen Quarzkörner in synchrone Schwingung — ein tiefer, resonanter Grundton.', en: 'When dry sand avalanches slide down steep Namib dunes, millions of quartz grains vibrate in unison, producing a deep resonant hum.' } },
+      { id: 'STN-08', category: 'ice', lat: -50.4957, lon: -73.0500, elev: '+245 m', db: '76 dB SPL', openverseQuery: 'glacier wind patagonia ice', synthProfile: { windFreq: 480, windQ: 2.2, crackRate: 0.55, duneHum: 0 }, name: { de: 'Patagonisches Eisfeld', en: 'Perito Moreno' }, desc: { de: 'Starke Westwinde prallen gegen die zerklüftete Eiswand des Perito-Moreno-Gletschers. Das Ächzen und Bersten der vorrückenden Eismassen dominiert die Klanglandschaft.', en: 'Westerly gusts strike the fractured wall of Perito Moreno glacier while continuous groaning and sharp fractures dominate Lago Argentino.' } },
+      { id: 'STN-09', category: 'forest', lat: 3.5000, lon: 97.5000, elev: '+820 m', db: '68 dB SPL', openverseQuery: 'rainforest jungle cicadas birds', xenoQuery: 'cnt:Indonesia q:A', synthProfile: { cicadaFreq: 4800, birdRate: 0.45, rainDensity: 0.55 }, name: { de: 'Sumatra-Regenwald', en: 'Gunung Leuser Rainforest' }, desc: { de: 'Im dichten Kronendach Nordsumatras überlagern sich dichte Zikadenchöre mit den Rufen von Gibbons und Nashornvögeln.', en: 'Inside northern Sumatra’s dense canopy, layered cicada choruses interweave with distant gibbon and hornbill calls.' } },
+      { id: 'STN-10', category: 'forest', lat: 24.4960, lon: 121.5350, elev: '+1,950 m', db: '58 dB SPL', openverseQuery: 'forest rain birds mist', xenoQuery: 'cnt:Taiwan q:A', synthProfile: { cicadaFreq: 3900, birdRate: 0.35, rainDensity: 0.72 }, name: { de: 'Taiwan-Nebelwald', en: 'Taipingshan Cloud Forest' }, desc: { de: 'Feiner Sprühregen tropft von jahrhundertealten Zypressen auf moosbedecktes Unterholz; dazwischen erklingen metallische Rufe endemischer Bergvögel.', en: 'Fine mist drips from ancient cypress needles onto moss-draped undergrowth while clear calls of endemic highland birds ring out.' } },
+      { id: 'STN-11', category: 'forest', lat: -0.6800, lon: -76.4000, elev: '+240 m', db: '72 dB SPL', openverseQuery: 'amazon rainforest night frogs', xenoQuery: 'cnt:Ecuador q:A', synthProfile: { cicadaFreq: 5400, birdRate: 0.60, rainDensity: 0.45 }, name: { de: 'Amazonas-Tiefland', en: 'Yasuní Biosphere' }, desc: { de: 'Bei Dämmerung entsteht ein hochkomplexes Frequenzspektrum aus Baumfröschen, Grillen und Nachtvögeln in eigenen akustischen Nischen.', en: 'At dusk, Yasuní transforms into an intricate spectrum of tree frogs, crickets, and nocturnal birds occupying narrow bandwidths.' } },
+      { id: 'STN-12', category: 'forest', lat: 2.9300, lon: 16.2500, elev: '+415 m', db: '65 dB SPL', openverseQuery: 'african forest birds insects', xenoQuery: 'cnt:Cameroon q:A', synthProfile: { cicadaFreq: 4300, birdRate: 0.50, rainDensity: 0.35 }, name: { de: 'Kongo-Becken', en: 'Dzanga-Sangha Forest' }, desc: { de: 'Rund um die Lichtungen des Kongo-Beckens mischen sich rhythmische Insektenschwärme mit tiefen Rufen von Waldelefanten.', en: 'Around Congo Basin clearings, rhythmic insect swarms blend with deep forest elephant rumbles inside dense reverberant vegetation.' } },
+      { id: 'STN-13', category: 'transit', lat: 47.0030, lon: 11.5060, elev: '+1,370 m', db: '74 dB SPL', openverseQuery: 'night train rails rhythmic', synthProfile: { mode: 'rail', tempo: 2.1, humFreq: 110 }, name: { de: 'Brenner-Nachtzug', en: 'Brenner Pass Night Rail' }, desc: { de: 'Auf der alpinen Transitachse über den Brenner hallt der gleichmäßige Stoßrhythmus schwerer Nachtzüge von den Felswänden wider.', en: 'Along the alpine corridor over Brenner Pass, the steady cadence of overnight trains echoes off steep rock walls.' } },
+      { id: 'STN-14', category: 'transit', lat: 53.8719, lon: 8.7020, elev: '+12 m', db: '81 dB SPL', openverseQuery: 'foghorn harbor ocean ship', synthProfile: { mode: 'maritime', hornFreq: 132, swellRate: 0.16 }, name: { de: 'Nordsee-Hafen', en: 'Cuxhaven Foghorn' }, desc: { de: 'An der Elbmündung durchdringen periodische Nebelhornsignale den dichten Küstennebel über der gleichmäßigen Nordseebrandung.', en: 'At the Elbe estuary, periodic foghorn blasts pierce dense coastal mist over steady North Sea swell.' } },
+      { id: 'STN-15', category: 'transit', lat: 35.1700, lon: 138.6800, elev: '+48 m', db: '78 dB SPL', openverseQuery: 'train viaduct japan rail', synthProfile: { mode: 'rail', tempo: 3.1, humFreq: 148 }, name: { de: 'Tokaido-Viadukt', en: 'Shizuoka Midnight Rail' }, desc: { de: 'Über den Betonviadukten von Shizuoka gleiten nächtliche Güterzüge in präziser Taktung über die stille Küstenebene.', en: 'Across Shizuoka’s concrete viaducts, midnight freight trains pass in precise cadence across the quiet coastal plain.' } },
+      { id: 'STN-16', category: 'transit', lat: 41.1200, lon: 29.0700, elev: '+5 m', db: '75 dB SPL', openverseQuery: 'harbor boat water ship horn', synthProfile: { mode: 'maritime', hornFreq: 158, swellRate: 0.22 }, name: { de: 'Bosporus-Seestraße', en: 'Istanbul Maritime Strait' }, desc: { de: 'Zwischen Europa und Asien kreuzen tiefe Schiffsdiesel und gedämpfte Signalhörner die schmale Strömungsrinne.', en: 'Between Europe and Asia, marine diesels and muted signal horns traverse the narrow tidal strait.' } }
+    ];
+
+    /* =========================================================================
+       2. WEB AUDIO DSP + OPENVERSE / XENO-CANTO ENGINE
+       ========================================================================= */
+    class AudioEngine {
+      constructor(onSourceUpdate) {
+        this.ctx = null; this.masterGain = null; this.lowpass = null; this.analyser = null;
+        this.isPlaying = false; this.volume = 0.72; this.lpfFreq = 18000;
+        this.sourceMode = 'auto'; this.useXenoCanto = false;
+        this.onSourceUpdate = onSourceUpdate;
+        this.activeChannel = null; this.currentStation = null; this.transitionId = 0;
+        this.noiseBuffers = {};
+        this._energyData = new Uint8Array(64);
+      }
+
+      initContext() {
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return false;
+            this.ctx = new AC();
+            this.lowpass = this.ctx.createBiquadFilter();
+            this.lowpass.type = 'lowpass'; this.lowpass.frequency.value = this.lpfFreq; this.lowpass.Q.value = 0.7;
+            this.masterGain = this.ctx.createGain(); this.masterGain.gain.value = this.volume;
+            this.analyser = this.ctx.createAnalyser(); this.analyser.fftSize = 2048; this.analyser.smoothingTimeConstant = 0.82;
+            this.lowpass.connect(this.masterGain);
+            this.masterGain.connect(this.analyser);
+            this.analyser.connect(this.ctx.destination);
+            this._buildNoiseBuffers();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      _buildNoiseBuffers() {
+        const sr = this.ctx.sampleRate; const len = sr * 4;
+        const pink = this.ctx.createBuffer(1, len, sr); const pd = pink.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.96900 * b2 + w * 0.1538520; b3 = 0.86650 * b3 + w * 0.3104856;
+          b4 = 0.55000 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.0168980;
+          pd[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.05; b6 = w * 0.115926;
+        }
+        this.noiseBuffers.pink = pink;
+        const brown = this.ctx.createBuffer(1, len, sr); const bd = brown.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < len; i++) {
+          lastOut = (lastOut + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+          bd[i] = lastOut * 3.2;
+        }
+        this.noiseBuffers.brown = brown;
+      }
+
+      getEnergy() {
+        if (!this.analyser || !this.isPlaying) return 0.25;
+        this.analyser.getByteFrequencyData(this._energyData);
+        let sum = 0;
+        for (let i = 0; i < 40; i++) sum += this._energyData[i];
+        return Math.min(1.0, (sum / (40 * 255)) * 2.4);
+      }
+
+      setVolume(v) {
+        this.volume = Math.max(0, Math.min(1, v));
+        if (this.masterGain && this.ctx) this.masterGain.gain.setTargetAtTime(this.isPlaying ? this.volume : 0, this.ctx.currentTime, 0.04);
+      }
+      setLowpass(f) {
+        this.lpfFreq = Math.max(120, Math.min(18000, f));
+        if (this.lowpass && this.ctx) this.lowpass.frequency.setTargetAtTime(this.lpfFreq, this.ctx.currentTime, 0.03);
+      }
+
+      async togglePlay(station) {
+        if (!this.initContext()) return false;
+        if (this.isPlaying) {
+          this.isPlaying = false;
+          this.transitionId++;
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
+          }
+          // Dispose active channel timers/intervals cleanly so nothing leaks while paused
+          const ch = this.activeChannel;
+          this.activeChannel = null;
+          if (ch && typeof ch.dispose === 'function') {
+            setTimeout(() => { try { ch.dispose(); } catch {} }, 180);
+          }
+          return false;
+        }
+        this.isPlaying = true;
+        this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.12);
+        await this.playStation(station);
+        return true;
+      }
+
+      async playStation(station) {
+        this.currentStation = station;
+        if (!this.isPlaying) return;
+        this.initContext();
+        const myId = ++this.transitionId;
+        this._crossfadeTo(this._createProceduralChannel(station), 1.3);
+        this.onSourceUpdate({ badge: 'WEB AUDIO SYNTH', attribution: null, isLoading: this.sourceMode === 'auto' });
+
+        if (this.sourceMode === 'auto') {
+          try {
+            const external = await this._fetchExternalAudio(station);
+            if (myId !== this.transitionId || !this.isPlaying) return;
+            if (external?.url) {
+              const extCh = await this._createExternalChannel(external.url);
+              if (myId !== this.transitionId || !this.isPlaying) { extCh.dispose(); return; }
+              this._crossfadeTo(extCh, 1.4);
+              this.onSourceUpdate({ badge: external.sourceLabel, attribution: external.attribution, isLoading: false });
+            } else {
+              this.onSourceUpdate({ badge: 'WEB AUDIO SYNTH', attribution: null, isLoading: false });
+            }
+          } catch {
+            if (myId === this.transitionId) this.onSourceUpdate({ badge: 'WEB AUDIO SYNTH', attribution: null, isLoading: false });
+          }
+        }
+      }
+
+      _crossfadeTo(newCh, duration = 1.35) {
+        const now = this.ctx.currentTime;
+        const oldCh = this.activeChannel;
+        newCh.gain.gain.setValueAtTime(0.0001, now);
+        newCh.gain.gain.exponentialRampToValueAtTime(1.0, now + duration);
+        newCh.gain.connect(this.lowpass);
+        if (oldCh) {
+          oldCh.gain.gain.cancelScheduledValues(now);
+          oldCh.gain.gain.setValueAtTime(Math.max(0.0001, oldCh.gain.gain.value), now);
+          oldCh.gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          setTimeout(() => oldCh.dispose(), (duration + 0.25) * 1000);
+        }
+        this.activeChannel = newCh;
+      }
+
+      async _fetchExternalAudio(station) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 5000);
+        try {
+          if (this.useXenoCanto && station.category === 'forest' && station.xenoQuery) {
+            const res = await fetch(`https://xeno-canto.org/api/2/recordings?query=${encodeURIComponent(station.xenoQuery)}`, { signal: ctrl.signal });
+            if (res.ok) {
+              const data = await res.json();
+              const rec = (data.recordings || []).find(r => r.file && r.file.startsWith('http'));
+              if (rec) return { url: rec.file, sourceLabel: 'XENO-CANTO', attribution: `${rec.en || rec.gen} · ${rec.rec || 'Xeno-canto'} (${rec.lic || 'CC'})` };
+            }
+          }
+          const res = await fetch(`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(station.openverseQuery)}&license=cc0,pdm&page_size=6`, { signal: ctrl.signal });
+          if (!res.ok) return null;
+          const data = await res.json();
+          const list = data.results || [];
+          const cand = list.find(r => r.url && /\.(mp3|ogg|wav)(\?|$)/i.test(r.url)) || list[0];
+          if (cand?.url) {
+            return { url: cand.url, sourceLabel: `OPENVERSE ${(cand.license || 'CC0').toUpperCase()}`, attribution: `${cand.title || 'Field Recording'} · ${cand.creator || 'Openverse'} (${(cand.license || 'CC0').toUpperCase()})` };
+          }
+          return null;
+        } finally { clearTimeout(timer); }
+      }
+
+      _createExternalChannel(url) {
+        return new Promise((resolve, reject) => {
+          const el = new Audio(); el.crossOrigin = 'anonymous'; el.loop = true; el.preload = 'auto'; el.src = url;
+          const t = setTimeout(() => { clean(); reject(new Error('timeout')); }, 5200);
+          const clean = () => { clearTimeout(t); el.removeEventListener('canplay', onOk); el.removeEventListener('error', onErr); };
+          const onOk = () => {
+            clean();
+            try {
+              const src = this.ctx.createMediaElementSource(el);
+              const gain = this.ctx.createGain();
+              src.connect(gain);
+              el.play().then(() => resolve({ gain, dispose: () => { try { el.pause(); el.src = ''; src.disconnect(); gain.disconnect(); } catch {} } })).catch(reject);
+            } catch (e) { reject(e); }
+          };
+          const onErr = () => { clean(); reject(new Error('media error')); };
+          el.addEventListener('canplay', onOk, { once: true });
+          el.addEventListener('error', onErr, { once: true });
+          el.load();
+        });
+      }
+
+      _createProceduralChannel(station) {
+        const ctx = this.ctx; const outGain = ctx.createGain();
+        const nodes = []; const intervals = []; const p = station.synthProfile || {};
+        const addNoise = (type) => { const s = ctx.createBufferSource(); s.buffer = this.noiseBuffers[type]; s.loop = true; s.start(); nodes.push(s); return s; };
+
+        if (station.category === 'deepsea') {
+          const brown = addNoise('brown'); const bp = ctx.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 180;
+          const lfo = ctx.createOscillator(); lfo.frequency.value = 0.09; const lg = ctx.createGain(); lg.gain.value = 65;
+          lfo.connect(lg).connect(bp.frequency); lfo.start();
+          const bed = ctx.createGain(); bed.gain.value = 0.55; brown.connect(bp).connect(bed).connect(outGain);
+          const sub = ctx.createOscillator(); sub.type = 'sine'; sub.frequency.value = p.baseFreq || 48;
+          const sub2 = ctx.createOscillator(); sub2.type = 'triangle'; sub2.frequency.value = p.subFreq || 72;
+          const sg = ctx.createGain(); sg.gain.value = 0.22; sub.connect(sg).connect(outGain); sub2.connect(sg);
+          sub.start(); sub2.start(); nodes.push(lfo, sub, sub2);
+          const delay = ctx.createDelay(1.5); delay.delayTime.value = 0.65; const fb = ctx.createGain(); fb.gain.value = 0.45;
+          delay.connect(fb).connect(delay); delay.connect(outGain);
+          intervals.push(setInterval(() => {
+            if (Math.random() > (p.whaleRate || 0.25)) return;
+            const now = ctx.currentTime; const o = ctx.createOscillator(); const g = ctx.createGain();
+            o.type = 'sine'; const f0 = 120 + Math.random() * 140;
+            o.frequency.setValueAtTime(f0, now); o.frequency.exponentialRampToValueAtTime(f0 * 0.72, now + 2.4);
+            g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.09, now + 0.8); g.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+            o.connect(g).connect(delay); o.start(now); o.stop(now + 2.9);
+          }, 2200));
+        } else if (station.category === 'ice') {
+          const pink = addNoise('pink'); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = p.windFreq || 420; bp.Q.value = p.windQ || 2.8;
+          const lfo = ctx.createOscillator(); lfo.frequency.value = 0.07; const lg = ctx.createGain(); lg.gain.value = 180;
+          lfo.connect(lg).connect(bp.frequency); lfo.start();
+          const wg = ctx.createGain(); wg.gain.value = 0.65; pink.connect(bp).connect(wg).connect(outGain); nodes.push(lfo);
+          if (p.duneHum) { const hum = ctx.createOscillator(); hum.type = 'sine'; hum.frequency.value = p.duneHum; const hg = ctx.createGain(); hg.gain.value = 0.14; hum.connect(hg).connect(outGain); hum.start(); nodes.push(hum); }
+          intervals.push(setInterval(() => {
+            if (Math.random() > (p.crackRate || 0.3)) return;
+            const now = ctx.currentTime; const o = ctx.createOscillator(); const g = ctx.createGain();
+            o.type = 'triangle'; o.frequency.setValueAtTime(900 + Math.random() * 1400, now); o.frequency.exponentialRampToValueAtTime(140, now + 0.18);
+            g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+            o.connect(g).connect(outGain); o.start(now); o.stop(now + 0.24);
+          }, 1800));
+        } else if (station.category === 'forest') {
+          const pink = addNoise('pink'); const hp = ctx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 1400; hp.Q.value = 0.7;
+          const bg = ctx.createGain(); bg.gain.value = (p.rainDensity || 0.5) * 0.45; pink.connect(hp).connect(bg).connect(outGain);
+          const cic = ctx.createOscillator(); cic.type = 'sawtooth'; cic.frequency.value = p.cicadaFreq || 4600;
+          const cbp = ctx.createBiquadFilter(); cbp.type = 'bandpass'; cbp.frequency.value = p.cicadaFreq || 4600; cbp.Q.value = 8;
+          const cg = ctx.createGain(); cg.gain.value = 0.035; const am = ctx.createOscillator(); am.frequency.value = 14;
+          const amg = ctx.createGain(); amg.gain.value = 0.025; am.connect(amg).connect(cg.gain);
+          cic.connect(cbp).connect(cg).connect(outGain); cic.start(); am.start(); nodes.push(cic, am);
+          intervals.push(setInterval(() => {
+            if (Math.random() > (p.birdRate || 0.45)) return;
+            const now = ctx.currentTime; const c = ctx.createOscillator(); const m = ctx.createOscillator();
+            const mg = ctx.createGain(); const g = ctx.createGain(); const base = 1100 + Math.random() * 1600;
+            c.frequency.setValueAtTime(base, now); c.frequency.exponentialRampToValueAtTime(base * 1.25, now + 0.14);
+            m.frequency.value = 22; mg.gain.value = 90; m.connect(mg).connect(c.frequency);
+            g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.06, now + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+            c.connect(g).connect(outGain); c.start(now); m.start(now); c.stop(now + 0.24); m.stop(now + 0.24);
+          }, 1500));
+        } else if (p.mode === 'rail') {
+          const brown = addNoise('brown'); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320;
+          const bg = ctx.createGain(); bg.gain.value = 0.42; brown.connect(lp).connect(bg).connect(outGain);
+          const hum = ctx.createOscillator(); hum.type = 'sine'; hum.frequency.value = p.humFreq || 110;
+          const hg = ctx.createGain(); hg.gain.value = 0.09; hum.connect(hg).connect(outGain); hum.start(); nodes.push(hum);
+          let step = 0;
+          intervals.push(setInterval(() => {
+            const dbl = step % 4 === 0 || step % 4 === 1; step++; if (!dbl) return;
+            const now = ctx.currentTime; const o = ctx.createOscillator(); const g = ctx.createGain();
+            o.type = 'triangle'; o.frequency.setValueAtTime(95, now); o.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+            g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+            o.connect(g).connect(outGain); o.start(now); o.stop(now + 0.12);
+          }, Math.round(1000 / (p.tempo || 2.2))));
+        } else {
+          const pink = addNoise('pink'); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 480;
+          const sg = ctx.createGain(); sg.gain.value = 0.42; const lfo = ctx.createOscillator(); lfo.frequency.value = p.swellRate || 0.18;
+          const lg = ctx.createGain(); lg.gain.value = 210; lfo.connect(lg).connect(lp.frequency); lfo.start();
+          pink.connect(lp).connect(sg).connect(outGain); nodes.push(lfo);
+          intervals.push(setInterval(() => {
+            const now = ctx.currentTime; const f = p.hornFreq || 132;
+            const o1 = ctx.createOscillator(); const o2 = ctx.createOscillator(); const hlp = ctx.createBiquadFilter(); const g = ctx.createGain();
+            o1.type = 'sawtooth'; o2.type = 'sawtooth'; o1.frequency.value = f; o2.frequency.value = f * 1.25;
+            hlp.type = 'lowpass'; hlp.frequency.value = 340;
+            g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.11, now + 0.45); g.gain.setValueAtTime(0.11, now + 2.0); g.gain.exponentialRampToValueAtTime(0.0001, now + 3.0);
+            o1.connect(hlp); o2.connect(hlp); hlp.connect(g).connect(outGain);
+            o1.start(now); o2.start(now); o1.stop(now + 3.1); o2.stop(now + 3.1);
+          }, 6500));
+        }
+
+        return {
+          gain: outGain,
+          dispose: () => { intervals.forEach(clearInterval); nodes.forEach(n => { try { n.stop(); n.disconnect(); } catch {} }); try { outGain.disconnect(); } catch {} }
+        };
+      }
+    }
+
+    /* =========================================================================
+       3. UNIFIED HIGH-DETAIL 3D RELIEF GLOBE WITH AUDIO-REACTIVE SHADER
+       ========================================================================= */
+    const GLOBE_VERT = /* glsl */ `
+      uniform sampler2D uTopoTex;
+      uniform sampler2D uWaterTex;
+      uniform float uTexReady;
+      uniform float uTexFade;
+      uniform float uReliefScale;
+      varying vec2 vUv;
+      varying vec3 vNormalWorld;
+      varying vec3 vPosWorld;
+      varying vec3 vPosLocal;
+      ${SPHERIUM_GLSL.EARTH_SAMPLE_CHUNK}
+      void main() {
+        vUv = uv;
+        vPosLocal = position;
+        float elev = uTexReady > 0.5 ? sphSampleElevFast(uTopoTex, uWaterTex, uv) : 0.0;
+        vec3 displaced = position + normal * (elev * uReliefScale * uTexFade);
+        vec4 wp = modelMatrix * vec4(displaced, 1.0);
+        vPosWorld = wp.xyz;
+        vNormalWorld = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `;
+
+    const GLOBE_FRAG = /* glsl */ `
+      precision highp float;
+      uniform sampler2D uTopoTex;
+      uniform sampler2D uWaterTex;
+      uniform float uTexReady;
+      uniform float uTexFade;
+      uniform vec3 uSunDir;
+      uniform vec3 uActivePos;
+      uniform float uAudioEnergy;
+      uniform float uTime;
+      varying vec2 vUv;
+      varying vec3 vNormalWorld;
+      varying vec3 vPosWorld;
+      varying vec3 vPosLocal;
+      ${SPHERIUM_GLSL.NOISE_CHUNK}
+      ${SPHERIUM_GLSL.EARTH_SAMPLE_CHUNK}
+      ${SPHERIUM_GLSL.RELIEF_LIGHTING_CHUNK}
+      void main() {
+        vec3 Nbase = normalize(vNormalWorld);
+        vec3 V = normalize(cameraPosition - vPosWorld);
+        vec3 L = normalize(uSunDir);
+        float lat = (vUv.y - 0.5) * 180.0;
+        float lon = (vUv.x - 0.5) * 360.0;
+
+        vec3 earth = sphSampleEarth(uTopoTex, uWaterTex, vUv, uTexReady);
+        float landMask = earth.x;
+        float elev = earth.y;
+        float coast = earth.z;
+
+        vec3 N = sphComputeReliefNormal(uTopoTex, uWaterTex, vUv, Nbase, vPosLocal, landMask, 36.0 * uTexFade, 0.008 * uTexFade, uTexReady);
+        float shadow = sphComputeReliefShadow(uTopoTex, uWaterTex, vUv, Nbase, L, landMask, elev, 0.95 * uTexFade, uTexReady);
+        float ao = sphComputeReliefAO(uTopoTex, vUv, landMask, coast, uTexReady);
+
+        // Anodized slate & obsidian studio relief palette
+        vec3 seaCol = mix(vec3(0.068, 0.084, 0.102), vec3(0.118, 0.145, 0.168), coast);
+        vec3 landCol = mix(vec3(0.185, 0.202, 0.220), vec3(0.455, 0.442, 0.415), smoothstep(0.04, 0.72, elev));
+        vec3 albedo = mix(seaCol, landCol, landMask);
+
+        // Delicate isolines & crisp coastline
+        float iso = smoothstep(0.935, 0.995, abs(sin(elev * 38.0)));
+        albedo = mix(albedo, vec3(0.75, 0.70, 0.62), iso * 0.16 * landMask);
+        float shore = smoothstep(0.18, 0.48, landMask) * (1.0 - smoothstep(0.48, 0.82, landMask));
+        albedo = mix(albedo, vec3(0.68, 0.64, 0.58), shore * 0.32);
+        albedo = mix(albedo, vec3(0.85, 0.83, 0.79), sphGraticule(lat, lon) * 0.95);
+
+        // Raking directional lighting with soft terrain self-shadows + brass rim glint
+        float diff = max(dot(N, L), 0.0);
+        vec3 H = normalize(L + V);
+        float spec = pow(max(dot(N, H), 0.0), 42.0) * (1.0 - landMask) * shadow * 0.22;
+        vec3 lit = albedo * (0.34 + 0.94 * diff * shadow) * ao + vec3(0.94, 0.88, 0.78) * spec;
+
+        // Real-time Web Audio reactive brass acoustic wave rings radiating from active station
+        float angDist = acos(clamp(dot(normalize(vPosLocal), normalize(uActivePos)), -1.0, 1.0));
+        float waveFreq = 18.0 + uAudioEnergy * 8.0;
+        float wave = smoothstep(0.28, 0.0, abs(fract(angDist * waveFreq * 0.16 - uTime * (0.48 + uAudioEnergy * 0.45)) - 0.5));
+        float falloff = exp(-angDist * 3.1);
+        float centerGlow = smoothstep(0.14, 0.0, angDist);
+        vec3 brass = vec3(0.831, 0.639, 0.349);
+        lit += brass * (wave * falloff * (0.36 + uAudioEnergy * 0.92) + centerGlow * 0.38);
+
+        float fresnel = pow(1.0 - max(dot(Nbase, V), 0.0), 3.3);
+        lit += vec3(0.46, 0.52, 0.60) * fresnel * 0.28;
+
+        gl_FragColor = vec4(lit, 1.0);
+      }
+    `;
+
+    class GlobeScene {
+      constructor(container, onSelect, onHover) {
+        this.container = container; this.onSelect = onSelect; this.onHover = onHover;
+        this.radius = 2.0; this.compact = detectCompactDevice();
+        this.scene = new THREE.Scene();
+        this.camera = new THREE.PerspectiveCamera(39, container.clientWidth / container.clientHeight, 0.1, 140);
+        this.camera.position.set(0, 1.2, 5.75);
+
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+        this.renderer.setClearColor(0x14171A, 1);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.renderer.setSize(container.clientWidth, container.clientHeight);
+        container.appendChild(this.renderer.domElement);
+
+        this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+        this.controls.enableDamping = true; this.controls.dampingFactor = 0.06;
+        this.controls.enablePan = false; this.controls.minDistance = 2.95; this.controls.maxDistance = 8.4;
+        this.controls.rotateSpeed = 0.62;
+
+        this.raycaster = new THREE.Raycaster(); this.pointer = new THREE.Vector2(-99, -99);
+        this.markerEntries = []; this.arcGroup = new THREE.Group(); this.scene.add(this.arcGroup);
+        this.activeStationId = null; this.flyTarget = null; this.ambientRotate = false;
+        this.texFadeActive = false;
+
+        this._buildGlobe();
+        this._buildMarkers();
+        this._rebuildArcs('all');
+        this._bindEvents();
+      }
+
+      _buildGlobe() {
+        const geo = createReliefSphereGeometry(this.radius, this.compact);
+        this.uniforms = {
+          uTopoTex: { value: null },
+          uWaterTex: { value: null },
+          uTexReady: { value: 0.0 },
+          uTexFade: { value: 0.0 },
+          uReliefScale: { value: 0.068 },
+          uSunDir: { value: new THREE.Vector3(-0.6, 0.55, 0.7).normalize() },
+          uActivePos: { value: latLonToVec3(STATIONS[0].lat, STATIONS[0].lon, 1).normalize() },
+          uAudioEnergy: { value: 0.2 },
+          uTime: { value: 0.0 }
+        };
+        this.globeMesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: GLOBE_VERT, fragmentShader: GLOBE_FRAG, uniforms: this.uniforms }));
+        this.scene.add(this.globeMesh);
+
+        this.atmo = createAtmosphereMesh(this.radius, { scale: 1.045, dayColor: 0xBCA37A, nightColor: 0x262C36, intensity: 0.42 });
+        this.scene.add(this.atmo);
+
+        this.stars = createStarfield({ count: this.compact ? 1600 : 2800, radiusMin: 28, radiusMax: 68, brightness: 0.48 });
+        this.scene.add(this.stars);
+
+        this.cpuSampler = null;
+        loadEarthRasters('../rail/assets/').then((res) => {
+          this.uniforms.uTopoTex.value = res.topoTex;
+          this.uniforms.uWaterTex.value = res.waterTex;
+          this.uniforms.uTexReady.value = 1.0;
+          this.texFadeActive = true;
+          this.cpuSampler = res;
+        }).catch(() => {});
+      }
+
+      _buildMarkers() {
+        const pinGeo = new THREE.CylinderGeometry(0.0045, 0.0045, 0.11, 6);
+        const dotGeo = new THREE.SphereGeometry(0.024, 12, 12);
+        const ringGeo = new THREE.RingGeometry(0.036, 0.048, 24);
+        const radarGeo = new THREE.RingGeometry(0.052, 0.064, 32);
+        const hitGeo = new THREE.SphereGeometry(0.095, 8, 8);
+        const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+
+        STATIONS.forEach(station => {
+          const group = new THREE.Group();
+          const pos = latLonToVec3(station.lat, station.lon, this.radius + 0.015);
+          group.position.copy(pos);
+          group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pos.clone().normalize());
+
+          const pinMat = new THREE.MeshBasicMaterial({ color: 0x8E969E });
+          const pin = new THREE.Mesh(pinGeo, pinMat); pin.position.y = 0.055; group.add(pin);
+          const dotMat = new THREE.MeshBasicMaterial({ color: 0xE8E3DA });
+          const dot = new THREE.Mesh(dotGeo, dotMat); dot.position.y = 0.11; group.add(dot);
+          const ringMat = new THREE.MeshBasicMaterial({ color: 0x8E969E, side: THREE.DoubleSide, transparent: true, opacity: 0.72 });
+          const ring = new THREE.Mesh(ringGeo, ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.012; group.add(ring);
+          const radarMat = new THREE.MeshBasicMaterial({ color: 0xD4A359, side: THREE.DoubleSide, transparent: true, opacity: 0 });
+          const radar = new THREE.Mesh(radarGeo, radarMat); radar.rotation.x = -Math.PI / 2; radar.position.y = 0.016; group.add(radar);
+          const hit = new THREE.Mesh(hitGeo, hitMat); hit.position.y = 0.07; hit.userData.station = station; group.add(hit);
+
+          this.scene.add(group);
+          this.markerEntries.push({ station, group, pinMat, dotMat, ringMat, radar, radarMat, hit });
+        });
+      }
+
+      _rebuildArcs(categoryId) {
+        const disposedMats = new Set();
+        while (this.arcGroup.children.length) {
+          const c = this.arcGroup.children.pop();
+          c.geometry?.dispose();
+          if (c.material && !disposedMats.has(c.material)) {
+            disposedMats.add(c.material);
+            c.material.dispose();
+          }
+        }
+        const cats = categoryId === 'all' ? ['deepsea', 'ice', 'forest', 'transit'] : [categoryId];
+        const mat = new THREE.LineBasicMaterial({ color: 0xD4A359, transparent: true, opacity: categoryId === 'all' ? 0.14 : 0.34 });
+        cats.forEach(cat => {
+          const list = STATIONS.filter(s => s.category === cat);
+          for (let i = 0; i < list.length - 1; i++) {
+            const a = list[i], b = list[i + 1];
+            const dist = haversineKm(a.lat, a.lon, b.lat, b.lon);
+            const alt = Math.min(0.45, 0.08 + dist / 32000);
+            const geo = createElevatedArc(a.lat, a.lon, b.lat, b.lon, this.radius + 0.02, alt, 44);
+            this.arcGroup.add(new THREE.Line(geo, mat));
+          }
+        });
+      }
+
+      setFilter(categoryId) {
+        this.markerEntries.forEach(e => { e.group.visible = categoryId === 'all' || e.station.category === categoryId; });
+        this._rebuildArcs(categoryId);
+      }
+
+      setActiveStation(station, fly = true) {
+        this.activeStationId = station.id;
+        this.uniforms.uActivePos.value.copy(latLonToVec3(station.lat, station.lon, 1).normalize());
+        this.markerEntries.forEach(e => {
+          const on = e.station.id === station.id;
+          e.dotMat.color.setHex(on ? 0xD4A359 : 0xE8E3DA);
+          e.pinMat.color.setHex(on ? 0xD4A359 : 0x8E969E);
+          e.ringMat.color.setHex(on ? 0xD4A359 : 0x8E969E);
+          e.radar.visible = on;
+        });
+        if (fly) {
+          const dist = Math.min(Math.max(this.camera.position.length(), 4.3), 5.4);
+          this.flyTarget = latLonToVec3(station.lat, station.lon, dist);
+        }
+      }
+
+      _bindEvents() {
+        let down = { x: 0, y: 0 };
+        this.renderer.domElement.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; this.flyTarget = null; });
+        this.renderer.domElement.addEventListener('pointermove', (e) => {
+          const r = this.renderer.domElement.getBoundingClientRect();
+          this.pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+          this.pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+          const hit = this._raycast();
+          this.renderer.domElement.style.cursor = hit ? 'pointer' : 'grab';
+          this.onHover(hit, e.clientX, e.clientY);
+        });
+        this.renderer.domElement.addEventListener('pointerup', (e) => {
+          if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+          const r = this.renderer.domElement.getBoundingClientRect();
+          this.pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+          this.pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+          const hit = this._raycast();
+          if (hit) this.onSelect(hit);
+        });
+        this.renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
+        window.addEventListener('resize', () => {
+          const pr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = this.container.clientWidth, h = this.container.clientHeight;
+          this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+          this.renderer.setPixelRatio(pr);
+          this.renderer.setSize(w, h);
+          this.stars.userData.uniforms.uPixelRatio.value = pr;
+        });
+      }
+
+      _raycast() {
+        const hits = this.markerEntries.filter(e => e.group.visible).map(e => e.hit);
+        this.raycaster.setFromCamera(this.pointer, this.camera);
+        const res = this.raycaster.intersectObjects(hits, false);
+        return res.length ? res[0].object.userData.station : null;
+      }
+
+      update(dt, timeSec, energy) {
+        this.uniforms.uTime.value = timeSec;
+        this.uniforms.uAudioEnergy.value += (energy - this.uniforms.uAudioEnergy.value) * Math.min(1, dt * 8.0);
+        if (this.texFadeActive && this.uniforms.uTexFade.value < 1.0) {
+          this.uniforms.uTexFade.value = Math.min(1.0, this.uniforms.uTexFade.value + dt / 0.35);
+        }
+
+        if (this.flyTarget) {
+          this.camera.position.lerp(this.flyTarget, 0.065);
+          if (this.camera.position.distanceTo(this.flyTarget) < 0.03) this.flyTarget = null;
+        } else if (this.ambientRotate) {
+          const a = dt * 0.10;
+          const x = this.camera.position.x, z = this.camera.position.z;
+          this.camera.position.x = x * Math.cos(a) - z * Math.sin(a);
+          this.camera.position.z = x * Math.sin(a) + z * Math.cos(a);
+        }
+
+        // Studio raking relief light tracking camera upper-left
+        const dir = this.camera.position.clone().normalize();
+        const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
+        this.uniforms.uSunDir.value.copy(dir).multiplyScalar(0.62).addScaledVector(right, -0.58).addScaledVector(new THREE.Vector3(0, 1, 0), 0.50).normalize();
+        this.atmo.userData.uniforms.uSunDir.value.copy(this.uniforms.uSunDir.value);
+
+        const pulse = (timeSec * 0.78) % 1;
+        this.markerEntries.forEach(e => {
+          if (e.station.id === this.activeStationId) {
+            const s = 1 + pulse * (2.0 + energy * 1.4);
+            e.radar.scale.set(s, s, 1);
+            e.radarMat.opacity = (1 - pulse) * 0.85;
+          }
+        });
+        this.controls.update();
+        this.renderer.render(this.scene, this.camera);
+      }
+    }
+
+    /* =========================================================================
+       4. OSCILLOSCOPE & SCROLLING SPECTROGRAM
+       ========================================================================= */
+    class InstrumentScopes {
+      constructor(osc, spec, readout) {
+        this.osc = osc; this.spec = spec; this.readout = readout;
+        this.oscCtx = osc.getContext('2d'); this.specCtx = spec.getContext('2d');
+        this.timeData = new Uint8Array(1024); this.freqData = new Uint8Array(1024);
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      }
+      resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        [this.osc, this.spec].forEach(c => {
+          const r = c.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
+        });
+      }
+      draw(analyser, playing, sr = 48000) {
+        const oc = this.oscCtx, ow = this.osc.width, oh = this.osc.height;
+        if (ow && oh) {
+          oc.fillStyle = '#101316'; oc.fillRect(0, 0, ow, oh);
+          oc.strokeStyle = 'rgba(255,255,255,0.06)'; oc.lineWidth = 1;
+          oc.beginPath(); oc.moveTo(0, oh / 2); oc.lineTo(ow, oh / 2); oc.moveTo(ow / 2, 0); oc.lineTo(ow / 2, oh); oc.stroke();
+          oc.strokeStyle = playing ? '#D4A359' : 'rgba(212,163,89,0.34)'; oc.lineWidth = 1.5; oc.beginPath();
+          if (analyser && playing) {
+            if (this.timeData.length !== analyser.fftSize) this.timeData = new Uint8Array(analyser.fftSize);
+            analyser.getByteTimeDomainData(this.timeData);
+            const slice = ow / this.timeData.length;
+            for (let i = 0; i < this.timeData.length; i++) {
+              const y = oh / 2 + ((this.timeData[i] - 128) / 128) * (oh * 0.44);
+              if (i === 0) oc.moveTo(0, y); else oc.lineTo(i * slice, y);
+            }
+          } else { oc.moveTo(0, oh / 2); oc.lineTo(ow, oh / 2); }
+          oc.stroke();
+        }
+        const sc = this.specCtx, sw = this.spec.width, sh = this.spec.height;
+        if (sw && sh) {
+          sc.drawImage(this.spec, 1, 0, sw - 1, sh, 0, 0, sw - 1, sh);
+          if (!analyser || !playing) { sc.fillStyle = '#101316'; sc.fillRect(sw - 1, 0, 1, sh); this.readout.textContent = 'PEAK -- Hz'; return; }
+          if (this.freqData.length !== analyser.frequencyBinCount) this.freqData = new Uint8Array(analyser.frequencyBinCount);
+          analyser.getByteFrequencyData(this.freqData);
+          let maxBin = 0, maxVal = 0; const bins = Math.min(this.freqData.length, 320);
+          for (let y = 0; y < sh; y++) {
+            const bin = Math.floor(Math.pow(1 - y / sh, 1.8) * (bins - 1));
+            const val = this.freqData[bin] || 0;
+            if (val > maxVal) { maxVal = val; maxBin = bin; }
+            const t = val / 255;
+            sc.fillStyle = `rgb(${Math.round(16 + t * 196)},${Math.round(19 + t * 144)},${Math.round(22 + t * 68)})`;
+            sc.fillRect(sw - 1, y, 1, 1);
+          }
+          const hz = Math.round((maxBin * sr) / analyser.fftSize);
+          this.readout.textContent = maxVal > 12 ? `PEAK ${hz >= 1000 ? (hz / 1000).toFixed(1) + ' kHz' : hz + ' Hz'}` : 'PEAK -- Hz';
+        }
+      }
+    }
+
+    /* =========================================================================
+       5. APPLICATION CONTROLLER & SPHERIUM BRIDGE
+       ========================================================================= */
+    const state = {
+      lang: window.SpheriumCore ? window.SpheriumCore.getLang() : 'de',
+      filter: 'all',
+      activeStation: STATIONS[0],
+      ambientTimer: null,
+      lastSourceInfo: { badge: 'WEB AUDIO SYNTH', attribution: null, isLoading: false }
+    };
+
+    const els = {
+      filterBar: document.getElementById('filter-bar'),
+      tooltip: document.getElementById('globe-tooltip'), ttCode: document.getElementById('tt-code'), ttName: document.getElementById('tt-name'),
+      stnCode: document.getElementById('stn-code'), stnCat: document.getElementById('stn-cat'), stnTitle: document.getElementById('stn-title'),
+      stnCoords: document.getElementById('stn-coords'), stnElev: document.getElementById('stn-elev'), stnDb: document.getElementById('stn-db'), stnDesc: document.getElementById('stn-desc'),
+      sourceBadgeText: document.getElementById('source-badge-text'), sourceModeBtn: document.getElementById('source-mode-btn'), sourceAttribution: document.getElementById('source-attribution'),
+      reliefBtn: document.getElementById('relief-send-btn'), prevBtn: document.getElementById('prev-stn-btn'), nextBtn: document.getElementById('next-stn-btn'),
+      playBtn: document.getElementById('play-toggle-btn'), iconPlay: document.getElementById('icon-play'), iconPause: document.getElementById('icon-pause'),
+      oscReadout: document.getElementById('osc-readout'), volSlider: document.getElementById('vol-slider'), volVal: document.getElementById('vol-val'),
+      lpfSlider: document.getElementById('lpf-slider'), lpfVal: document.getElementById('lpf-val'),
+      infoModal: document.getElementById('info-modal'), infoClose: document.getElementById('info-close-btn'), xenoToggle: document.getElementById('xeno-toggle')
+    };
+
+    const audio = new AudioEngine((info) => { state.lastSourceInfo = info; renderSourceInfo(); });
+    const globe = new GlobeScene(
+      document.getElementById('globe-container'),
+      (s) => selectStation(s, true),
+      (s, x, y) => {
+        if (s) { els.ttCode.textContent = s.id; els.ttName.textContent = s.name[state.lang]; els.tooltip.style.left = x + 'px'; els.tooltip.style.top = y + 'px'; els.tooltip.classList.add('visible'); }
+        else els.tooltip.classList.remove('visible');
+      }
+    );
+    const scopes = new InstrumentScopes(document.getElementById('oscilloscope-canvas'), document.getElementById('spectrogram-canvas'), document.getElementById('spec-readout'));
+
+    function fmtCoords(lat, lon) { return `${Math.abs(lat).toFixed(4)}° ${lat >= 0 ? 'N' : 'S'} · ${Math.abs(lon).toFixed(4)}° ${lon >= 0 ? 'E' : 'W'}`; }
+    function getVisible() { return state.filter === 'all' ? STATIONS : STATIONS.filter(s => s.category === state.filter); }
+
+    function renderFilters() {
+      const t = I18N[state.lang] || I18N.de;
+      els.filterBar.innerHTML = '';
+      CATEGORIES.forEach(c => {
+        const count = c.id === 'all' ? STATIONS.length : STATIONS.filter(s => s.category === c.id).length;
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = `filter-pill${state.filter === c.id ? ' active' : ''}`;
+        btn.innerHTML = `<span class="dot"></span><span>${t[c.key]}</span><span class="count">${count}</span>`;
+        btn.addEventListener('click', () => {
+          state.filter = c.id; globe.setFilter(c.id); renderFilters();
+          const vis = getVisible();
+          if (!vis.some(s => s.id === state.activeStation.id) && vis.length) selectStation(vis[0], false);
+        });
+        els.filterBar.appendChild(btn);
+      });
+      const infoBtn = document.createElement('button');
+      infoBtn.type = 'button'; infoBtn.className = 'info-pill-btn'; infoBtn.title = 'Hardware Manual'; infoBtn.textContent = 'i';
+      infoBtn.addEventListener('click', () => els.infoModal.classList.add('open'));
+      els.filterBar.appendChild(infoBtn);
+    }
+
+    function renderSourceInfo() {
+      const t = I18N[state.lang] || I18N.de;
+      els.sourceBadgeText.textContent = state.lastSourceInfo.badge;
+      els.sourceModeBtn.textContent = audio.sourceMode === 'auto' ? t.modeAuto : t.modeSynth;
+      els.sourceAttribution.textContent = state.lastSourceInfo.isLoading ? t.loadingApi : (state.lastSourceInfo.attribution || t.synthAttribution);
+    }
+
+    function renderCard() {
+      const s = state.activeStation, t = I18N[state.lang] || I18N.de;
+      const cat = CATEGORIES.find(c => c.id === s.category);
+      els.stnCode.textContent = s.id;
+      els.stnCat.textContent = cat ? t[cat.key] : s.category;
+      els.stnTitle.textContent = s.name[state.lang];
+      els.stnCoords.textContent = fmtCoords(s.lat, s.lon);
+      els.stnElev.textContent = s.elev;
+      els.stnDb.textContent = s.db;
+      els.stnDesc.textContent = s.desc[state.lang];
+      renderSourceInfo();
+    }
+
+    function renderLang() {
+      const t = I18N[state.lang] || I18N.de;
+      document.documentElement.lang = state.lang;
+      document.getElementById('lbl-coords').textContent = t.coords;
+      document.getElementById('lbl-elev').textContent = t.elev;
+      document.getElementById('lbl-db').textContent = t.db;
+      document.getElementById('lbl-prev').textContent = t.prev;
+      document.getElementById('lbl-next').textContent = t.next;
+      document.getElementById('lbl-osc').textContent = t.osc;
+      document.getElementById('lbl-spec').textContent = t.spec;
+      document.getElementById('lbl-vol').textContent = t.vol;
+      document.getElementById('lbl-lpf').textContent = t.lpf;
+      document.getElementById('lbl-relief').textContent = t.reliefBtn;
+      els.oscReadout.textContent = audio.isPlaying ? t.active : t.standby;
+      document.getElementById('info-modal-title').textContent = t.modalTitle;
+      document.getElementById('info-h-sources').textContent = t.infoHSources;
+      document.getElementById('info-p-sources').textContent = t.infoPSources;
+      document.getElementById('xeno-title').textContent = t.xenoTitle;
+      document.getElementById('xeno-desc').textContent = t.xenoDesc;
+      document.getElementById('info-h-chain').textContent = t.infoHChain;
+      document.getElementById('info-h-keys').textContent = t.infoHKeys;
+      document.getElementById('key-p').textContent = t.keyP;
+      document.getElementById('key-space').textContent = t.keySpace;
+      document.getElementById('key-arrows').textContent = t.keyArrows;
+      document.getElementById('info-h-license').textContent = t.infoHLicense;
+      document.getElementById('info-p-license').textContent = t.infoPLicense;
+      renderFilters(); renderCard();
+    }
+
+    function updatePlayUI() {
+      const t = I18N[state.lang] || I18N.de;
+      els.playBtn.classList.toggle('playing', audio.isPlaying);
+      els.iconPlay.style.display = audio.isPlaying ? 'none' : 'block';
+      els.iconPause.style.display = audio.isPlaying ? 'block' : 'none';
+      els.oscReadout.textContent = audio.isPlaying ? t.active : t.standby;
+    }
+
+    async function selectStation(station, autoPlay = false) {
+      state.activeStation = station;
+      globe.setActiveStation(station, true);
+      renderCard();
+      if (window.SpheriumState) {
+        window.SpheriumState.saveView({ lat: station.lat, lon: station.lon, zoom: 4.5, regionName: station.name[state.lang], planet: 'earth' });
+      }
+      if (autoPlay && !audio.isPlaying) { await audio.togglePlay(station); updatePlayUI(); }
+      else if (audio.isPlaying) audio.playStation(station);
+    }
+
+    function cycleStation(delta) {
+      const vis = getVisible(); if (!vis.length) return;
+      const idx = vis.findIndex(s => s.id === state.activeStation.id);
+      selectStation(vis[(idx + delta + vis.length) % vis.length], false);
+    }
+
+    // Send local acoustic intensity + relief raster around station to Relief Studio
+    function sendAcousticToRelief() {
+      if (!window.SpheriumBridge) return;
+      const s = state.activeStation;
+      const GW = 64, GH = 64;
+      const gridData = new Array(GW * GH);
+      for (let r = 0; r < GH; r++) {
+        const ny = (r / (GH - 1)) * 2 - 1;
+        for (let c = 0; c < GW; c++) {
+          const nx = (c / (GW - 1)) * 2 - 1;
+          const d = Math.hypot(nx, ny);
+          const sLat = s.lat - ny * 4.5;
+          const sLon = s.lon + nx * 4.5;
+          const topo = globe.cpuSampler ? globe.cpuSampler.sampleTopo(sLat, sLon) : 0.25;
+          const ripple = (Math.sin(d * 18.0) * 0.5 + 0.5) * Math.exp(-d * 1.45) * 0.45;
+          gridData[r * GW + c] = Math.max(0, Math.min(1, topo * 0.6 + ripple + Math.exp(-d * 4.0) * 0.35));
+        }
+      }
+      window.SpheriumBridge.sendToRelief({
+        origin: 'acoustic',
+        moduleTitle: 'Acoustic Earth',
+        accentColor: '#D4A359',
+        regionName: `${s.id} · ${s.name[state.lang]}`,
+        lat: s.lat,
+        lon: s.lon,
+        zoom: 5.0,
+        spanKm: 650,
+        planet: 'earth',
+        reliefMode: 'dem',
+        gridWidth: GW,
+        gridHeight: GH,
+        gridData,
+        meta: { stationId: s.id, category: s.category, dbRef: s.db }
+      });
+    }
+
+    els.reliefBtn.addEventListener('click', sendAcousticToRelief);
+    els.prevBtn.addEventListener('click', () => cycleStation(-1));
+    els.nextBtn.addEventListener('click', () => cycleStation(1));
+    els.playBtn.addEventListener('click', async () => { await audio.togglePlay(state.activeStation); updatePlayUI(); });
+    els.sourceModeBtn.addEventListener('click', () => { audio.sourceMode = audio.sourceMode === 'auto' ? 'synth' : 'auto'; renderSourceInfo(); if (audio.isPlaying) audio.playStation(state.activeStation); });
+    els.volSlider.addEventListener('input', (e) => { const v = Number(e.target.value); els.volVal.textContent = v + '%'; audio.setVolume(v / 100); });
+    els.lpfSlider.addEventListener('input', (e) => { const f = Math.round(120 * Math.pow(18000 / 120, Number(e.target.value) / 100)); els.lpfVal.textContent = f >= 1000 ? (f / 1000).toFixed(1) + ' kHz' : f + ' Hz'; audio.setLowpass(f); });
+    els.infoClose.addEventListener('click', () => els.infoModal.classList.remove('open'));
+    els.infoModal.addEventListener('click', (e) => { if (e.target === els.infoModal) els.infoModal.classList.remove('open'); });
+    els.xenoToggle.addEventListener('click', () => { audio.useXenoCanto = !audio.useXenoCanto; els.xenoToggle.classList.toggle('on', audio.useXenoCanto); els.xenoToggle.setAttribute('aria-checked', String(audio.useXenoCanto)); });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.code === 'Space') { e.preventDefault(); audio.togglePlay(state.activeStation).then(updatePlayUI); }
+      else if (e.key === 'ArrowRight') cycleStation(1);
+      else if (e.key === 'ArrowLeft') cycleStation(-1);
+      else if (e.key === 'Escape') els.infoModal.classList.remove('open');
+    });
+
+    // Spherium Core Sync (Language, Ambient, Anchor Fly-To)
+    window.addEventListener('spherium:langchange', (e) => {
+      if (e.detail?.lang) { state.lang = e.detail.lang; renderLang(); }
+    });
+    window.addEventListener('spherium:ambient', (e) => {
+      const on = Boolean(e.detail?.ambient);
+      globe.ambientRotate = on;
+      clearInterval(state.ambientTimer);
+      state.ambientTimer = on ? setInterval(() => cycleStation(1), 16000) : null;
+    });
+    window.addEventListener('spherium:flyto', (e) => {
+      if (!e.detail || !Number.isFinite(e.detail.lat)) return;
+      let best = STATIONS[0], bestD = Infinity;
+      STATIONS.forEach(s => { const d = haversineKm(e.detail.lat, e.detail.lon, s.lat, s.lon); if (d < bestD) { bestD = d; best = s; } });
+      selectStation(best, false);
+    });
+
+    // Initial station from anchor / URL query if provided
+    const anchor = window.SpheriumCore ? window.SpheriumCore.getAnchor() : null;
+    if (anchor) {
+      let best = STATIONS[0], bestD = Infinity;
+      STATIONS.forEach(s => { const d = haversineKm(anchor.lat, anchor.lon, s.lat, s.lon); if (d < bestD) { bestD = d; best = s; } });
+      state.activeStation = best;
+    }
+
+    renderLang();
+    globe.setActiveStation(state.activeStation, true);
+
+    let lastTs = performance.now();
+    let signaled = false;
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      globe.update(dt, now * 0.001, audio.getEnergy());
+      scopes.draw(audio.analyser, audio.isPlaying, audio.ctx?.sampleRate || 48000);
+      if (!signaled && window.SpheriumCore) {
+        signaled = true;
+        requestAnimationFrame(() => window.SpheriumCore.signalReady({ module: 'acoustic' }));
+      }
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

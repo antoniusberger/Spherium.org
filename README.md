@@ -4,14 +4,18 @@ Interaktives WebGL- & Kartografie-Portal zur Erkundung planetarer Systeme — ge
 
 ## Subdomains & Ordnerstruktur
 
-| Subdomain | Ordner | Modul | Beschreibung |
-| :--- | :--- | :--- | :--- |
-| `relief.spherium.org` | `./relief/` | **Relief** | 3D-Druck-Studio · STL / 3MF (Ländergrenzen, Daten-Relief, Vektor-Prägung, Farbzonen) |
-| `bios.spherium.org` | `./bios/` | **Duality** | Biodiversität vs. Gelände |
-| `rail.spherium.org` | `./rail/` | **Rail** | Globales Schienennetz, A*-Routing & Länder-Fokus |
-| `ocean.spherium.org` | `./ocean/` | **Ocean** | Ozean-Belastungs-Atlas (3D-Relief & Szenarien) |
-| `nexus.spherium.org` | `./nexus/` | **Nexus** | 400+ Arten, ökologische Kaskaden & Lebensbaum |
-| `kora.spherium.org` | `./kora/` | **Kora** | Expedition & Ozean-Simulation (3D-Forschungsschiff, U-Boot & Relief-Brücke) |
+| Code | Subdomain | Ordner | Modul | Beschreibung |
+| :--- | :--- | :--- | :--- | :--- |
+| `SPH-01` | `spherium.org` | `./` | **Master Globe** | Zentrale Übersicht mit 9 umschaltbaren 2K-Relief-Layern, Studio/Sonne-Licht & Split-Globe |
+| `SPH-02` | `bios.spherium.org` | `./bios/` | **Duality** | Biodiversität vs. Gelände |
+| `SPH-03` | `rail.spherium.org` | `./rail/` | **Rail** | Globales Schienennetz, A*-Routing & Länder-Fokus |
+| `SPH-04` | `ocean.spherium.org` | `./ocean/` | **Ocean** | Ozean-Belastungs-Atlas (3D-Relief & Szenarien) |
+| `SPH-05` | `nexus.spherium.org` | `./nexus/` | **Nexus** | 600 Arten, 60 Habitate, ökologische Kaskaden & Lebensbaum |
+| `SPH-06` | `relief.spherium.org` | `./relief/` | **Relief** | 3D-Druck-Studio · STL / 3MF (Ländergrenzen, Daten-Relief, Vektor-Prägung, Farbzonen) |
+| `SPH-07` | `acoustic.spherium.org` | `./acoustic/` | **Acoustic Earth** | 16 globale Klangstationen, Web-Audio-Synthese, Oszilloskop & Spektrogramm |
+| `SPH-08` | `deeptime.spherium.org` | `./deeptime/` | **Deep Time** | Plattentektonik & Paläogeografie (−300 Ma bis +250 Ma, 15 Platten) |
+| `SPH-09` | `skies.spherium.org` | `./skies/` | **Silent Skies** | Lichtverschmutzung (Bortle 1–9), 25 Dark-Sky Parks & Vogelzug |
+| `SPH-10` | `feldbuch.spherium.org` | `./fieldbooks/` | **Feldbücher Atlas** | Naturkundliche Feldbücher (Namibia, Taiwan, Thailand) mit Reader & 3D-Relief-Brücke |
 
 *Geplant / Demnächst:* `hydro.spherium.org` (**Hydro** — Wasserkreislauf & Gezeiten)
 

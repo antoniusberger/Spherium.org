@@ -73,6 +73,30 @@
   --accent-rgb: 148, 163, 184;
 }
 
+[data-module="acoustic"] {
+  --accent: #D4A359;
+  --accent-soft: rgba(212, 163, 89, 0.20);
+  --accent-rgb: 212, 163, 89;
+}
+
+[data-module="deeptime"] {
+  --accent: #C86D51;
+  --accent-soft: rgba(200, 109, 81, 0.22);
+  --accent-rgb: 200, 109, 81;
+}
+
+[data-module="skies"] {
+  --accent: #E89B3C;
+  --accent-soft: rgba(232, 155, 60, 0.22);
+  --accent-rgb: 232, 155, 60;
+}
+
+[data-module="fieldbooks"] {
+  --accent: #D4A373;
+  --accent-soft: rgba(212, 163, 115, 0.22);
+  --accent-rgb: 212, 163, 115;
+}
+
 /* Shared Glass Primitive */
 .sph-glass {
   background: var(--sph-glass-bg);

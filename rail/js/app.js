@@ -1279,12 +1279,12 @@
   function initSpheriumIntegration() {
     if (!window.SpheriumShell || !window.SpheriumState) return;
     const totalKm = STATE.meta && STATE.meta.global ? fmtShortKm(STATE.meta.global.total_km) : '1.3M km';
-    window.SpheriumShell.mount({
+    const railShell = window.SpheriumShell.mount({
       module: 'rail',
       title: 'RAIL',
-      metricLabel: 'SCHIENENNETZ',
+      metricLabel: STATE.lang === 'en' ? 'RAIL NETWORK' : 'SCHIENENNETZ',
       initialMetric: totalKm,
-      searchPlaceholder: STATE.lang === 'en' ? 'Search country, station or train…' : 'Land, Bahnhof oder Zug suchen…',
+      searchPlaceholder: { de: 'Land, Bahnhof oder Zug suchen…', en: 'Search country, station or train…' },
       customSearch: (q) => {
         const ql = q.trim().toLowerCase();
         if (!ql || !STATE.meta) return [];
@@ -1372,8 +1372,12 @@
     window.addEventListener('spherium:langchange', (e) => {
       if (e.detail && e.detail.lang && e.detail.lang !== STATE.lang) {
         applyLanguage(e.detail.lang);
+        if (railShell) railShell.setMetric(totalKm, e.detail.lang === 'en' ? 'RAIL NETWORK' : 'SCHIENENNETZ');
       }
     });
+    if (window.SpheriumCore && typeof window.SpheriumCore.signalReady === 'function') {
+      requestAnimationFrame(() => requestAnimationFrame(() => window.SpheriumCore.signalReady({ module: 'rail' })));
+    }
   }
 
   window.addEventListener('DOMContentLoaded', boot);

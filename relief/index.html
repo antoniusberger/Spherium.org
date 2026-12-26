@@ -67,9 +67,12 @@
       accent-color: #C84B31;
       cursor: pointer;
     }
-    /* Lift bottom deck cleanly above SPHERIUM bottom-left module dock */
+    /* Bottom deck sits cleanly near bottom edge since legacy module dock is hidden */
     .os-bottom-deck {
-      bottom: 64px !important;
+      bottom: 16px !important;
+    }
+    .tuning-sliders-grid {
+      gap: 6px 10px !important;
     }
     /* Replace static top-left brand pill with SPHERIUM animated module dropdown */
     #sphBackHomeLink {
@@ -122,11 +125,18 @@
         padding: 4px !important;
       }
       .os-bottom-deck {
-        bottom: 64px !important;
+        bottom: 66px !important;
         left: 10px !important;
         right: 10px !important;
-        max-height: 36vh;
+        max-height: 44vh;
         overflow-y: auto;
+      }
+      .os-bottom-deck:not(.collapsed) {
+        display: flex !important;
+      }
+      .card-export .card-head {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
       }
     }
   </style>
@@ -214,7 +224,7 @@
     <!-- Globaler Warn-Toast (sichtbar in Globus, 2D-Karte, 3D-Relief & Split) -->
     <div class="toast-warn" id="tileWarnToast">
       <span id="tileWarnText"></span>
-      <button id="zoomForBuildingsBtn" class="pill-mini-btn hidden" type="button">Auf 3 km zoomen</button>
+      <button id="zoomForBuildingsBtn" class="pill-mini-btn hidden" type="button" data-i18n="zoomBuildingsBtn">Auf 3 km zoomen</button>
       <button id="retryTilesBtn" class="pill-mini-btn" type="button" data-i18n="retryBtn">Neu laden</button>
     </div>
 
@@ -619,6 +629,14 @@
     const bootRelief = () => {
       if (window.GeoApp && typeof window.GeoApp.init === 'function') {
         window.GeoApp.init(THREE, OrbitControls);
+        if (window.innerWidth <= 780) {
+          const deck = document.getElementById('bottomDeck');
+          if (deck) deck.classList.add('collapsed');
+        }
+        window.addEventListener('spherium:flyto', (e) => {
+          if (!e.detail || !Number.isFinite(e.detail.lat)) return;
+          if (window.GeoApp.flyTo) window.GeoApp.flyTo(e.detail.lat, e.detail.lon, e.detail.zoom || 5);
+        });
         if (window.SpheriumCore && typeof window.SpheriumCore.signalReady === 'function') {
           requestAnimationFrame(() => requestAnimationFrame(() => window.SpheriumCore.signalReady({ module: 'relief' })));
         }

@@ -308,8 +308,8 @@ html, body {
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
+  gap: 2px;
+  padding: 3px;
   border-radius: 999px;
   background: rgba(20, 23, 26, 0.78);
   backdrop-filter: blur(12px);
@@ -324,15 +324,15 @@ html, body {
 .mg-layer-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 30px;
-  padding: 0 12px;
+  gap: 5px;
+  height: 29px;
+  padding: 0 9px;
   border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
-  color: rgba(232, 227, 218, 0.66);
+  color: rgba(232, 227, 218, 0.68);
   font-family: var(--sph-core-sans);
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -373,7 +373,7 @@ html, body {
 
 .mg-split-pill {
   font-family: var(--sph-core-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -382,6 +382,19 @@ html, body {
   background: #E8E3DA;
   color: #14171A;
   border-color: #E8E3DA;
+}
+
+.mg-light-pill {
+  font-family: var(--sph-core-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.mg-light-pill.is-studio {
+  color: #E8E3DA;
+  background: rgba(232, 227, 218, 0.12);
+  border-color: rgba(232, 227, 218, 0.24);
 }
 
 /* ==========================================================================

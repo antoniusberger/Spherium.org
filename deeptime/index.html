@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="de" data-module="deeptime">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <style>html,body{background:#14171A;color:#E8E3DA;margin:0;}</style>
+  <title>SPHERIUM · Deep Time — 550 Mio. Jahre Plattentektonik</title>
+  <meta name="description" content="Interaktive 3D-Plattentektonik von Pangäa (300 Ma) bis Pangäa Proxima (+250 Ma) mit GPlates-API, Relief-Shadern und Paläoklima." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/spherium-core.css" />
+  <script src="../shared/spherium-state.js"></script>
+  <script src="../shared/spherium-bridge.js"></script>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg-deep: #0E161E;
+      --ocean-slate: #13222E;
+      --limestone: #C7B8A1;
+      --limestone-soft: rgba(199, 184, 161, 0.74);
+      --limestone-muted: rgba(199, 184, 161, 0.46);
+      --terracotta: #C86D51;
+      --terracotta-bright: #E07A5F;
+      --glass-bg: rgba(16, 26, 35, 0.80);
+      --glass-bg-strong: rgba(13, 21, 29, 0.92);
+      --glass-border: rgba(199, 184, 161, 0.16);
+      --glass-border-hover: rgba(199, 184, 161, 0.36);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 52% 46%, #13222E 0%, #0E1821 52%, #0B1218 100%);
+      color: var(--limestone); font-family: var(--font-sans); font-size: 13px; line-height: 1.45;
+      user-select: none; -webkit-font-smoothing: antialiased;
+    }
+
+    #canvas-container { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; cursor: grab; }
+    #canvas-container:active { cursor: grabbing; }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(199, 184, 161, 0.06);
+    }
+
+    /* Layer Pills cleanly below unified SpheriumCore topbar */
+    .layer-pills {
+      position: fixed; top: 62px; left: 16px; z-index: 20;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+      transition: opacity 260ms var(--ease);
+    }
+    .layer-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      height: 31px; padding: 0 12px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 500; color: var(--limestone-muted);
+      cursor: pointer; transition: all 180ms var(--ease);
+    }
+    .layer-pill .indicator {
+      width: 6.5px; height: 6.5px; border-radius: 50%;
+      border: 1.5px solid var(--limestone-muted); background: transparent;
+      transition: all 180ms var(--ease);
+    }
+    .layer-pill:hover { border-color: var(--glass-border-hover); color: var(--limestone); }
+    .layer-pill.active { color: #F0E6D8; border-color: rgba(200, 109, 81, 0.50); background: rgba(22, 35, 46, 0.88); }
+    .layer-pill.active .indicator { border-color: var(--terracotta); background: var(--terracotta); box-shadow: 0 0 7px rgba(200, 109, 81, 0.72); }
+
+    .info-pill-btn {
+      width: 31px; height: 31px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      color: var(--limestone-soft); cursor: pointer;
+    }
+    .info-pill-btn:hover { border-color: var(--terracotta); color: #F2E9DC; }
+
+    /* Epoch & Pin Capsule */
+    .capsule-panel {
+      position: fixed; left: 16px; bottom: 108px; z-index: 20;
+      width: 344px; max-width: calc(100vw - 32px); max-height: calc(100vh - 220px); overflow-y: auto;
+      border-radius: 14px; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 11px;
+      transition: opacity 260ms var(--ease);
+    }
+    .epoch-header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .epoch-title { font-size: 15.5px; font-weight: 600; color: #F0E6D8; letter-spacing: -0.01em; }
+    .epoch-ma { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--terracotta-bright); white-space: nowrap; }
+    .epoch-desc { font-size: 12px; line-height: 1.48; color: var(--limestone-soft); }
+
+    .telemetry-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .telemetry-item { display: flex; flex-direction: column; gap: 4px; }
+    .telemetry-top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; }
+    .telemetry-label { color: var(--limestone-muted); letter-spacing: 0.06em; }
+    .telemetry-val { color: var(--limestone); font-weight: 500; font-variant-numeric: tabular-nums; }
+    .telemetry-bar-bg { height: 3px; width: 100%; border-radius: 2px; background: rgba(199, 184, 161, 0.14); overflow: hidden; }
+    .telemetry-bar-fill { height: 100%; border-radius: 2px; background: var(--limestone); transition: width 140ms linear; }
+    .telemetry-bar-fill.warm { background: var(--terracotta); }
+
+    .capsule-divider { height: 1px; background: rgba(199, 184, 161, 0.12); width: 100%; }
+    .pin-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pin-section-label { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--limestone-muted); }
+    .source-badge {
+      font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.07em;
+      padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(199, 184, 161, 0.22);
+      color: var(--limestone-soft); background: rgba(199, 184, 161, 0.06);
+    }
+    .source-badge.live { border-color: rgba(200, 109, 81, 0.58); color: #F0B6A4; background: rgba(200, 109, 81, 0.18); }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .preset-pill {
+      padding: 4px 9px; border-radius: 999px;
+      border: 1px solid rgba(199, 184, 161, 0.16); background: rgba(199, 184, 161, 0.04);
+      color: var(--limestone-soft); font-size: 11px; font-weight: 500; cursor: pointer;
+    }
+    .preset-pill:hover { border-color: rgba(199, 184, 161, 0.36); color: #EAE0D0; }
+    .preset-pill.active { border-color: var(--terracotta); background: rgba(200, 109, 81, 0.24); color: #F4E9DC; }
+
+    .pin-readout {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px;
+      background: rgba(9, 17, 24, 0.50); border: 1px solid rgba(199, 184, 161, 0.10);
+      border-radius: 8px; padding: 9px 11px;
+    }
+    .pin-cell { display: flex; flex-direction: column; gap: 1px; }
+    .pin-cell.full { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: baseline; padding-bottom: 4px; border-bottom: 1px solid rgba(199, 184, 161, 0.08); }
+    .pin-name { font-weight: 600; font-size: 12.5px; color: #EAE0D0; }
+    .pin-modern-coords { font-family: var(--font-mono); font-size: 10px; color: var(--limestone-muted); }
+    .pin-metric-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--limestone-muted); }
+    .pin-metric-val { font-family: var(--font-mono); font-size: 11.5px; color: var(--limestone); font-weight: 500; font-variant-numeric: tabular-nums; }
+    .pin-metric-val.accent { color: var(--terracotta-bright); }
+
+    .relief-cta-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 34px; width: 100%; padding: 0 14px; border-radius: 999px;
+      border: 1px solid rgba(200, 109, 81, 0.55);
+      background: linear-gradient(135deg, rgba(200, 109, 81, 0.25), rgba(16, 26, 35, 0.92));
+      color: #F2E9DC; font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
+      letter-spacing: 0.04em; cursor: pointer; transition: all 180ms var(--ease);
+    }
+    .relief-cta-btn:hover { border-color: var(--terracotta-bright); transform: translateY(-1px); }
+
+    /* Haptic Bottom Timeline Bar */
+    .timeline-bar {
+      position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 20;
+      border-radius: 14px; padding: 11px 16px 10px;
+      display: flex; align-items: center; gap: 16px;
+      transition: opacity 260ms var(--ease);
+    }
+    .play-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .play-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 35px; padding: 0 14px; border-radius: 999px;
+      border: 1px solid rgba(199, 184, 161, 0.24); background: rgba(199, 184, 161, 0.08);
+      color: var(--limestone); font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+      cursor: pointer; transition: all 160ms ease;
+    }
+    .play-pill:hover { border-color: var(--terracotta); background: rgba(200, 109, 81, 0.18); }
+    .play-pill.playing { border-color: var(--terracotta); background: var(--terracotta); color: #0E1821; }
+    .speed-btn {
+      height: 35px; min-width: 35px; padding: 0 8px; border-radius: 999px;
+      border: 1px solid rgba(199, 184, 161, 0.16); background: transparent;
+      color: var(--limestone-soft); font-family: var(--font-mono); font-size: 10.5px; cursor: pointer;
+    }
+    .timeline-track-wrap { position: relative; flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .scale-ticks { position: relative; height: 18px; width: 100%; }
+    .tick-notch { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; cursor: pointer; padding: 0 4px; }
+    .tick-label { font-family: var(--font-mono); font-size: 9.5px; color: var(--limestone-muted); white-space: nowrap; }
+    .tick-notch:hover .tick-label, .tick-notch.active .tick-label { color: #F2E9DC; }
+    .tick-notch.present .tick-label { color: var(--terracotta-bright); font-weight: 600; }
+    .tick-mark { width: 1px; height: 5px; margin-top: 2px; background: rgba(199, 184, 161, 0.35); }
+    .tick-notch.present .tick-mark { background: var(--terracotta); width: 2px; }
+
+    .slider-container { position: relative; height: 22px; display: flex; align-items: center; }
+    .slider-ruler {
+      position: absolute; left: 0; right: 0; height: 4px;
+      background: repeating-linear-gradient(to right, rgba(199,184,161,0.24) 0 1px, transparent 1px 10px);
+      pointer-events: none;
+    }
+    .slider-present-marker { position: absolute; left: 54.545%; top: 3px; bottom: 3px; width: 2px; background: rgba(200,109,81,0.62); pointer-events: none; }
+    input[type="range"].time-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; cursor: pointer; position: relative; z-index: 2; }
+    input[type="range"].time-slider::-webkit-slider-runnable-track { height: 2px; background: rgba(199,184,161,0.28); }
+    input[type="range"].time-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 14px; height: 22px; margin-top: -10px;
+      border-radius: 3px; background: var(--terracotta); border: 1.5px solid #F2E9DC;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.55), 0 0 10px rgba(200,109,81,0.45);
+    }
+    .time-readout { display: flex; flex-direction: column; align-items: flex-end; min-width: 108px; padding-left: 10px; border-left: 1px solid rgba(199,184,161,0.14); }
+    .time-digital { font-family: var(--font-mono); font-size: 17px; font-weight: 600; color: #F2E9DC; font-variant-numeric: tabular-nums; }
+    .time-era-badge { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; color: var(--terracotta-bright); }
+
+    /* Info Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 9800;
+      background: rgba(7, 13, 18, 0.72); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      opacity: 0; pointer-events: none; transition: opacity 220ms ease;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal-card {
+      width: 100%; max-width: 490px; border-radius: 14px; background: var(--glass-bg-strong);
+      border: 1px solid rgba(199, 184, 161, 0.24); padding: 20px 22px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(199,184,161,0.14); padding-bottom: 10px; }
+    .modal-title { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.1em; color: #F0E6D8; }
+    .modal-close { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(199,184,161,0.22); background: transparent; color: var(--limestone); cursor: pointer; font-size: 15px; }
+    .modal-section h4 { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; color: var(--terracotta-bright); margin-bottom: 4px; }
+    .modal-section p { font-size: 12.5px; color: var(--limestone-soft); line-height: 1.55; }
+    .shortcut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+    .shortcut-item { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--limestone-soft); }
+    .kbd { font-family: var(--font-mono); font-size: 10px; padding: 1px 6px; border-radius: 4px; border: 1px solid rgba(199,184,161,0.26); color: var(--limestone); }
+
+    @media (max-width: 768px) {
+      .layer-pills { top: 54px; left: 10px; right: 10px; }
+      .capsule-panel { left: 10px; right: 10px; width: auto; bottom: 124px; max-height: 36vh; padding: 11px 13px; gap: 8px; }
+      .epoch-desc { display: none; }
+      .timeline-bar { left: 10px; right: 10px; bottom: 10px; padding: 10px 12px; gap: 10px; flex-wrap: wrap; }
+      .timeline-track-wrap { order: -1; flex-basis: 100%; }
+      .tick-label { font-size: 8.5px; }
+      .tick-notch[data-t="-20"] { display: none; }
+      .time-readout { margin-left: auto; min-width: auto; border-left: none; }
+      .time-digital { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container" aria-label="Interactive 3D Paleogeography Globe"></div>
+
+  <nav class="layer-pills" aria-label="Map Layers">
+    <button id="layer-plates" class="layer-pill glass active" type="button"><span class="indicator"></span><span data-i18n="layerPlates">Plattengrenzen</span></button>
+    <button id="layer-equator" class="layer-pill glass active" type="button"><span class="indicator"></span><span data-i18n="layerEquator">Paläo-Äquator</span></button>
+    <button id="layer-trail" class="layer-pill glass active" type="button"><span class="indicator"></span><span data-i18n="layerTrail">Drift-Spur</span></button>
+    <button id="btn-info" class="info-pill-btn glass" type="button" title="Manual">i</button>
+  </nav>
+
+  <aside class="capsule-panel glass" aria-label="Epoch and Pin Telemetry">
+    <div class="epoch-header">
+      <h1 id="epoch-title" class="epoch-title">Holozän · Heute</h1>
+      <span id="epoch-ma" class="epoch-ma">0 Ma</span>
+    </div>
+    <p id="epoch-desc" class="epoch-desc"></p>
+
+    <div class="telemetry-row">
+      <div class="telemetry-item">
+        <div class="telemetry-top"><span class="telemetry-label">CO₂</span><span id="val-co2" class="telemetry-val">425 ppm</span></div>
+        <div class="telemetry-bar-bg"><div id="bar-co2" class="telemetry-bar-fill" style="width:30%"></div></div>
+      </div>
+      <div class="telemetry-item">
+        <div class="telemetry-top"><span class="telemetry-label" data-i18n="tempLabel">TEMP</span><span id="val-temp" class="telemetry-val">15.0 °C</span></div>
+        <div class="telemetry-bar-bg"><div id="bar-temp" class="telemetry-bar-fill warm" style="width:48%"></div></div>
+      </div>
+    </div>
+
+    <div class="capsule-divider"></div>
+
+    <div class="pin-header">
+      <span class="pin-section-label" data-i18n="pinTitle">PIN YOUR COORDINATE</span>
+      <span id="source-badge" class="source-badge">LOCAL MODEL</span>
+    </div>
+    <div id="preset-row" class="preset-row"></div>
+
+    <div class="pin-readout">
+      <div class="pin-cell full">
+        <span id="pin-name" class="pin-name">Dresden</span>
+        <span id="pin-modern" class="pin-modern-coords">51.05°N, 13.74°E</span>
+      </div>
+      <div class="pin-cell"><span class="pin-metric-label" data-i18n="paleoLatLabel">PALÄO-BREITE</span><span id="pin-paleo-lat" class="pin-metric-val accent">51.1° N</span></div>
+      <div class="pin-cell"><span class="pin-metric-label" data-i18n="paleoLonLabel">PALÄO-LÄNGE</span><span id="pin-paleo-lon" class="pin-metric-val">13.7° E</span></div>
+      <div class="pin-cell"><span class="pin-metric-label" data-i18n="climateLabel">KLIMAZONE</span><span id="pin-climate" class="pin-metric-val">Gemäßigt</span></div>
+      <div class="pin-cell"><span class="pin-metric-label" data-i18n="plateLabel">PLATTE</span><span id="pin-plate" class="pin-metric-val">Eurasia</span></div>
+    </div>
+
+    <button id="relief-send-btn" class="relief-cta-btn" type="button">
+      <span data-i18n="reliefBtn">An Relief Studio senden</span>
+      <span aria-hidden="true">↗</span>
+    </button>
+  </aside>
+
+  <footer class="timeline-bar glass" aria-label="Deep Time Timeline">
+    <div class="play-controls">
+      <button id="btn-play" class="play-pill" type="button" aria-label="Play or Pause">
+        <svg id="icon-play" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2L13 8l-8.5 4.8V3.2z" /></svg>
+        <svg id="icon-pause" width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="display:none;"><rect x="3.5" y="3" width="3.2" height="10" rx="0.8" /><rect x="9.3" y="3" width="3.2" height="10" rx="0.8" /></svg>
+        <span id="play-label" data-i18n="play">PLAY</span>
+      </button>
+      <button id="btn-speed" class="speed-btn" type="button" title="Playback Speed">1×</button>
+    </div>
+
+    <div class="timeline-track-wrap">
+      <div id="scale-ticks" class="scale-ticks"></div>
+      <div class="slider-container">
+        <div class="slider-ruler"></div>
+        <div class="slider-present-marker" title="0 Ma"></div>
+        <input id="time-slider" class="time-slider" type="range" min="-300" max="250" step="0.5" value="0" aria-label="Geological Time in Million Years" />
+      </div>
+    </div>
+
+    <div class="time-readout">
+      <div id="time-digital" class="time-digital">0.0 Ma</div>
+      <div id="time-era" class="time-era-badge">PRESENT</div>
+    </div>
+  </footer>
+
+  <div id="info-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="modal-title" class="modal-title">SPH-08 · DEEP TIME — MANUAL</span>
+        <button id="modal-close" class="modal-close" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-section"><h4 data-i18n="infoModelHead">PALÄOGEOGRAPHISCHES MODELL</h4><p data-i18n="infoModelBody"></p></div>
+      <div class="modal-section"><h4 data-i18n="infoApiHead">GPLATES WEB SERVICE API</h4><p data-i18n="infoApiBody"></p></div>
+      <div class="modal-section">
+        <h4 data-i18n="infoControlsHead">STEUERUNG &amp; KURZBEFEHLE</h4>
+        <div class="shortcut-grid">
+          <div class="shortcut-item"><span data-i18n="ctrlOrbit">Globus drehen</span><span class="kbd">DRAG</span></div>
+          <div class="shortcut-item"><span data-i18n="ctrlPin">Koordinate pinnen</span><span class="kbd">CLICK</span></div>
+          <div class="shortcut-item"><span data-i18n="ctrlPlay">Start / Pause</span><span class="kbd">SPACE</span></div>
+          <div class="shortcut-item"><span data-i18n="ctrlAmbient">Ambient-Modus</span><span class="kbd">P</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import {
+      SPHERIUM_GLSL,
+      loadEarthRasters,
+      createAtmosphereMesh,
+      createStarfield,
+      latLonToVec3,
+      vec3ToLatLon,
+      detectCompactDevice
+    } from '../shared/spherium-globe.js';
+
+    const I18N = {
+      de: {
+        layerPlates: 'Plattengrenzen', layerEquator: 'Paläo-Äquator', layerTrail: 'Drift-Spur',
+        tempLabel: 'TEMP', pinTitle: 'PIN YOUR COORDINATE',
+        paleoLatLabel: 'PALÄO-BREITE', paleoLonLabel: 'PALÄO-LÄNGE',
+        climateLabel: 'KLIMAZONE', plateLabel: 'PLATTE',
+        reliefBtn: 'An Relief Studio senden',
+        play: 'PLAY', pause: 'PAUSE',
+        eraPast: 'VERGANGENHEIT', eraPresent: 'GEGENWART', eraFuture: 'ZUKUNFT',
+        customPin: 'Freier Pin',
+        infoModelHead: 'PALÄOGEOGRAPHISCHES MODELL',
+        infoModelBody: 'Interaktive 3D-Rekonstruktion über 550 Mio. Jahre (Pangäa → Heute → Pangäa Proxima) mit Relief-Shadern, Temperatur-gesteuerten Eiskappen und glühenden Subduktionsgrenzen. Der Relief-Export schickt dein gewähltes Erdzeitalter als 3D-Druck-Modell ans Relief Studio.',
+        infoApiHead: 'GPLATES WEB SERVICE API (EARTHBYTE)',
+        infoApiBody: 'Für 300–20 Ma fragt Deep Time asynchron den offenen GPlates Web Service (ZAHIROVIC2022 / MULLER2019) ab und cached Trajektorien lokal.',
+        infoControlsHead: 'STEUERUNG & KURZBEFEHLE',
+        ctrlOrbit: 'Globus drehen', ctrlPin: 'Koordinate pinnen', ctrlPlay: 'Start / Pause', ctrlAmbient: 'Ambient-Modus',
+        climate: { tropical: 'Tropisch-Feucht', subtropical: 'Subtropisch-Arid', temperate: 'Gemäßigt', subpolar: 'Subpolar', polar: 'Polar' }
+      },
+      en: {
+        layerPlates: 'Plate Boundaries', layerEquator: 'Paleo-Equator', layerTrail: 'Drift Trail',
+        tempLabel: 'TEMP', pinTitle: 'PIN YOUR COORDINATE',
+        paleoLatLabel: 'PALEO-LATITUDE', paleoLonLabel: 'PALEO-LONGITUDE',
+        climateLabel: 'CLIMATE ZONE', plateLabel: 'PLATE',
+        reliefBtn: 'Send to Relief Studio',
+        play: 'PLAY', pause: 'PAUSE',
+        eraPast: 'PAST', eraPresent: 'PRESENT', eraFuture: 'FUTURE',
+        customPin: 'Custom Pin',
+        infoModelHead: 'PALEOGEOGRAPHIC MODEL',
+        infoModelBody: 'Interactive 550 Myr plate-tectonic globe (Pangaea → Present → Pangaea Proxima) with sculpted relief shaders, temperature-reactive polar ice caps, and glowing subduction ridges. Export any epoch straight to Relief Studio.',
+        infoApiHead: 'GPLATES WEB SERVICE API (EARTHBYTE)',
+        infoApiBody: 'For 300–20 Ma, Deep Time queries the open University of Sydney GPlates Web Service (ZAHIROVIC2022 / MULLER2019) and caches tracks locally.',
+        infoControlsHead: 'CONTROLS & SHORTCUTS',
+        ctrlOrbit: 'Orbit globe', ctrlPin: 'Pin coordinate', ctrlPlay: 'Play / Pause', ctrlAmbient: 'Ambient Mode',
+        climate: { tropical: 'Tropical Humid', subtropical: 'Subtropical Arid', temperate: 'Temperate', subpolar: 'Subpolar', polar: 'Polar' }
+      }
+    };
+
+    const EPOCHS = [
+      { t: -300, label: '300', co2: 350, temp: 12.2, sea: -0.025, de: { name: 'Perm · Pangäa', desc: 'Eine einzige Landmasse erstreckt sich von Pol zu Pol, während die Südpol-Vereisung weicht.' }, en: { name: 'Permian · Pangaea', desc: 'One landmass spans from pole to pole while southern glaciation retreats.' } },
+      { t: -240, label: '240', co2: 1100, temp: 19.5, sea: -0.015, de: { name: 'Trias', desc: 'Extreme kontinentale Binnenräume trocknen aus, während Pangäa seine größte Geschlossenheit erreicht.' }, en: { name: 'Triassic', desc: 'Continental interiors turn arid as Pangaea reaches peak consolidation.' } },
+      { t: -170, label: '170', co2: 1400, temp: 20.5, sea: 0.032, de: { name: 'Jura', desc: 'Der Zentralatlantik reißt auf und trennt Laurasia von Gondwana entlang warmer Tethys-Meere.' }, en: { name: 'Jurassic', desc: 'The Central Atlantic tears open, splitting Laurasia from Gondwana.' } },
+      { t: -100, label: '100', co2: 1200, temp: 23.5, sea: 0.095, de: { name: 'Kreide', desc: 'Hohe Meeresspiegel überfluten die Kontinentalschelfe in einer eisfreien Treibhauswelt.' }, en: { name: 'Cretaceous', desc: 'High sea levels flood continental shelves in an ice-free greenhouse world.' } },
+      { t: -66, label: '66', co2: 500, temp: 18.0, sea: 0.055, de: { name: 'K-Pg-Grenze', desc: 'Der Atlantik weitet sich rasch, während Indien mit hoher Geschwindigkeit nordwärts driftet.' }, en: { name: 'K-Pg Boundary', desc: 'The Atlantic widens rapidly as India races northward.' } },
+      { t: -20, label: '20', co2: 320, temp: 16.0, sea: 0.015, de: { name: 'Miozän', desc: 'Die Hebung von Himalaya und Alpen formt den globalen Monsun und kühlt den Planeten.' }, en: { name: 'Miocene', desc: 'Himalayan and Alpine uplift reshapes global monsoons.' } },
+      { t: 0, label: '0', co2: 425, temp: 15.0, sea: 0.0, de: { name: 'Holozän · Heute', desc: 'Sieben getrennte Kontinente prägen die moderne Biosphäre und globale Meeresströmungen.' }, en: { name: 'Holocene · Present', desc: 'Seven dispersed continents define modern biosphere and ocean currents.' } },
+      { t: 100, label: '+100', co2: 650, temp: 18.2, sea: 0.025, de: { name: 'Atlantik-Umkehr', desc: 'Afrika schließt das Mittelmeer, Australien kollidiert mit Ostasien.' }, en: { name: 'Atlantic Reversal', desc: 'Africa closes the Mediterranean while Australia collides with East Asia.' } },
+      { t: 250, label: '+250', co2: 900, temp: 22.0, sea: -0.012, de: { name: 'Pangäa Proxima', desc: 'Der Atlantik schließt sich vollständig und verschmilzt die Kontinente um ein Binnenmeer.' }, en: { name: 'Pangaea Proxima', desc: 'The Atlantic closes completely, forming a new supercontinent.' } }
+    ];
+    const KEYFRAME_TIMES = EPOCHS.map(e => e.t);
+
+    const PRESETS = [
+      { id: 'dresden', de: 'Dresden', en: 'Dresden', lat: 51.05, lon: 13.74, plateId: 'europe' },
+      { id: 'tokyo', de: 'Tokio', en: 'Tokyo', lat: 35.68, lon: 139.65, plateId: 'japan' },
+      { id: 'windhoek', de: 'Windhoek', en: 'Windhoek', lat: -22.56, lon: 17.07, plateId: 'africa' },
+      { id: 'svalbard', de: 'Spitzbergen', en: 'Svalbard', lat: 78.22, lon: 15.63, plateId: 'svalbard' },
+      { id: 'taipei', de: 'Taipeh', en: 'Taipei', lat: 25.03, lon: 121.56, plateId: 'taiwan' }
+    ];
+
+    const DEG2RAD = Math.PI / 180;
+    function makePlateQuat(aLat, aLon, tLat, tLon, spinDeg = 0) {
+      const vFrom = latLonToVec3(aLat, aLon, 1).normalize();
+      const vTo = latLonToVec3(tLat, tLon, 1).normalize();
+      return new THREE.Quaternion().setFromAxisAngle(vTo, spinDeg * DEG2RAD).multiply(new THREE.Quaternion().setFromUnitVectors(vFrom, vTo)).normalize();
+    }
+
+    const PLATES_DEF = [
+      // Broad continental ownership masks (painter's order: large plates first, microplates override cleanly)
+      { id: 'north_america', name: 'North America', anchor: [45, -100], ownOrder: 1, polygons: [[[-178,52],[-178,76],[-72,76],[-52,62],[-48,44],[-58,20],[-74,7],[-92,6],[-128,24],[-178,52]]], kf: { '-300':[12,-26,-32],'-240':[22,-28,-28],'-170':[30,-45,-20],'-100':[42,-72,-10],'-66':[44,-84,-6],'-20':[45,-95,-2],'0':[45,-100,0],'100':[46,-78,8],'250':[36,-24,22] } },
+      { id: 'south_america', name: 'South America', anchor: [-16, -60], ownOrder: 2, polygons: [[[-92,14],[-70,15],[-30,6],[-28,-38],[-52,-60],[-82,-60],[-92,-20]]], kf: { '-300':[-36,-12,36],'-240':[-28,-12,30],'-170':[-25,-16,26],'-100':[-22,-34,14],'-66':[-20,-45,8],'-20':[-17,-55,2],'0':[-16,-60,0],'100':[-14,-40,-8],'250':[-18,-8,-18] } },
+      { id: 'eurasia_east', name: 'Eurasia-East', anchor: [50, 100], ownOrder: 3, polygons: [[[42,78],[179,78],[179,-12],[92,-12],[86,24],[72,38],[42,40]]], kf: { '-300':[36,78,18],'-240':[44,86,14],'-170':[48,92,10],'-100':[52,98,5],'-66':[52,100,3],'-20':[51,100,1],'0':[50,100,0],'100':[48,96,-5],'250':[42,82,-12] } },
+      { id: 'europe', name: 'Eurasia-West', anchor: [51, 14], ownOrder: 4, polygons: [[[-28,74],[46,74],[46,35],[32,33],[12,34],[-16,34]]], kf: { '-300':[12,16,-18],'-240':[26,20,-14],'-170':[36,18,-10],'-100':[45,14,-5],'-66':[48,13,-3],'-20':[50,14,-1],'0':[51,14,0],'100':[52,18,4],'250':[48,22,8] } },
+      { id: 'africa', name: 'Africa', anchor: [2, 20], ownOrder: 5, polygons: [[[-24,36],[32,34],[42,14],[56,12],[52,-38],[10,-40],[-24,10]]], kf: { '-300':[-26,20,-18],'-240':[-18,22,-14],'-170':[-15,22,-10],'-100':[-10,20,-6],'-66':[-6,19,-4],'-20':[-1,20,-1],'0':[2,20,0],'100':[14,20,5],'250':[18,22,10] } },
+      { id: 'australia', name: 'Australia', anchor: [-25, 134], ownOrder: 6, polygons: [[[108,2],[158,2],[158,-48],[108,-48]]], kf: { '-300':[-62,102,55],'-240':[-58,108,48],'-170':[-56,114,42],'-100':[-52,122,30],'-66':[-46,128,20],'-20':[-32,133,6],'0':[-25,134,0],'100':[4,126,-18],'250':[18,106,-32] } },
+      { id: 'antarctica', name: 'Antarctica', anchor: [-82, 40], ownOrder: 7, polygons: [[[-180,-61],[180,-61],[180,-90],[-180,-90]]], kf: { '-300':[-74,30,20],'-240':[-76,34,16],'-170':[-78,36,12],'-100':[-80,38,6],'-66':[-81,39,3],'-20':[-82,40,1],'0':[-82,40,0],'100':[-66,60,-10],'250':[-46,70,-20] } },
+      { id: 'greenland', name: 'Greenland', anchor: [72, -42], ownOrder: 8, polygons: [[[-74,58],[-10,58],[-10,86],[-74,86]]], kf: { '-300':[38,-2,-24],'-240':[48,-4,-20],'-170':[54,-14,-14],'-100':[64,-28,-8],'-66':[68,-34,-4],'-20':[71,-40,-1],'0':[72,-42,0],'100':[72,-24,6],'250':[62,6,16] } },
+      { id: 'svalbard', name: 'Svalbard / Barents', anchor: [78.2, 15.6], ownOrder: 9, polygons: [[[4,75],[36,75],[36,83],[4,83]]], kf: { '-300':[40,26,-18],'-240':[53,28,-14],'-170':[62,24,-10],'-100':[71,18,-5],'-66':[75,16,-3],'-20':[77.5,15.8,-1],'0':[78.2,15.6,0],'100':[79,20,4],'250':[75,25,8] } },
+      { id: 'arabia', name: 'Arabia', anchor: [24, 45], ownOrder: 10, polygons: [[[33,34],[62,32],[62,11],[43,11],[34,27]]], kf: { '-300':[-8,42,-22],'-240':[2,44,-18],'-170':[6,45,-14],'-100':[12,44,-8],'-66':[16,44,-5],'-20':[21,45,-2],'0':[24,45,0],'100':[32,46,5],'250':[36,48,10] } },
+      { id: 'india', name: 'India', anchor: [21, 78], ownOrder: 11, polygons: [[[64,34],[88,33],[92,20],[84,4],[72,4],[64,18]]], kf: { '-300':[-50,46,-42],'-240':[-46,52,-38],'-170':[-42,56,-32],'-100':[-34,62,-22],'-66':[-18,68,-12],'-20':[12,76,-3],'0':[21,78,0],'100':[26,80,4],'250':[28,76,8] } },
+      { id: 'madagascar', name: 'Madagascar', anchor: [-19, 47], ownOrder: 12, polygons: [[[42,-10],[52,-10],[52,-27],[42,-27]]], kf: { '-300':[-42,42,-22],'-240':[-36,44,-18],'-170':[-32,46,-12],'-100':[-26,48,-6],'-66':[-23,47,-3],'-20':[-20,47,-1],'0':[-19,47,0],'100':[-10,48,5],'250':[-4,52,10] } },
+      { id: 'japan', name: 'Japan Arc', anchor: [36, 139], ownOrder: 13, polygons: [[[128,30],[148,30],[148,54],[140,54],[137,43],[128,36]]], kf: { '-300':[22,114,20],'-240':[28,122,15],'-170':[32,128,10],'-100':[36,134,6],'-66':[36,136,3],'-20':[36,138,1],'0':[36,139,0],'100':[35,132,-6],'250':[32,114,-14] } },
+      { id: 'taiwan', name: 'Taiwan / Luzon Arc', anchor: [24.2, 121.0], ownOrder: 14, polygons: [[[118,4],[128,4],[128,27],[118,27]]], kf: { '-300':[12,104,18],'-240':[16,110,14],'-170':[20,114,10],'-100':[22,118,5],'-66':[23,120,3],'-20':[24,121,1],'0':[24.2,121,0],'100':[25,116,-5],'250':[24,102,-12] } },
+      { id: 'new_zealand', name: 'Zealandia', anchor: [-42, 172], ownOrder: 15, polygons: [[[164,-32],[180,-32],[180,-50],[164,-50]]], kf: { '-300':[-68,140,45],'-240':[-64,146,38],'-170':[-62,152,32],'-100':[-58,160,22],'-66':[-52,166,12],'-20':[-45,171,4],'0':[-42,172,0],'100':[-26,166,-10],'250':[-14,148,-22] } }
+    ];
+
+    for (const p of PLATES_DEF) {
+      p.quats = {};
+      for (const t of KEYFRAME_TIMES) {
+        p.quats[t] = t === 0 ? new THREE.Quaternion() : makePlateQuat(p.anchor[0], p.anchor[1], p.kf[String(t)][0], p.kf[String(t)][1], p.kf[String(t)][2]);
+      }
+    }
+
+    function getPlateQuatAtTime(plate, t) {
+      if (t <= KEYFRAME_TIMES[0]) return plate.quats[KEYFRAME_TIMES[0]].clone();
+      const last = KEYFRAME_TIMES[KEYFRAME_TIMES.length - 1];
+      if (t >= last) return plate.quats[last].clone();
+      for (let i = 0; i < KEYFRAME_TIMES.length - 1; i++) {
+        const t0 = KEYFRAME_TIMES[i], t1 = KEYFRAME_TIMES[i + 1];
+        if (t >= t0 && t <= t1) {
+          const r = (t - t0) / (t1 - t0);
+          return plate.quats[t0].clone().slerp(plate.quats[t1], r * r * (3 - 2 * r));
+        }
+      }
+      return new THREE.Quaternion();
+    }
+
+    function subdivideRing(ring, maxDeg = 3.5) {
+      const out = [];
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i], b = ring[(i + 1) % ring.length];
+        out.push(a);
+        const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (d > maxDeg) {
+          const steps = Math.ceil(d / maxDeg);
+          for (let s = 1; s < steps; s++) out.push([a[0] + (b[0] - a[0]) * (s / steps), a[1] + (b[1] - a[1]) * (s / steps)]);
+        }
+      }
+      return out;
+    }
+
+    function subdivideTri(a, b, c, maxDeg, out) {
+      const dAB = Math.hypot(b[0] - a[0], b[1] - a[1]), dBC = Math.hypot(c[0] - b[0], c[1] - b[1]), dCA = Math.hypot(a[0] - c[0], a[1] - c[1]);
+      const m = Math.max(dAB, dBC, dCA);
+      if (m <= maxDeg) { out.push([a, b, c]); return; }
+      if (dAB === m) { const mid = [(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5]; subdivideTri(a, mid, c, maxDeg, out); subdivideTri(mid, b, c, maxDeg, out); }
+      else if (dBC === m) { const mid = [(b[0] + c[0]) * 0.5, (b[1] + c[1]) * 0.5]; subdivideTri(a, b, mid, maxDeg, out); subdivideTri(a, mid, c, maxDeg, out); }
+      else { const mid = [(c[0] + a[0]) * 0.5, (c[1] + a[1]) * 0.5]; subdivideTri(a, b, mid, maxDeg, out); subdivideTri(mid, b, c, maxDeg, out); }
+    }
+
+    // === FULL-EARTH 2K SCULPTED TECTONIC PLATE PATCH ENGINE ===
+    const isCompact = detectCompactDevice();
+    const PID_W = 1024, PID_H = 512;
+    let plateIdGrid = null;
+
+    const plateSharedUniforms = {
+      uTopoTex: { value: null },
+      uWaterTex: { value: null },
+      uPlateIdTex: { value: null },
+      uTexReady: { value: 0.0 },
+      uTexFade: { value: 0.0 },
+      uSunDir: { value: new THREE.Vector3(-0.6, 0.55, 0.7).normalize() },
+      uGlobalTemp: { value: 15.0 },
+      uSeaLevel: { value: 0.0 },
+      uTimeMa: { value: 0.0 },
+      uTime: { value: 0.0 }
+    };
+
+    const PLATE_VERT = /* glsl */ `
+      uniform sampler2D uTopoTex;
+      uniform sampler2D uWaterTex;
+      uniform float uTexReady;
+      uniform float uTexFade;
+      uniform float uTimeMa;
+      uniform vec3 uSunDir;
+      varying vec2 vUv;
+      varying vec3 vLocalDir;
+      varying vec3 vWorldNormal;
+      varying vec3 vWorldPos;
+      varying vec3 vSunLocal;
+      varying vec3 vBasisX;
+      varying vec3 vBasisY;
+      varying vec3 vBasisZ;
+      varying float vElev;
+      ${SPHERIUM_GLSL.NOISE_CHUNK}
+      ${SPHERIUM_GLSL.EARTH_SAMPLE_CHUNK}
+      void main() {
+        vUv = uv;
+        vec3 dir = normalize(position);
+        vLocalDir = dir;
+        float realE = uTexReady > 0.5 ? sphSampleElevFast(uTopoTex, uWaterTex, uv) : 0.0;
+        float fold = sphRidgedFbm(dir * 8.5 + vec3(1.2, 0.4, 2.3)) * 0.16 * clamp(abs(uTimeMa) / 260.0, 0.0, 1.0);
+        float elev = clamp(realE * (1.0 - fold * 0.25) + fold * smoothstep(0.05, 0.45, realE), 0.0, 1.0);
+        vElev = elev;
+        vec3 displaced = position + dir * (elev * 0.038 * uTexFade);
+        vec4 wp = modelMatrix * vec4(displaced, 1.0);
+        vWorldPos = wp.xyz;
+        mat3 mRot = mat3(modelMatrix);
+        vBasisX = mRot[0];
+        vBasisY = mRot[1];
+        vBasisZ = mRot[2];
+        vec3 L = normalize(uSunDir);
+        vSunLocal = normalize(vec3(dot(mRot[0], L), dot(mRot[1], L), dot(mRot[2], L)));
+        vWorldNormal = normalize(mRot * dir);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `;
+
+    const PLATE_FRAG = /* glsl */ `
+      precision highp float;
+      uniform sampler2D uTopoTex;
+      uniform sampler2D uWaterTex;
+      uniform sampler2D uPlateIdTex;
+      uniform float uPlateId;
+      uniform float uTexReady;
+      uniform float uTexFade;
+      uniform vec3 uSunDir;
+      uniform float uGlobalTemp;
+      uniform float uSeaLevel;
+      uniform float uTimeMa;
+      uniform float uTime;
+
+      varying vec2 vUv;
+      varying vec3 vLocalDir;
+      varying vec3 vWorldNormal;
+      varying vec3 vWorldPos;
+      varying vec3 vSunLocal;
+      varying vec3 vBasisX;
+      varying vec3 vBasisY;
+      varying vec3 vBasisZ;
+      varying float vElev;
+
+      ${SPHERIUM_GLSL.NOISE_CHUNK}
+      ${SPHERIUM_GLSL.EARTH_SAMPLE_CHUNK}
+      ${SPHERIUM_GLSL.RELIEF_LIGHTING_CHUNK}
+
+      // 2x2 bilinear anti-aliased plate ownership lookup -> smooth sutures
+      float sampleOwn(vec2 uv, float targetId) {
+        vec2 ts = vec2(1024.0, 512.0);
+        vec2 p = uv * ts - 0.5;
+        vec2 f = fract(p);
+        vec2 b = (floor(p) + 0.5) / ts;
+        vec2 s = 1.0 / ts;
+        float id00 = floor(texture2D(uPlateIdTex, vec2(fract(b.x), clamp(b.y, 0.001, 0.999))).r * 255.0 + 0.5);
+        float id10 = floor(texture2D(uPlateIdTex, vec2(fract(b.x + s.x), clamp(b.y, 0.001, 0.999))).r * 255.0 + 0.5);
+        float id01 = floor(texture2D(uPlateIdTex, vec2(fract(b.x), clamp(b.y + s.y, 0.001, 0.999))).r * 255.0 + 0.5);
+        float id11 = floor(texture2D(uPlateIdTex, vec2(fract(b.x + s.x), clamp(b.y + s.y, 0.001, 0.999))).r * 255.0 + 0.5);
+        float m00 = 1.0 - step(0.4, abs(id00 - targetId));
+        float m10 = 1.0 - step(0.4, abs(id10 - targetId));
+        float m01 = 1.0 - step(0.4, abs(id01 - targetId));
+        float m11 = 1.0 - step(0.4, abs(id11 - targetId));
+        return mix(mix(m00, m10, f.x), mix(m01, m11, f.x), f.y);
+      }
+
+      void main() {
+        if (uTexReady < 0.5) discard;
+        // Soften diverging/shearing plate sutures organically in deep time while keeping 0 Ma razor-flush
+        float wAmt = smoothstep(10.0, 90.0, abs(uTimeMa)) * 0.0045;
+        vec2 seamUv = vUv + vec2(
+          sphNoise3(vLocalDir * 14.0) - 0.5,
+          sphNoise3(vLocalDir * 14.0 + vec3(4.2, 1.7, 3.1)) - 0.5
+        ) * wAmt;
+        float own = sampleOwn(seamUv, uPlateId);
+        if (own < 0.06) discard;
+
+        vec3 earth = sphSampleEarth(uTopoTex, uWaterTex, vUv, uTexReady);
+        float landMask = earth.x;
+        float elev = earth.y;
+        float coast = earth.z;
+
+        // Dynamic paleo-sea-level flooding (e.g. Cretaceous flooded epicontinental seas!)
+        float exposedLand = landMask * smoothstep(uSeaLevel - 0.02, uSeaLevel + 0.055, elev);
+        float shelfMask = clamp(max(landMask * (1.0 - exposedLand) * 0.94, coast * 0.96), 0.0, 1.0);
+        float alpha = clamp(exposedLand * 1.15 + shelfMask * 0.88, 0.0, 1.0) * smoothstep(0.08, 0.52, own);
+        if (alpha < 0.04) discard;
+
+        // GLSL ES 1.00 safe plate-local <-> world-space lighting transform (no modelMatrix in frag!)
+        vec3 L = normalize(uSunDir);
+        vec3 Llocal = normalize(vSunLocal);
+        vec3 NbaseLocal = normalize(vLocalDir);
+        vec3 Nlocal = sphComputeReliefNormal(uTopoTex, uWaterTex, vUv, NbaseLocal, vLocalDir, exposedLand, 36.0 * uTexFade, 0.009 * uTexFade, uTexReady);
+        float relShadow = sphComputeReliefShadow(uTopoTex, uWaterTex, vUv, NbaseLocal, Llocal, exposedLand, elev, 0.92 * uTexFade, uTexReady);
+        float ao = sphComputeReliefAO(uTopoTex, vUv, exposedLand, coast, uTexReady);
+        vec3 N = normalize(vBasisX * Nlocal.x + vBasisY * Nlocal.y + vBasisZ * Nlocal.z);
+        vec3 Nbase = normalize(vWorldNormal);
+        vec3 V = normalize(cameraPosition - vWorldPos);
+
+        // Paleo-latitude from WORLD Y drives climate biomes & polar ice sheets!
+        float absPaleoLat = abs(normalize(vWorldPos).y);
+        float hArg = absPaleoLat / 0.28;
+        float aArg = (absPaleoLat - 0.36) / 0.20;
+        float humidBelt = exp(-(hArg * hArg)) * smoothstep(10.0, 22.0, uGlobalTemp);
+        float aridBelt = exp(-(aArg * aArg));
+        float iceLine = clamp(0.75 + (uGlobalTemp - 14.0) * 0.032, 0.58, 1.08);
+        float iceMask = smoothstep(iceLine - 0.11, iceLine + 0.06, absPaleoLat + elev * 0.15) * exposedLand;
+
+        // Curated Dieter-Rams paleogeography palette
+        vec3 sage      = vec3(0.32, 0.41, 0.31);
+        vec3 redSand   = vec3(0.74, 0.49, 0.35);
+        vec3 travLow   = vec3(0.68, 0.62, 0.53);
+        vec3 travMid   = vec3(0.79, 0.73, 0.63);
+        vec3 alabaster = vec3(0.94, 0.91, 0.85);
+        vec3 iceCol    = vec3(0.92, 0.94, 0.96);
+
+        vec3 landCol = mix(travLow, travMid, smoothstep(0.04, 0.32, elev));
+        landCol = mix(landCol, redSand, aridBelt * 0.62 * (1.0 - smoothstep(0.36, 0.72, elev)));
+        landCol = mix(landCol, sage, humidBelt * 0.66 * (1.0 - smoothstep(0.42, 0.78, elev)));
+        landCol = mix(landCol, alabaster, smoothstep(0.34, 0.76, elev));
+        landCol = mix(landCol, iceCol, iceMask);
+
+        // Delicate engraved topographic contour isolines
+        float iso = smoothstep(0.925, 0.992, abs(sin(elev * 38.0)));
+        landCol = mix(landCol, vec3(0.28, 0.22, 0.17), iso * 0.20 * (1.0 - iceMask));
+
+        // Shallow turquoise continental shelf & flooded Cretaceous epicontinental seas
+        vec3 shelfDeep = vec3(0.11, 0.30, 0.37);
+        vec3 shelfThin = vec3(0.18, 0.45, 0.50);
+        vec3 seaCol = mix(shelfDeep, shelfThin, clamp(coast * 0.95 + (1.0 - smoothstep(0.0, uSeaLevel + 0.05, elev)) * 0.35, 0.0, 1.0));
+
+        vec3 albedo = mix(seaCol, landCol, exposedLand);
+        // Delicate pale shoreline rim highlighting every continent & island cleanly
+        float shore = smoothstep(0.18, 0.46, exposedLand) * (1.0 - smoothstep(0.46, 0.80, exposedLand));
+        albedo = mix(albedo, vec3(0.92, 0.87, 0.78), shore * 0.40);
+
+        float diff = max(dot(N, L), 0.0);
+        vec3 H = normalize(L + V);
+        float spec = pow(max(dot(N, H), 0.0), 44.0) * (1.0 - exposedLand) * 0.26;
+        float fresnel = pow(1.0 - max(dot(Nbase, V), 0.0), 3.2);
+        vec3 col = albedo * (0.40 + 0.88 * diff * relShadow) * ao + vec3(0.92, 0.90, 0.85) * spec;
+        col += vec3(0.76, 0.66, 0.55) * fresnel * 0.18;
+
+        gl_FragColor = vec4(col, alpha);
+      }
+    `;
+
+    function bakePlateIdTexture(cpuRes) {
+      const c = document.createElement('canvas');
+      c.width = PID_W; c.height = PID_H;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, PID_W, PID_H);
+
+      // Draw ownership polygons in painter's order (1..15 in R channel)
+      const ordered = PLATES_DEF.map((p, idx) => ({ p, idx })).sort((a, b) => a.p.ownOrder - b.p.ownOrder);
+      for (const { p, idx } of ordered) {
+        ctx.fillStyle = `rgb(${idx + 1},0,0)`;
+        for (const ring of p.polygons) {
+          ctx.beginPath();
+          for (let i = 0; i < ring.length; i++) {
+            const x = ((ring[i][0] + 180) / 360) * PID_W;
+            const y = ((90 - ring[i][1]) / 180) * PID_H;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      const img = ctx.getImageData(0, 0, PID_W, PID_H);
+      const px = img.data;
+      const grid = new Uint8Array(PID_W * PID_H);
+      const anchors = PLATES_DEF.map(p => latLonToVec3(p.anchor[0], p.anchor[1], 1).normalize());
+
+      for (let i = 0; i < PID_W * PID_H; i++) {
+        grid[i] = px[i * 4];
+      }
+
+      // Pass A: 100% land capture — any unassigned land pixel snaps to nearest plate anchor
+      for (let y = 0; y < PID_H; y++) {
+        const lat = 90 - ((y + 0.5) / PID_H) * 180;
+        for (let x = 0; x < PID_W; x++) {
+          const i = y * PID_W + x;
+          if (grid[i] !== 0) continue;
+          const lon = ((x + 0.5) / PID_W) * 360 - 180;
+          if (cpuRes.sampleLand(lat, lon)) {
+            const v = latLonToVec3(lat, lon, 1).normalize();
+            let best = 1, bestDot = -2;
+            for (let k = 0; k < anchors.length; k++) {
+              const d = v.dot(anchors[k]);
+              if (d > bestDot) { bestDot = d; best = k + 1; }
+            }
+            grid[i] = best;
+          }
+        }
+      }
+
+      // Pass B: Dilation of 5px into ocean around land/plates for smooth continental shelf aprons
+      // First clear far-ocean polygon pixels so dilation wraps real landmasses cleanly
+      const landOnly = new Uint8Array(PID_W * PID_H);
+      for (let y = 0; y < PID_H; y++) {
+        const lat = 90 - ((y + 0.5) / PID_H) * 180;
+        for (let x = 0; x < PID_W; x++) {
+          const i = y * PID_W + x;
+          const lon = ((x + 0.5) / PID_W) * 360 - 180;
+          if (cpuRes.sampleLand(lat, lon)) landOnly[i] = grid[i] || 1;
+        }
+      }
+      let cur = landOnly;
+      for (let pass = 0; pass < 6; pass++) {
+        const nxt = new Uint8Array(cur);
+        for (let y = 0; y < PID_H; y++) {
+          const yU = Math.max(0, y - 1), yD = Math.min(PID_H - 1, y + 1);
+          for (let x = 0; x < PID_W; x++) {
+            const i = y * PID_W + x;
+            if (cur[i] !== 0) continue;
+            const xL = (x - 1 + PID_W) % PID_W, xR = (x + 1) % PID_W;
+            const n = cur[y * PID_W + xL] || cur[y * PID_W + xR] || cur[yU * PID_W + x] || cur[yD * PID_W + x];
+            if (n) nxt[i] = n;
+          }
+        }
+        cur = nxt;
+      }
+      plateIdGrid = cur;
+
+      const rgba = new Uint8Array(PID_W * PID_H * 4);
+      for (let i = 0; i < PID_W * PID_H; i++) {
+        rgba[i * 4] = cur[i];
+        rgba[i * 4 + 3] = 255;
+      }
+      const tex = new THREE.DataTexture(rgba, PID_W, PID_H, THREE.RGBAFormat);
+      tex.minFilter = THREE.NearestFilter;
+      tex.magFilter = THREE.NearestFilter;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.flipY = true; // CRITICAL: align DataTexture north-up with TextureLoader!
+      tex.generateMipmaps = false;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function buildPlatePatchGeometry(plateIdx, grid, compact) {
+      const targetId = plateIdx + 1;
+      const cols = compact ? 160 : 240;
+      const rows = compact ? 80 : 120;
+      const rBase = 1.0006 + plateIdx * 0.00032; // slight stagger eliminates Z-fighting at sutures
+
+      const cellHasPlate = (c, r) => {
+        const cx = Math.min(PID_W - 1, Math.floor(((c + 0.5) / cols) * PID_W));
+        const ry = Math.min(PID_H - 1, Math.floor(((rows - 0.5 - r) / rows) * PID_H));
+        // Sample 2x2 neighborhood inside cell so thin islands & sutures never drop
+        for (let dy = -1; dy <= 1; dy++) {
+          const yy = Math.max(0, Math.min(PID_H - 1, ry + dy * 2));
+          for (let dx = -1; dx <= 1; dx++) {
+            const xx = (cx + dx * 2 + PID_W) % PID_W;
+            if (grid[yy * PID_W + xx] === targetId) return true;
+          }
+        }
+        return false;
+      };
+
+      const pos = [], uvs = [];
+      for (let r = 0; r < rows; r++) {
+        const v0 = r / rows, v1 = (r + 1) / rows;
+        const lat0 = -90 + v0 * 180, lat1 = -90 + v1 * 180;
+        for (let c = 0; c < cols; c++) {
+          if (!cellHasPlate(c, r)) continue;
+          const u0 = c / cols, u1 = (c + 1) / cols;
+          const lon0 = -180 + u0 * 360, lon1 = -180 + u1 * 360;
+          const p00 = latLonToVec3(lat0, lon0, rBase);
+          const p10 = latLonToVec3(lat0, lon1, rBase);
+          const p01 = latLonToVec3(lat1, lon0, rBase);
+          const p11 = latLonToVec3(lat1, lon1, rBase);
+          // Outward CCW winding
+          pos.push(
+            p00.x, p00.y, p00.z, p10.x, p10.y, p10.z, p11.x, p11.y, p11.z,
+            p00.x, p00.y, p00.z, p11.x, p11.y, p11.z, p01.x, p01.y, p01.z
+          );
+          uvs.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // === SCENE SETUP ===
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 80);
+    camera.position.set(0.35, 1.4, 2.55);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer.setClearColor(0x0B131A, 1);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    container.appendChild(renderer.domElement);
+    renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.06;
+    controls.enablePan = false; controls.minDistance = 1.48; controls.maxDistance = 4.4;
+    controls.autoRotateSpeed = 0.45;
+    controls.addEventListener('change', () => {
+      if (!window.SpheriumState) return;
+      const ll = vec3ToLatLon(camera.position);
+      const z = THREE.MathUtils.clamp(6.8 - camera.position.length() * 1.15, 1.2, 6.0);
+      window.SpheriumState.saveView({ lat: ll.lat, lon: ll.lon, zoom: z, planet: 'earth' });
+    });
+
+    scene.add(new THREE.HemisphereLight(0xE8DEC8, 0x162838, 0.85));
+    const keyLight = new THREE.DirectionalLight(0xFFF3E2, 1.25); keyLight.position.set(4, 3, 4); scene.add(keyLight);
+
+    const globeRoot = new THREE.Group(); scene.add(globeRoot);
+
+    // Abyssal Bathymetric Ocean Sphere (fracture grain, subtle contours & 15° graticule)
+    const oceanMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(1.0, isCompact ? 96 : 144, isCompact ? 48 : 72),
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uSunDir: plateSharedUniforms.uSunDir,
+          uTime: plateSharedUniforms.uTime
+        },
+        vertexShader: /* glsl */ `
+          varying vec2 vUv; varying vec3 vNormalWorld; varying vec3 vPosWorld; varying vec3 vPosLocal;
+          void main() {
+            vUv = uv; vPosLocal = position;
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vPosWorld = wp.xyz; vNormalWorld = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          precision highp float;
+          uniform vec3 uSunDir; uniform float uTime;
+          varying vec2 vUv; varying vec3 vNormalWorld; varying vec3 vPosWorld; varying vec3 vPosLocal;
+          ${SPHERIUM_GLSL.NOISE_CHUNK}
+          ${SPHERIUM_GLSL.EARTH_SAMPLE_CHUNK}
+          ${SPHERIUM_GLSL.RELIEF_LIGHTING_CHUNK}
+          void main() {
+            vec3 N = normalize(vNormalWorld);
+            vec3 V = normalize(cameraPosition - vPosWorld);
+            vec3 L = normalize(uSunDir);
+            vec3 sp = normalize(vPosLocal);
+            float bathy = sphRidgedFbm(sp * 5.8 + vec3(0.4, 1.1, 0.2));
+            float fine = sphRidgedFbm(sp * 16.0 + vec3(2.1, 0.3, 1.7));
+            vec3 abyss = vec3(0.028, 0.071, 0.102); // #07121A
+            vec3 ridge = vec3(0.059, 0.133, 0.188); // #0F2230
+            vec3 col = mix(abyss, ridge, bathy * 0.62 + fine * 0.18);
+            float bIso = smoothstep(0.92, 0.99, abs(sin(bathy * 18.0)));
+            col = mix(col, vec3(0.14, 0.26, 0.34), bIso * 0.18);
+
+            float lat = (vUv.y - 0.5) * 180.0;
+            float lon = (vUv.x - 0.5) * 360.0;
+            col = mix(col, vec3(0.84, 0.80, 0.72), sphGraticule(lat, lon) * 0.75);
+
+            float diff = max(dot(N, L), 0.0);
+            vec3 H = normalize(L + V);
+            float spec = pow(max(dot(N, H), 0.0), 54.0) * 0.22;
+            col = col * (0.50 + 0.72 * diff) + vec3(0.88, 0.86, 0.82) * spec;
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      })
+    );
+    oceanMesh.renderOrder = 0;
+    globeRoot.add(oceanMesh);
+
+    const atmoMesh = createAtmosphereMesh(1.0, { scale: 1.05, dayColor: 0xC9987B, nightColor: 0x263240, intensity: 0.44 });
+    globeRoot.add(atmoMesh);
+    const starfield = createStarfield({ count: isCompact ? 1400 : 2400, radiusMin: 20, radiusMax: 52, brightness: 0.34 });
+    scene.add(starfield);
+
+    // Load unified 2K Earth textures -> bake 15 full-Earth sculpted tectonic plate patches
+    let cpuSampler = null;
+    let texFadeActive = false;
+    const plateGroups = new Map();
+    const plateMeshes = [];
+
+    loadEarthRasters('../rail/assets/').then((res) => {
+      cpuSampler = res;
+      const plateIdTex = bakePlateIdTexture(res);
+      plateSharedUniforms.uTopoTex.value = res.topoTex;
+      plateSharedUniforms.uWaterTex.value = res.waterTex;
+      plateSharedUniforms.uPlateIdTex.value = plateIdTex;
+      plateSharedUniforms.uTexReady.value = 1.0;
+      texFadeActive = true;
+
+      PLATES_DEF.forEach((p, idx) => {
+        const grp = new THREE.Group();
+        grp.userData.plateId = p.id;
+        grp.quaternion.copy(getPlateQuatAtTime(p, state.time));
+        const geo = buildPlatePatchGeometry(idx, plateIdGrid, isCompact);
+        const mat = new THREE.ShaderMaterial({
+          vertexShader: PLATE_VERT,
+          fragmentShader: PLATE_FRAG,
+          uniforms: Object.assign({}, plateSharedUniforms, {
+            uPlateId: { value: idx + 1.0 }
+          }),
+          transparent: true,
+          depthWrite: true,
+          polygonOffset: true,
+          polygonOffsetFactor: -1
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.userData.plateId = p.id;
+        mesh.renderOrder = 1;
+        grp.add(mesh);
+        globeRoot.add(grp);
+        plateGroups.set(p.id, grp);
+        plateMeshes.push(mesh);
+      });
+      setTime(state.time);
+    }).catch(() => {});
+
+    // Graticule & Paleo-Equator
+    const equatorGroup = new THREE.Group(); globeRoot.add(equatorGroup);
+    {
+      const eqPts = []; for (let i = 0; i <= 180; i++) { const a = (i / 180) * Math.PI * 2; eqPts.push(new THREE.Vector3(Math.cos(a) * 1.018, 0, Math.sin(a) * 1.018)); }
+      equatorGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(eqPts), new THREE.LineBasicMaterial({ color: 0xE0C9A6, transparent: true, opacity: 0.56 })));
+    }
+
+    // Volumetric 3D Magma Tectonic Ribbons with animated flowing pulse
+    const boundariesGroup = new THREE.Group(); globeRoot.add(boundariesGroup);
+    const BOUNDARY_DEFS = [
+      { tMin: -180, tMax: 80, coords: [[75,-5],[64,-22],[45,-28],[25,-45],[5,-32],[-15,-14],[-40,-16],[-55,-10]] },
+      { tMin: -300, tMax: 250, coords: [[58,-155],[40,-130],[15,-105],[-10,-82],[-35,-75],[-56,-72]] },
+      { tMin: -200, tMax: 250, coords: [[54,162],[38,144],[24,126],[10,128],[-8,148],[-32,178]] },
+      { tMin: -240, tMax: 160, coords: [[36,-6],[42,12],[38,28],[34,48],[30,74],[26,94],[6,102],[-8,118]] },
+      { tMin: -140, tMax: 120, coords: [[12,46],[0,66],[-24,70],[-42,44],[-50,110]] },
+      { tMin: 50, tMax: 250, coords: [[52,-32],[35,-36],[15,-32],[-10,-24],[-35,-18]] }
+    ];
+    const boundaryObjects = BOUNDARY_DEFS.map((b, bIdx) => {
+      const curvePts = b.coords.map(([lat, lon]) => latLonToVec3(lat, lon, 1.019));
+      const baseCurve = new THREE.CatmullRomCurve3(curvePts);
+      const sampled = baseCurve.getPoints(64).map(v => v.normalize().multiplyScalar(1.019));
+      const sphereCurve = new THREE.CatmullRomCurve3(sampled);
+      const geo = new THREE.TubeGeometry(sphereCurve, 64, 0.0042, 6, false);
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: plateSharedUniforms.uTime,
+          uOpacity: { value: 0.72 },
+          uPhase: { value: bIdx * 1.13 }
+        },
+        vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: /* glsl */ `
+          precision highp float;
+          uniform float uTime; uniform float uOpacity; uniform float uPhase;
+          varying vec2 vUv;
+          void main() {
+            float flow = 0.65 + 0.35 * sin(vUv.x * 26.0 - uTime * 2.4 + uPhase);
+            float endFade = smoothstep(0.0, 0.08, vUv.x) * (1.0 - smoothstep(0.92, 1.0, vUv.x));
+            vec3 cDeep = vec3(0.784, 0.427, 0.318); // #C86D51
+            vec3 cHot  = vec3(0.957, 0.635, 0.380); // #F4A261
+            vec3 col = mix(cDeep, cHot, flow * 0.85);
+            gl_FragColor = vec4(col, uOpacity * endFade * (0.58 + 0.42 * flow));
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.renderOrder = 2;
+      boundariesGroup.add(mesh);
+      return { line: mesh, mat, tMin: b.tMin, tMax: b.tMax };
+    });
+
+    // Pin Marker & Volumetric 3D Tube Drift Trail
+    const pinGroup = new THREE.Group(); globeRoot.add(pinGroup);
+    const nGeo = new THREE.CylinderGeometry(0.0045, 0.0028, 0.105, 12); nGeo.translate(0, 0.0525, 0);
+    pinGroup.add(new THREE.Mesh(nGeo, new THREE.MeshStandardMaterial({ color: 0xC86D51, roughness: 0.35, metalness: 0.4 })));
+    const tipMesh = new THREE.Mesh(new THREE.SphereGeometry(0.017, 16, 16), new THREE.MeshStandardMaterial({ color: 0xF4A261, emissive: 0xC86D51, emissiveIntensity: 0.65 }));
+    tipMesh.position.y = 0.105; pinGroup.add(tipMesh);
+    const ringGeo = new THREE.RingGeometry(0.020, 0.029, 32); ringGeo.rotateX(-Math.PI / 2);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xE07A5F, transparent: true, opacity: 0.82, side: THREE.DoubleSide });
+    const pulseRing = new THREE.Mesh(ringGeo, ringMat); pulseRing.position.y = 0.010; pinGroup.add(pulseRing);
+
+    const trailGroup = new THREE.Group(); globeRoot.add(trailGroup);
+    const pastTrailMat = new THREE.MeshBasicMaterial({ color: 0xE07A5F, transparent: true, opacity: 0.90 });
+    const futureTrailMat = new THREE.MeshBasicMaterial({ color: 0xD8CEBD, transparent: true, opacity: 0.56 });
+    const beadPastMat = new THREE.MeshBasicMaterial({ color: 0xF4A261 });
+    const beadFutureMat = new THREE.MeshBasicMaterial({ color: 0xE8E0D2 });
+    const beadGeo = new THREE.SphereGeometry(0.0072, 10, 10);
+    let trailObjects = [];
+
+    // GPlates Live API with localStorage cache
+    const gplatesMemCache = new Map();
+    const GPLATES_TIMES = [300, 240, 170, 100, 66, 20];
+    async function fetchGPlatesPoint(lat, lon, ma, model = 'ZAHIROVIC2022') {
+      const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 6000);
+      try {
+        const res = await fetch(`https://gws.gplates.org/reconstruct/reconstruct_points/?lons=${lon.toFixed(3)}&lats=${lat.toFixed(3)}&time=${ma}&model=${model}`, { signal: ctrl.signal });
+        clearTimeout(timer); if (!res.ok) return null;
+        const data = await res.json();
+        const pt = data?.coordinates?.[0];
+        return (Array.isArray(pt) && Number.isFinite(pt[0]) && Number.isFinite(pt[1])) ? { lat: pt[1], lon: pt[0] } : null;
+      } catch { clearTimeout(timer); return null; }
+    }
+    async function resolveGPlatesTrack(pin, reqId) {
+      const key = `spherium_gplates_v1_${pin.lat.toFixed(2)}_${pin.lon.toFixed(2)}`;
+      if (gplatesMemCache.has(key)) { if (reqId !== state.pinRequestId) return; state.pin.gplatesTrack = gplatesMemCache.get(key); state.pin.source = 'GPLATES CACHED'; rebuildDriftTrail(); updatePinReadout(); return; }
+      try { const saved = localStorage.getItem(key); if (saved) { const p = JSON.parse(saved); if (p && Object.keys(p).length >= 3) { gplatesMemCache.set(key, p); if (reqId !== state.pinRequestId) return; state.pin.gplatesTrack = p; state.pin.source = 'GPLATES CACHED'; rebuildDriftTrail(); updatePinReadout(); return; } } } catch {}
+      const track = { '0': { lat: pin.lat, lon: pin.lon } }; let hits = 0;
+      const results = await Promise.all(GPLATES_TIMES.map(async ma => ({ ma, pt: (await fetchGPlatesPoint(pin.lat, pin.lon, ma, 'ZAHIROVIC2022')) || (await fetchGPlatesPoint(pin.lat, pin.lon, ma, 'MULLER2019')) })));
+      for (const { ma, pt } of results) { if (pt) { track[String(-ma)] = pt; hits++; } }
+      if (reqId !== state.pinRequestId || hits < 3) return;
+      gplatesMemCache.set(key, track); try { localStorage.setItem(key, JSON.stringify(track)); } catch {}
+      state.pin.gplatesTrack = track; state.pin.source = 'GPLATES LIVE'; rebuildDriftTrail(); updatePinReadout();
+    }
+
+    function getPinVec3AtTime(pin, t, radius = 1.022) {
+      if (t <= 0 && pin.gplatesTrack) {
+        const keys = Object.keys(pin.gplatesTrack).map(Number).sort((a, b) => a - b);
+        if (keys.length >= 2) {
+          if (t <= keys[0]) { const p = pin.gplatesTrack[String(keys[0])]; return latLonToVec3(p.lat, p.lon, radius); }
+          for (let i = 0; i < keys.length - 1; i++) {
+            const t0 = keys[i], t1 = keys[i + 1];
+            if (t >= t0 && t <= t1) {
+              const p0 = pin.gplatesTrack[String(t0)], p1 = pin.gplatesTrack[String(t1)];
+              return latLonToVec3(p0.lat, p0.lon, 1).normalize().lerp(latLonToVec3(p1.lat, p1.lon, 1).normalize(), (t - t0) / (t1 - t0)).normalize().multiplyScalar(radius);
+            }
+          }
+        }
+      }
+      const plate = PLATES_DEF.find(p => p.id === pin.plateId) || PLATES_DEF[0];
+      return latLonToVec3(pin.lat, pin.lon, radius).applyQuaternion(getPlateQuatAtTime(plate, t));
+    }
+
+    function rebuildDriftTrail() {
+      for (const obj of trailObjects) {
+        trailGroup.remove(obj);
+        if (obj.geometry && obj.geometry !== beadGeo) obj.geometry.dispose();
+      }
+      trailObjects = [];
+      if (!state.pin) return;
+      const pastPts = [], futPts = [];
+      for (let t = -300; t <= 0; t += 10) pastPts.push(getPinVec3AtTime(state.pin, t, 1.028));
+      for (let t = 0; t <= 250; t += 10) futPts.push(getPinVec3AtTime(state.pin, t, 1.028));
+      const pCurve = new THREE.CatmullRomCurve3(pastPts);
+      const fCurve = new THREE.CatmullRomCurve3(futPts);
+      const pTube = new THREE.Mesh(new THREE.TubeGeometry(pCurve, 56, 0.0036, 6, false), pastTrailMat);
+      const fTube = new THREE.Mesh(new THREE.TubeGeometry(fCurve, 44, 0.0026, 6, false), futureTrailMat);
+      pTube.renderOrder = 3; fTube.renderOrder = 3;
+      trailGroup.add(pTube, fTube);
+      trailObjects.push(pTube, fTube);
+      for (const ep of EPOCHS) {
+        if (ep.t === 0) continue;
+        const bead = new THREE.Mesh(beadGeo, ep.t < 0 ? beadPastMat : beadFutureMat);
+        bead.position.copy(getPinVec3AtTime(state.pin, ep.t, 1.031));
+        bead.renderOrder = 4;
+        trailGroup.add(bead);
+        trailObjects.push(bead);
+      }
+    }
+
+    const state = {
+      lang: window.SpheriumCore ? window.SpheriumCore.getLang() : 'de',
+      time: 0, playing: false, speed: 1, ambient: false,
+      layers: { plates: true, equator: true, trail: true },
+      pin: null, pinRequestId: 0, cameraTargetDir: null
+    };
+    controls.addEventListener('start', () => { state.cameraTargetDir = null; });
+
+    function fmtMa(t, d = 1) { return Math.abs(t) < 0.05 ? (d ? '0.0 Ma' : '0 Ma') : (t < 0 ? `${Math.abs(t).toFixed(d)} Ma` : `+${t.toFixed(d)} Ma`); }
+    function fmtLat(v) { return `${Math.abs(v).toFixed(1)}° ${v >= 0 ? 'N' : 'S'}`; }
+    function fmtLon(v) { return `${Math.abs(v).toFixed(1)}° ${v >= 0 ? 'E' : 'W'}`; }
+    function inferClimate(absLat, temp) {
+      const c = (I18N[state.lang] || I18N.de).climate; const shift = (temp - 15) * 0.65;
+      return absLat < 15 + shift * 0.4 ? c.tropical : absLat < 33 + shift * 0.6 ? c.subtropical : absLat < 56 + shift * 0.8 ? c.temperate : absLat < 72 + shift ? c.subpolar : c.polar;
+    }
+    function getEpochMetrics(t) {
+      let nearest = EPOCHS[0], minD = Infinity;
+      for (const e of EPOCHS) { const d = Math.abs(e.t - t); if (d < minD) { minD = d; nearest = e; } }
+      let co2 = nearest.co2, temp = nearest.temp, sea = nearest.sea || 0;
+      for (let i = 0; i < EPOCHS.length - 1; i++) {
+        const a = EPOCHS[i], b = EPOCHS[i + 1];
+        if (t >= a.t && t <= b.t) {
+          const f = (t - a.t) / (b.t - a.t);
+          co2 = a.co2 + (b.co2 - a.co2) * f;
+          temp = a.temp + (b.temp - a.temp) * f;
+          sea = (a.sea || 0) + ((b.sea || 0) - (a.sea || 0)) * f;
+          break;
+        }
+      }
+      return { nearest, co2, temp, sea };
+    }
+
+    function updateEpochUI() {
+      const { nearest, co2, temp, sea } = getEpochMetrics(state.time);
+      const loc = nearest[state.lang] || nearest.de;
+      document.getElementById('epoch-title').textContent = loc.name;
+      document.getElementById('epoch-ma').textContent = fmtMa(state.time, 0);
+      document.getElementById('epoch-desc').textContent = loc.desc;
+      document.getElementById('val-co2').textContent = `${Math.round(co2)} ppm`;
+      document.getElementById('bar-co2').style.width = `${THREE.MathUtils.clamp((co2 / 1500) * 100, 6, 100)}%`;
+      document.getElementById('val-temp').textContent = `${temp.toFixed(1)} °C`;
+      document.getElementById('bar-temp').style.width = `${THREE.MathUtils.clamp(((temp - 8) / 18) * 100, 6, 100)}%`;
+      document.getElementById('time-digital').textContent = fmtMa(state.time, 1);
+      const d = I18N[state.lang] || I18N.de;
+      document.getElementById('time-era').textContent = Math.abs(state.time) < 0.5 ? d.eraPresent : (state.time < 0 ? d.eraPast : d.eraFuture);
+      document.querySelectorAll('.tick-notch').forEach(el => el.classList.toggle('active', Math.abs(Number(el.dataset.t) - state.time) < 12));
+      plateSharedUniforms.uGlobalTemp.value = temp;
+      plateSharedUniforms.uSeaLevel.value = sea;
+      plateSharedUniforms.uTimeMa.value = state.time;
+    }
+
+    function updatePinReadout() {
+      if (!state.pin) return;
+      const { temp } = getEpochMetrics(state.time);
+      const pos = getPinVec3AtTime(state.pin, state.time, 1.022);
+      const { lat, lon } = vec3ToLatLon(pos);
+      pinGroup.position.copy(pos);
+      pinGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pos.clone().normalize());
+      const preset = PRESETS.find(p => p.id === state.pin.presetId);
+      document.getElementById('pin-name').textContent = preset ? preset[state.lang] : (I18N[state.lang] || I18N.de).customPin;
+      document.getElementById('pin-modern').textContent = `${fmtLat(state.pin.lat)}, ${fmtLon(state.pin.lon)}`;
+      document.getElementById('pin-paleo-lat').textContent = fmtLat(lat);
+      document.getElementById('pin-paleo-lon').textContent = fmtLon(lon);
+      document.getElementById('pin-climate').textContent = inferClimate(Math.abs(lat), temp);
+      const plate = PLATES_DEF.find(p => p.id === state.pin.plateId);
+      document.getElementById('pin-plate').textContent = plate ? plate.name : 'Crust';
+      const sb = document.getElementById('source-badge');
+      sb.textContent = state.pin.source; sb.classList.toggle('live', state.pin.source.startsWith('GPLATES'));
+    }
+
+    function selectPin({ presetId = null, lat, lon, plateId, focus = true }) {
+      state.pinRequestId++;
+      state.pin = { presetId, lat, lon, plateId, source: 'LOCAL MODEL', gplatesTrack: null };
+      document.querySelectorAll('.preset-pill').forEach(b => b.classList.toggle('active', b.dataset.id === presetId));
+      rebuildDriftTrail(); updatePinReadout();
+      if (focus) state.cameraTargetDir = getPinVec3AtTime(state.pin, state.time, 1.0).normalize();
+      resolveGPlatesTrack(state.pin, state.pinRequestId);
+    }
+
+    function nearestPlateId(lat, lon) {
+      const pt = latLonToVec3(lat, lon, 1);
+      let bestId = PLATES_DEF[0].id, bestD = Infinity;
+      for (const p of PLATES_DEF) {
+        const d = latLonToVec3(p.anchor[0], p.anchor[1], 1).applyQuaternion(getPlateQuatAtTime(p, state.time)).distanceTo(pt);
+        if (d < bestD) { bestD = d; bestId = p.id; }
+      }
+      return bestId;
+    }
+
+    function setTime(t) {
+      state.time = THREE.MathUtils.clamp(t, -300, 250);
+      document.getElementById('time-slider').value = state.time;
+      for (const p of PLATES_DEF) { const g = plateGroups.get(p.id); if (g) g.quaternion.copy(getPlateQuatAtTime(p, state.time)); }
+      updateEpochUI(); updatePinReadout();
+    }
+
+    function buildPresets() {
+      const wrap = document.getElementById('preset-row'); wrap.innerHTML = '';
+      PRESETS.forEach(p => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'preset-pill'; b.dataset.id = p.id; b.textContent = p[state.lang] || p.de;
+        if (state.pin?.presetId === p.id) b.classList.add('active');
+        b.addEventListener('click', () => selectPin({ presetId: p.id, lat: p.lat, lon: p.lon, plateId: p.plateId, focus: true }));
+        wrap.appendChild(b);
+      });
+    }
+
+    function buildTicks() {
+      const wrap = document.getElementById('scale-ticks'); wrap.innerHTML = '';
+      EPOCHS.forEach(e => {
+        const n = document.createElement('div'); n.className = 'tick-notch' + (e.t === 0 ? ' present' : '');
+        n.style.left = `${((e.t + 300) / 550) * 100}%`; n.dataset.t = e.t;
+        n.innerHTML = `<span class="tick-label">${e.label}</span><span class="tick-mark"></span>`;
+        n.addEventListener('click', () => setTime(e.t)); wrap.appendChild(n);
+      });
+    }
+
+    function applyLang() {
+      const d = I18N[state.lang] || I18N.de;
+      document.documentElement.lang = state.lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+      document.getElementById('play-label').textContent = state.playing ? d.pause : d.play;
+      buildPresets(); updateEpochUI(); updatePinReadout();
+    }
+
+    // Export current paleogeographic epoch terrain around pinned location to Relief Studio
+    function sendEpochToRelief() {
+      if (!window.SpheriumBridge || !state.pin) return;
+      const pos = getPinVec3AtTime(state.pin, state.time, 1.0);
+      const { lat, lon } = vec3ToLatLon(pos);
+      const preset = PRESETS.find(p => p.id === state.pin.presetId);
+      const pinName = preset ? preset[state.lang] : (I18N[state.lang] || I18N.de).customPin;
+      const { sea } = getEpochMetrics(state.time);
+      const GW = 64, GH = 64;
+      const invQuats = PLATES_DEF.map(p => getPlateQuatAtTime(p, state.time).invert());
+      const gridData = new Array(GW * GH);
+      for (let r = 0; r < GH; r++) {
+        const ny = (r / (GH - 1)) * 2 - 1;
+        for (let c = 0; c < GW; c++) {
+          const nx = (c / (GW - 1)) * 2 - 1;
+          const sLat = THREE.MathUtils.clamp(lat - ny * 11, -85, 85);
+          const sLon = lon + nx * 14;
+          let elev = 0.0;
+          if (plateIdGrid && cpuSampler) {
+            const wVec = latLonToVec3(sLat, sLon, 1.0).normalize();
+            for (let idx = 0; idx < PLATES_DEF.length; idx++) {
+              const lVec = wVec.clone().applyQuaternion(invQuats[idx]);
+              const ll = vec3ToLatLon(lVec);
+              const px = Math.min(PID_W - 1, Math.floor((((ll.lon + 180) % 360) + 360) % 360 / 360 * PID_W));
+              const py = Math.min(PID_H - 1, Math.floor(THREE.MathUtils.clamp((90 - ll.lat) / 180, 0, 0.9999) * PID_H));
+              if (plateIdGrid[py * PID_W + px] === idx + 1 && cpuSampler.sampleLand(ll.lat, ll.lon)) {
+                const raw = Math.max(0, cpuSampler.sampleTopo(ll.lat, ll.lon) - sea);
+                elev = Math.max(elev, raw);
+              }
+            }
+          } else {
+            const ridge = (Math.sin(nx * 5.2 + state.time * 0.02) * Math.cos(ny * 4.4 - state.time * 0.015) * 0.5 + 0.5);
+            elev = ridge * 0.45 * Math.exp(-(nx * nx + ny * ny) * 1.1);
+          }
+          gridData[r * GW + c] = Math.max(0, Math.min(1, elev));
+        }
+      }
+      window.SpheriumBridge.sendToRelief({
+        origin: 'deeptime',
+        moduleTitle: 'Deep Time',
+        accentColor: '#C86D51',
+        regionName: `${pinName} (${fmtMa(state.time, 0)})`,
+        lat, lon, zoom: 4.5, spanKm: 1600, planet: 'earth',
+        reliefMode: 'data',
+        gridWidth: GW, gridHeight: GH, gridData,
+        meta: { ma: state.time, plate: state.pin.plateId }
+      });
+    }
+
+    document.getElementById('relief-send-btn').addEventListener('click', sendEpochToRelief);
+    document.getElementById('time-slider').addEventListener('input', (e) => setTime(parseFloat(e.target.value)));
+    function togglePlay() {
+      state.playing = !state.playing;
+      document.getElementById('btn-play').classList.toggle('playing', state.playing);
+      document.getElementById('icon-play').style.display = state.playing ? 'none' : 'block';
+      document.getElementById('icon-pause').style.display = state.playing ? 'block' : 'none';
+      document.getElementById('play-label').textContent = state.playing ? (I18N[state.lang] || I18N.de).pause : (I18N[state.lang] || I18N.de).play;
+    }
+    document.getElementById('btn-play').addEventListener('click', togglePlay);
+    document.getElementById('btn-speed').addEventListener('click', (e) => { state.speed = state.speed === 1 ? 2 : 1; e.currentTarget.textContent = `${state.speed}×`; });
+    const modal = document.getElementById('info-modal');
+    document.getElementById('btn-info').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('modal-close').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+    document.getElementById('layer-plates').addEventListener('click', (e) => { state.layers.plates = !state.layers.plates; boundariesGroup.visible = state.layers.plates; e.currentTarget.classList.toggle('active', state.layers.plates); });
+    document.getElementById('layer-equator').addEventListener('click', (e) => { state.layers.equator = !state.layers.equator; equatorGroup.visible = state.layers.equator; e.currentTarget.classList.toggle('active', state.layers.equator); });
+    document.getElementById('layer-trail').addEventListener('click', (e) => { state.layers.trail = !state.layers.trail; trailGroup.visible = state.layers.trail; e.currentTarget.classList.toggle('active', state.layers.trail); });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+      else if (e.key === 'Escape') modal.classList.remove('open');
+    });
+
+    // Click-to-Pin raycast
+    const raycaster = new THREE.Raycaster(); let down = { x: 0, y: 0 };
+    renderer.domElement.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+      const r = renderer.domElement.getBoundingClientRect();
+      raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+      const pHits = raycaster.intersectObjects(plateMeshes, false);
+      let hitPt = null, plateId = null;
+      if (pHits.length) { hitPt = pHits[0].point.clone(); plateId = pHits[0].object.userData.plateId; }
+      else {
+        const oHits = raycaster.intersectObject(oceanMesh, false);
+        if (oHits.length) { hitPt = oHits[0].point.clone(); const ll = vec3ToLatLon(hitPt); plateId = nearestPlateId(ll.lat, ll.lon); }
+      }
+      if (hitPt && plateId) {
+        const plate = PLATES_DEF.find(p => p.id === plateId);
+        const ll = vec3ToLatLon(hitPt.normalize().applyQuaternion(getPlateQuatAtTime(plate, state.time).invert()));
+        selectPin({ presetId: null, lat: ll.lat, lon: ll.lon, plateId, focus: false });
+      }
+    });
+
+    window.addEventListener('spherium:langchange', (e) => { if (e.detail?.lang) { state.lang = e.detail.lang; applyLang(); } });
+    window.addEventListener('spherium:ambient', (e) => { state.ambient = Boolean(e.detail?.ambient); controls.autoRotate = state.ambient; });
+    window.addEventListener('spherium:flyto', (e) => { if (e.detail && Number.isFinite(e.detail.lat)) selectPin({ presetId: null, lat: e.detail.lat, lon: e.detail.lon, plateId: nearestPlateId(e.detail.lat, e.detail.lon), focus: true }); });
+    window.addEventListener('resize', () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      if (starfield?.userData?.uniforms) starfield.userData.uniforms.uPixelRatio.value = dpr;
+    });
+
+    buildTicks(); applyLang(); setTime(0);
+    const initAnchor = window.SpheriumCore ? window.SpheriumCore.getAnchor() : null;
+    if (initAnchor) selectPin({ presetId: null, lat: initAnchor.lat, lon: initAnchor.lon, plateId: nearestPlateId(initAnchor.lat, initAnchor.lon), focus: true });
+    else { const d = PRESETS[0]; selectPin({ presetId: d.id, lat: d.lat, lon: d.lon, plateId: d.plateId, focus: true }); }
+
+    let last = performance.now(), signaled = false;
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - last) / 1000, 0.05); last = now;
+      plateSharedUniforms.uTime.value = now * 0.001;
+      if (texFadeActive && plateSharedUniforms.uTexFade.value < 1.0) {
+        plateSharedUniforms.uTexFade.value = Math.min(1.0, plateSharedUniforms.uTexFade.value + dt / 0.35);
+      }
+      if (state.playing) { let nt = state.time + dt * 22 * state.speed; if (nt > 250) nt = -300; setTime(nt); }
+
+      if (state.cameraTargetDir) {
+        const d = camera.position.length();
+        const cur = camera.position.clone().normalize().lerp(state.cameraTargetDir, Math.min(dt * 4.5, 1)).normalize();
+        camera.position.copy(cur.multiplyScalar(d));
+        if (cur.distanceTo(state.cameraTargetDir) < 0.01) state.cameraTargetDir = null;
+      }
+
+      // Dynamic raking studio sun across camera upper-left
+      const cDir = camera.position.clone().normalize();
+      const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), cDir).normalize();
+      plateSharedUniforms.uSunDir.value.copy(cDir).multiplyScalar(0.60).addScaledVector(right, -0.58).addScaledVector(new THREE.Vector3(0, 1, 0), 0.52).normalize();
+      atmoMesh.userData.uniforms.uSunDir.value.copy(plateSharedUniforms.uSunDir.value);
+
+      // Animated magma tubes along tectonic plate boundaries
+      for (const b of boundaryObjects) {
+        let vis = 0;
+        if (state.time >= b.tMin && state.time <= b.tMax) {
+          vis = Math.min(THREE.MathUtils.clamp((state.time - b.tMin) / 40, 0, 1), THREE.MathUtils.clamp((b.tMax - state.time) / 40, 0, 1)) * 0.86;
+        }
+        b.mat.uniforms.uOpacity.value = vis;
+        b.line.visible = vis > 0.02;
+      }
+
+      const pulse = 1 + Math.sin(now * 0.004) * 0.26;
+      pulseRing.scale.set(pulse, pulse, pulse);
+      ringMat.opacity = 0.55 + Math.sin(now * 0.004) * 0.24;
+
+      controls.update();
+      renderer.render(scene, camera);
+      if (!signaled && window.SpheriumCore) { signaled = true; requestAnimationFrame(() => window.SpheriumCore.signalReady({ module: 'deeptime' })); }
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

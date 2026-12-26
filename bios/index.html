@@ -1033,6 +1033,40 @@ html, body {
   .top-deck { top: 132px !important; max-width: calc(100vw - 20px) !important; }
   .control-panel { display: none !important; }
   .telemetry-card { display: none !important; }
+  body.bios-mobile-panel .control-panel {
+    display: flex !important;
+    position: fixed !important;
+    left: 10px !important;
+    right: 10px !important;
+    top: auto !important;
+    bottom: 102px !important;
+    width: auto !important;
+    max-height: 48vh !important;
+    z-index: 9300 !important;
+  }
+  .bios-mobile-toggle {
+    display: inline-flex !important;
+  }
+}
+.bios-mobile-toggle {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: 58px;
+  transform: translateX(-50%);
+  z-index: 9350;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: rgba(14, 24, 28, 0.88);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #EAE4D7;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  align-items: center;
+  backdrop-filter: blur(12px);
 }
   </style>
 </head>
@@ -1228,11 +1262,12 @@ html, body {
     </section>
 
     <!-- Standalone Fallback Back Pill (hidden when spherium-nav.js loads) -->
-    <a class="fallback-nav glass" id="fallback-nav" href="./index.html" aria-label="Zurück">
+    <a class="fallback-nav glass" id="fallback-nav" href="../index.html" aria-label="Zurück">
       <span>←</span>
       <span data-i18n="backLabel">ZURÜCK</span>
     </a>
   </div>
+  <button type="button" class="bios-mobile-toggle" id="biosMobileToggle">Filter &amp; Ebene</button>
 
   <!-- Geo-Relief Studio Handoff Toast -->
   <div class="toast-box glass" id="handoff-toast" role="status" aria-live="polite">
@@ -2312,6 +2347,7 @@ const uniforms = {
   uHdWaterTex:    { value: dummyTex },
   uHdBlend:       { value: 0.0 },
   uHdTexSize:     { value: new THREE.Vector2(2048, 1024) },
+  uHdWaterTexSize:{ value: new THREE.Vector2(1600, 800) },
   uTexSize:       { value: new THREE.Vector2(GRID_W, GRID_H) },
   uTexelSize:     { value: new THREE.Vector2(1 / GRID_W, 1 / GRID_H) },
   uOverlay:       { value: 0.58 },
@@ -2326,8 +2362,9 @@ const uniforms = {
   uTime:          { value: 0.0 }
 };
 
-// Museum-grade ultra-high-resolution dual-shell sphere geometry (640 × 320 = ~205k vertices per shell)
-const globeGeo = new THREE.SphereGeometry(1.0, 640, 320);
+// Device-scaled dual-shell sphere geometry (protects mobile WebGL memory)
+const isCompactBios = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768;
+const globeGeo = new THREE.SphereGeometry(1.0, isCompactBios ? 224 : 448, isCompactBios ? 112 : 224);
 
 const GLSL_NOISE_LIB = /* glsl */ `
   // Exact 4-Tap Hardware Cubic B-Spline Sampling (all weights strictly positive -> zero ringing or pixel blocks!)
@@ -2407,6 +2444,7 @@ const clayVertexShader = /* glsl */ `
   uniform sampler2D uHdWaterTex;
   uniform float uHdBlend;
   uniform vec2 uHdTexSize;
+  uniform vec2 uHdWaterTexSize;
   uniform vec2 uTexSize;
   uniform float uClayScale;
 
@@ -2427,7 +2465,7 @@ const clayVertexShader = /* glsl */ `
     bathy = d.g;
 
     if (uHdBlend > 0.001) {
-      float w = texBicubic(uHdWaterTex, uv, uHdTexSize).r;
+      float w = texBicubic(uHdWaterTex, uv, uHdWaterTexSize).r;
       float hLand = smoothstep(0.32, 0.68, 1.0 - w);
       float topo = texBicubic(uHdTopoTex, uv, uHdTexSize).r;
       float hElev = pow(clamp((topo - 0.04) / 0.90, 0.0, 1.0), 1.38) * hLand;
@@ -2468,6 +2506,7 @@ const clayFragmentShader = /* glsl */ `
   uniform sampler2D uHdWaterTex;
   uniform float uHdBlend;
   uniform vec2 uHdTexSize;
+  uniform vec2 uHdWaterTexSize;
   uniform vec2 uTexSize;
   uniform vec2 uTexelSize;
   uniform float uClayScale;
@@ -2489,7 +2528,7 @@ const clayFragmentShader = /* glsl */ `
     float l = smoothstep(0.28, 0.68, g.g);
 
     if (uHdBlend > 0.001) {
-      float w = texBicubic(uHdWaterTex, uv, uHdTexSize).r;
+      float w = texBicubic(uHdWaterTex, uv, uHdWaterTexSize).r;
       float hLand = smoothstep(0.32, 0.68, 1.0 - w);
       float topo = texBicubic(uHdTopoTex, uv, uHdTexSize).r;
       float hElev = pow(clamp((topo - 0.04) / 0.90, 0.0, 1.0), 1.35) * hLand;
@@ -2510,7 +2549,7 @@ const clayFragmentShader = /* glsl */ `
     float rawLandSignal = geo.g;
 
     if (uHdBlend > 0.001) {
-      float w = texBicubic(uHdWaterTex, vUv, uHdTexSize).r;
+      float w = texBicubic(uHdWaterTex, vUv, uHdWaterTexSize).r;
       float hLand = smoothstep(0.32, 0.68, 1.0 - w);
       float topo = texBicubic(uHdTopoTex, vUv, uHdTexSize).r;
       float hElev = pow(clamp((topo - 0.04) / 0.90, 0.0, 1.0), 1.35) * hLand;
@@ -2625,6 +2664,7 @@ const bioVertexShader = /* glsl */ `
   uniform sampler2D uHdWaterTex;
   uniform float uHdBlend;
   uniform vec2 uHdTexSize;
+  uniform vec2 uHdWaterTexSize;
   uniform vec2 uTexSize;
   uniform float uOverlay;
   uniform float uClayScale;
@@ -2655,7 +2695,7 @@ const bioVertexShader = /* glsl */ `
     float land = smoothstep(0.28, 0.68, geo.g);
 
     if (uHdBlend > 0.001) {
-      float w = texBicubic(uHdWaterTex, uv, uHdTexSize).r;
+      float w = texBicubic(uHdWaterTex, uv, uHdWaterTexSize).r;
       float hLand = smoothstep(0.32, 0.68, 1.0 - w);
       float topo = texBicubic(uHdTopoTex, uv, uHdTexSize).r;
       float hElev = pow(clamp((topo - 0.04) / 0.90, 0.0, 1.0), 1.38) * hLand;
@@ -2707,6 +2747,7 @@ const bioFragmentShader = /* glsl */ `
   uniform sampler2D uHdWaterTex;
   uniform float uHdBlend;
   uniform vec2 uHdTexSize;
+  uniform vec2 uHdWaterTexSize;
   uniform vec2 uTexSize;
   uniform vec2 uTexelSize;
   uniform float uOverlay;
@@ -2748,7 +2789,7 @@ const bioFragmentShader = /* glsl */ `
     float land = smoothstep(0.24, 0.68, geo.g);
 
     if (uHdBlend > 0.001) {
-      float w = texBicubic(uHdWaterTex, vUv, uHdTexSize).r;
+      float w = texBicubic(uHdWaterTex, vUv, uHdWaterTexSize).r;
       float hLand = smoothstep(0.32, 0.68, 1.0 - w);
       float topo = texBicubic(uHdTopoTex, vUv, uHdTexSize).r;
       float hElev = pow(clamp((topo - 0.04) / 0.90, 0.0, 1.0), 1.38) * hLand;
@@ -3049,7 +3090,7 @@ const I18N = {
     gbifLive: 'GBIF Live (1°):',
     gbifLoading: 'GBIF Abfrage…',
     toastTitle: 'Übergabe an Geo-Relief Studio gespeichert',
-    toastBodyMissing: 'Das Übergabe-Paket (Koordinaten, Ausschnitt & Bio-Gewichtung) wurde in localStorage hinterlegt. geo-relief-studio.html ist in diesem Ordner noch nicht verknüpft.',
+    toastBodyMissing: 'Das Übergabe-Paket (Koordinaten, Ausschnitt & Bio-Gewichtung) wurde in localStorage hinterlegt. Bitte öffne das Relief Studio (/relief/).',
     toastCopy: 'Daten & Link kopieren',
     toastCopied: 'Kopiert ✓',
     toastOpen: 'Trotzdem öffnen ↗'
@@ -3096,7 +3137,7 @@ const I18N = {
     gbifLive: 'GBIF Live (1°):',
     gbifLoading: 'Querying GBIF…',
     toastTitle: 'Geo-Relief Studio Handoff Saved',
-    toastBodyMissing: 'The handoff payload (coordinates, span & biodiversity weight) has been stored in localStorage. geo-relief-studio.html is not linked in this directory yet.',
+    toastBodyMissing: 'The handoff payload (coordinates, span & biodiversity weight) has been stored in localStorage. Please open Relief Studio (/relief/).',
     toastCopy: 'Copy Data & Link',
     toastCopied: 'Copied ✓',
     toastOpen: 'Open Anyway ↗'
@@ -3183,6 +3224,7 @@ function formatCoords(lat, lon) {
 function applyLanguage(lang) {
   state.lang = lang === 'en' ? 'en' : 'de';
   localStorage.setItem('spherium-lang', state.lang);
+  localStorage.setItem('spherium_lang', state.lang);
   document.documentElement.lang = state.lang;
 
   const dict = I18N[state.lang];
@@ -3671,9 +3713,10 @@ function sendDualityToRelief() {
       if (sLon < -180) sLon += 360;
       const smp = EARTH.sampleAt(sLat, sLon);
       const val = state.metric === 'endemism' ? smp.endemism : smp.richness;
-      const blended = clamp(val * (state.overlay / 100) + (smp.elevNorm || 0) * (1 - state.overlay / 100) * 0.45, 0, 1);
+      const elevNorm = Math.max(0, Math.min(1, (smp.elevM || 0) / 6000));
+      const blended = clamp(val * (state.overlay / 100) + elevNorm * (1 - state.overlay / 100) * 0.45, 0, 1);
       gridData[r * GW + c] = blended;
-      colorZones[r * GW + c] = smp.isLand < 0.5 ? 0 : (val > 0.72 ? 4 : val > 0.48 ? 3 : val > 0.25 ? 2 : 1);
+      colorZones[r * GW + c] = (smp.land || 0) < 0.5 ? 0 : (val > 0.72 ? 4 : val > 0.48 ? 3 : val > 0.25 ? 2 : 1);
     }
   }
 
@@ -3875,6 +3918,7 @@ function loadHighResTopography() {
         uniforms.uHdTopoTex.value  = topo.tex;
         uniforms.uHdWaterTex.value = water.tex;
         uniforms.uHdTexSize.value.set(topo.w, topo.h);
+        uniforms.uHdWaterTexSize.value.set(water.w, water.h);
         state.targetHdBlend = 1.0;
         return;
       } catch (_) {
@@ -3909,10 +3953,17 @@ function syncDualityViewToSpherium() {
   if (sphShell) {
     const smp = EARTH.sampleAt(ll.lat, ll.lon);
     const val = state.metric === 'endemism' ? Math.round(smp.endemism * 100) : Math.round(smp.richness * 100);
-    sphShell.setMetric(`${val}%`, state.metric === 'endemism' ? 'ENDEMISMUS' : 'BIODIVERSITÄT');
+    const mLbl = state.metric === 'endemism'
+      ? (state.lang === 'en' ? 'ENDEMISM' : 'ENDEMISMUS')
+      : (state.lang === 'en' ? 'BIODIVERSITY' : 'BIODIVERSITÄT');
+    sphShell.setMetric(`${val}%`, mLbl);
   }
 }
 
+const biosMobToggle = document.getElementById('biosMobileToggle');
+if (biosMobToggle) {
+  biosMobToggle.addEventListener('click', () => document.body.classList.toggle('bios-mobile-panel'));
+}
 controls.addEventListener('change', syncDualityViewToSpherium);
 window.addEventListener('spherium:flyto', (e) => {
   if (!e.detail) return;

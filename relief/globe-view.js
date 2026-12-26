@@ -517,6 +517,7 @@
         const ring = poly[0];
         if (!ring || ring.length < 2) continue;
         for (let i = 0; i < ring.length - 1; i++) {
+          if (Math.abs(ring[i + 1][0] - ring[i][0]) > 180) continue;
           const rA = sampleGlobeRadius(ring[i][1], ring[i][0]);
           const rB = sampleGlobeRadius(ring[i + 1][1], ring[i + 1][0]);
           const a = latLonToSphereVec3(ring[i][1], ring[i][0], rA, THREE);

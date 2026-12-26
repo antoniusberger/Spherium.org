@@ -25,13 +25,17 @@
 }
 
 /* Module-specific restrained instrument accents */
-[data-module="home"]   { --sph-core-accent: #E8E3DA; }
-[data-module="bios"]   { --sph-core-accent: #10B981; }
-[data-module="rail"]   { --sph-core-accent: #C84B31; }
-[data-module="ocean"]  { --sph-core-accent: #06B6D4; }
-[data-module="nexus"]  { --sph-core-accent: #E87A54; }
-[data-module="relief"] { --sph-core-accent: #94A3B8; }
-[data-module="mars"]   { --sph-core-accent: #D97706; }
+[data-module="home"]       { --sph-core-accent: #E8E3DA; }
+[data-module="bios"]       { --sph-core-accent: #10B981; }
+[data-module="rail"]       { --sph-core-accent: #C84B31; }
+[data-module="ocean"]      { --sph-core-accent: #06B6D4; }
+[data-module="nexus"]      { --sph-core-accent: #E87A54; }
+[data-module="relief"]     { --sph-core-accent: #94A3B8; }
+[data-module="acoustic"]   { --sph-core-accent: #D4A359; }
+[data-module="deeptime"]   { --sph-core-accent: #C86D51; }
+[data-module="skies"]      { --sph-core-accent: #E89B3C; }
+[data-module="fieldbooks"] { --sph-core-accent: #D4A373; }
+[data-module="mars"]       { --sph-core-accent: #D97706; }
 
 /* ============================================================================
  * UNIFIED FLOATING TOP BAR (position: fixed)
@@ -147,6 +151,18 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 3px 8px;
+  margin-right: -4px;
+  transition: background 140ms var(--sph-core-ease), color 140ms var(--sph-core-ease);
+}
+
+.sph-core-badge:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--sph-core-ink);
 }
 
 .sph-core-badge-dot {
@@ -550,6 +566,37 @@ body.sph-ambient .top-bar,
 body.sph-ambient .left-rail,
 body.sph-ambient .right-layers,
 body.sph-ambient .bottom-strip,
+body.sph-ambient .station-card,
+body.sph-ambient .instrument-panel,
+body.sph-ambient .filter-bar,
+body.sph-ambient .capsule-panel,
+body.sph-ambient .timeline-bar,
+body.sph-ambient .layer-pills,
+body.sph-ambient .bottom-instrument,
+body.sph-ambient .bortle-inspector,
+body.sph-ambient .season-bar,
+body.sph-ambient .fb-dossier,
+body.sph-ambient .fb-bottom-dock,
+body.sph-ambient .click-hint,
+body.sph-ambient .os-topbar,
+body.sph-ambient .os-left-dock,
+body.sph-ambient .os-right-pills,
+body.sph-ambient .os-bottom-deck,
+body.sph-ambient .top-deck,
+body.sph-ambient .control-panel,
+body.sph-ambient .telemetry-card,
+body.sph-ambient .drawer,
+body.sph-ambient .inspector,
+body.sph-ambient .kora-inspector,
+body.sph-ambient .top-center-bar,
+body.sph-ambient .top-right-controls,
+body.sph-ambient .nav-rail,
+body.sph-ambient .bottom-bento,
+body.sph-ambient .side-panel,
+body.sph-ambient .inspector-card,
+body.sph-ambient .game-hud,
+body.sph-ambient .mg-split-line,
+body.sph-ambient .mg-split-handle,
 body.sph-ambient .sph-ambient-hide {
   opacity: 0 !important;
   pointer-events: none !important;
@@ -568,7 +615,8 @@ body.sph-ambient .sph-core-ambient-btn:hover {
  * HARMONIZATION WITH EXISTING MODULE SHELLS (no duplicate top-left/top-right)
  * ============================================================================ */
 body.sph-has-core-bar .sph-hud-root .sph-brand-wrap,
-body.sph-has-core-bar .sph-hud-root .sph-lang-pill {
+body.sph-has-core-bar .sph-hud-root .sph-lang-pill,
+body.sph-has-core-bar .sph-hud-root .sph-module-dock {
   display: none !important;
 }
 
@@ -577,38 +625,65 @@ body.sph-has-core-bar .sph-hud-root .sph-top-right {
   right: 16px !important;
 }
 
-/* Keep Relief Studio's search/coord bar & project actions cleanly below the unified topbar */
-[data-module="relief"] body.sph-has-core-bar .os-top-bar {
+/* Keep Rail & Nexus module top-right action buttons clear of the + / - zoom pill */
+[data-module="rail"] body.sph-has-core-bar .top-bar .top-right,
+[data-module="rail"] .top-bar .top-right {
   top: 60px !important;
-  justify-content: center !important;
+  right: 108px !important;
 }
-[data-module="relief"] body.sph-has-core-bar .os-top-bar .brand-badge,
+[data-module="nexus"] body.sph-has-core-bar .top-right-controls,
+[data-module="nexus"] .top-right-controls {
+  top: 60px !important;
+  right: 108px !important;
+}
+
+/* Keep Relief Studio's search/coord bar & project actions cleanly below the unified topbar */
+[data-module="relief"] body.sph-has-core-bar .os-topbar {
+  top: 60px !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+}
+[data-module="relief"] body.sph-has-core-bar .os-topbar .brand-pill,
+[data-module="relief"] body.sph-has-core-bar .os-topbar .brand-badge,
+[data-module="relief"] body.sph-has-core-bar .os-topbar .top-left-brand,
 [data-module="relief"] body.sph-has-core-bar .top-right-actions #langGroup {
   display: none !important;
 }
+[data-module="relief"] body.sph-has-core-bar .top-center-stack {
+  margin: 0 auto;
+  max-width: min(740px, calc(100vw - 260px));
+}
 [data-module="relief"] body.sph-has-core-bar .top-right-actions {
-  position: fixed !important;
-  top: 60px !important;
-  right: 16px !important;
+  position: static !important;
   z-index: 40;
+  flex-shrink: 0;
 }
 
-/* Keep module search cleanly centered without overlapping the new 52px top bar */
+/* Keep module search cleanly centered without overlapping the 52px top bar */
 body.sph-has-core-bar .sph-hud-root .sph-center-stack {
   top: 14px !important;
 }
 
+@media (max-width: 1260px) {
+  body.sph-has-core-bar .sph-hud-root .sph-center-stack {
+    top: 58px !important;
+  }
+  [data-module="rail"] .top-bar,
+  [data-module="nexus"] .top-center-bar,
+  [data-module="bios"] .top-deck {
+    top: 140px !important;
+  }
+}
+
 @media (max-width: 960px) {
-  .sph-core-badge {
+  .sph-core-badge,
+  .sph-core-sep {
     display: none;
   }
   .sph-anchor-pill .sph-anchor-text {
     max-width: 110px;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  body.sph-has-core-bar .sph-hud-root .sph-center-stack {
-    top: 58px !important;
   }
 }
 
@@ -617,12 +692,47 @@ body.sph-has-core-bar .sph-hud-root .sph-center-stack {
     top: 10px;
     left: 10px;
     right: 10px;
+    gap: 6px;
+  }
+  .sph-core-left,
+  .sph-core-right {
+    gap: 5px;
   }
   .sph-anchor-pill {
     display: none;
   }
   .sph-pill {
-    height: 34px;
-    padding: 0 10px;
+    height: 32px;
+    padding: 0 9px;
+    gap: 5px;
+  }
+  .sph-core-brand {
+    padding: 0 10px 0 9px;
+  }
+  .sph-core-brand-link {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    gap: 5px;
+  }
+  .sph-core-lang {
+    padding: 2px;
+    gap: 1px;
+  }
+  .sph-core-lang-btn {
+    height: 26px;
+    min-width: 26px;
+    padding: 0 6px;
+    font-size: 9.5px;
+  }
+  .sph-core-ambient-btn {
+    width: 32px;
+    padding: 0;
+    font-size: 10px;
+  }
+  .sph-core-index-btn {
+    padding: 0 9px;
+    gap: 6px;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
   }
 }

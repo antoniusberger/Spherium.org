@@ -5,8 +5,8 @@
  * 1) Full backwards compatibility with existing SpheriumBridge Relief API:
  *    navigateHome, sendToRelief, receiveReliefHandoff, clearReliefHandoff
  * 2) Unified SpheriumCore API:
- *    - Spherium Index catalog (SPH-01..SPH-07 instruments, SPH-08 Expedition Kora
- *      as standalone link, FB-01..FB-03 Feldbücher as standalone links)
+ *    - Spherium Index catalog (SPH-01..SPH-10 planetary instruments,
+ *      FB-01..FB-03 Feldbücher archive quick-links)
  *    - Language sync (`localStorage: spherium_lang`, mirrored to `spherium-lang`)
  *    - Coordinate Anchor ("Mein Punkt auf der Erde" -> `localStorage: spherium_anchor`)
  *    - Presentation / Ambient Mode (`P` hotkey)
@@ -97,8 +97,8 @@
       pathFromSub: '../nexus/',
       domain: 'nexus.spherium.org',
       accent: '#E87A54',
-      subDe: '400+ Arten, Nahrungsnetze, Kaskaden & interaktiver Lebensbaum',
-      subEn: '400+ species, food webs, cascades & interactive tree of life',
+      subDe: '600 Arten, 60 Habitate, Kaskaden & interaktiver Lebensbaum',
+      subEn: '600 species, 60 habitats, cascades & interactive tree of life',
       kind: 'instrument'
     },
     {
@@ -115,28 +115,71 @@
       subDe: '3D-Druck-Studio · STL / 3MF mit Ländergrenzen & Datenrastern',
       subEn: '3D print studio · STL / 3MF with borders & data rasters',
       kind: 'instrument'
+    },
+    {
+      code: 'SPH-07',
+      slug: 'acoustic',
+      badge: 'ACOUSTIC EARTH',
+      name: 'Acoustic Earth',
+      nameDe: 'Acoustic Earth',
+      nameEn: 'Acoustic Earth',
+      pathFromRoot: './acoustic/',
+      pathFromSub: '../acoustic/',
+      domain: 'acoustic.spherium.org',
+      accent: '#D4A359',
+      subDe: '16 globale Klangstationen, Web-Audio-Synthese & Spektrogramm',
+      subEn: '16 global sound stations, Web Audio synthesis & spectrogram',
+      kind: 'instrument'
+    },
+    {
+      code: 'SPH-08',
+      slug: 'deeptime',
+      badge: 'DEEP TIME',
+      name: 'Deep Time',
+      nameDe: 'Deep Time · Plattentektonik',
+      nameEn: 'Deep Time · Plate Tectonics',
+      pathFromRoot: './deeptime/',
+      pathFromSub: '../deeptime/',
+      domain: 'deeptime.spherium.org',
+      accent: '#C86D51',
+      subDe: '550 Mio. Jahre Kontinentaldrift, GPlates & Paläoklima',
+      subEn: '550 Myr continental drift, GPlates & paleoclimate',
+      kind: 'instrument'
+    },
+    {
+      code: 'SPH-09',
+      slug: 'skies',
+      badge: 'SILENT SKIES',
+      name: 'Silent Skies',
+      nameDe: 'Silent Skies · Lichtkarte',
+      nameEn: 'Silent Skies · Light Atlas',
+      pathFromRoot: './skies/',
+      pathFromSub: '../skies/',
+      domain: 'skies.spherium.org',
+      accent: '#E89B3C',
+      subDe: 'City Dimming, Zugvogel-Flyways & Bortle-Okular',
+      subEn: 'City dimming, bird flyways & Bortle ocular',
+      kind: 'instrument'
+    },
+    {
+      code: 'SPH-10',
+      slug: 'fieldbooks',
+      badge: 'FELDBÜCHER',
+      name: 'Feldbücher',
+      nameDe: 'Feldbücher · Atlas',
+      nameEn: 'Field Guides · Atlas',
+      pathFromRoot: './fieldbooks/',
+      pathFromSub: '../fieldbooks/',
+      domain: 'feldbuch.spherium.org',
+      accent: '#D4A373',
+      subDe: 'Namibia, Taiwan & Thailand — 460 Arten, 26 Regionen & Leser',
+      subEn: 'Namibia, Taiwan & Thailand — 460 species, 26 regions & reader',
+      kind: 'instrument'
     }
   ];
 
-  /* Standalone links (Expedition Kora untouched + Feldbücher) — never iframe-wrapped */
-  const EXTERNAL_EXPERIENCES = [
-    {
-      code: 'SPH-07',
-      slug: 'kora',
-      name: 'Expedition Kora',
-      nameDe: 'Expedition Kora',
-      nameEn: 'Expedition Kora',
-      pathFromRoot: './kora/',
-      pathFromSub: '../kora/',
-      domain: 'kora.spherium.org',
-      accent: '#2DD4BF',
-      subDe: 'Mit Schiff, U-Boot und Ballon Müll bergen, Riffe retten und Tiere fotografieren',
-      subEn: 'Collect rubbish, save reefs and photograph animals by ship, submarine and balloon',
-      tagDe: 'SUBDOMAIN',
-      tagEn: 'SUBDOMAIN',
-      kind: 'link'
-    }
-  ];
+  /* Standalone experiences paused (Expedition Kora removed per request) */
+  const EXTERNAL_EXPERIENCES = [];
 
   const FIELD_GUIDES = [
     {
@@ -186,6 +229,7 @@
   const I18N = {
     de: {
       indexBtn: 'Index',
+      indexAria: 'Index öffnen',
       indexKicker: 'SPHERIUM.ORG · KATALOG',
       indexTitle: 'Planetarische Instrumente',
       secInstruments: 'INSTRUMENTE',
@@ -203,6 +247,7 @@
     },
     en: {
       indexBtn: 'Index',
+      indexAria: 'Open Index',
       indexKicker: 'SPHERIUM.ORG · DIRECTORY',
       indexTitle: 'Planetary Instruments',
       secInstruments: 'INSTRUMENTS',
@@ -286,6 +331,11 @@
     try {
       global.localStorage.setItem(LANG_KEY_NEW, safe);
       global.localStorage.setItem(LANG_KEY_LEGACY, safe);
+      if (global.location && global.location.search && global.location.search.includes('lang=')) {
+        const u = new URL(global.location.href);
+        u.searchParams.set('lang', safe);
+        global.history.replaceState(null, '', u.toString());
+      }
     } catch (_) {}
     document.documentElement.lang = safe;
     if (emit !== false && !_syncingLang) {
@@ -388,7 +438,11 @@
     rail: ['css/style.css'],
     ocean: [],
     bios: [],
-    nexus: []
+    nexus: [],
+    acoustic: [],
+    deeptime: [],
+    skies: [],
+    fieldbooks: []
   };
   function injectPrefetch(href, asType) {
     if (prefetchedUrls.has(href)) return;
@@ -518,21 +572,26 @@
       );
     }).join('');
 
-    /* Expedition Kora: plain external link, NO iframe wrapping, NO localStorage coupling */
-    const rowsExpedition = EXTERNAL_EXPERIENCES.map((m) => (
-      `<a class="sph-index-row" href="${resolveEntryPath(m)}" data-sph-standalone="true" style="--row-accent:${m.accent}">` +
-        `<div class="sph-index-row-main">` +
-          `<span class="sph-index-code"><span class="sph-index-dot"></span>${m.code}</span>` +
-          `<span class="sph-index-info">` +
-            `<span class="sph-index-name">${lang === 'en' ? m.nameEn : m.nameDe}</span>` +
-            `<span class="sph-index-sub">${lang === 'en' ? m.subEn : m.subDe}</span>` +
-          `</span>` +
-        `</div>` +
-        `<span class="sph-index-tag">${lang === 'en' ? m.tagEn : m.tagDe} ↗</span>` +
-      `</a>`
-    )).join('');
+    /* Expedition Kora / standalone experiences (omitted when empty) */
+    const expSection = EXTERNAL_EXPERIENCES.length
+      ? `<div class="sph-index-section">` +
+          `<div class="sph-index-sec-head"><span>${d.secExpedition}</span><span>${EXTERNAL_EXPERIENCES.length}</span></div>` +
+          EXTERNAL_EXPERIENCES.map((m) => (
+            `<a class="sph-index-row" href="${resolveEntryPath(m)}" data-sph-standalone="true" style="--row-accent:${m.accent}">` +
+              `<div class="sph-index-row-main">` +
+                `<span class="sph-index-code"><span class="sph-index-dot"></span>${m.code}</span>` +
+                `<span class="sph-index-info">` +
+                  `<span class="sph-index-name">${lang === 'en' ? m.nameEn : m.nameDe}</span>` +
+                  `<span class="sph-index-sub">${lang === 'en' ? m.subEn : m.subDe}</span>` +
+                `</span>` +
+              `</div>` +
+              `<span class="sph-index-tag">${lang === 'en' ? m.tagEn : m.tagDe} ↗</span>` +
+            `</a>`
+          )).join('') +
+        `</div>`
+      : '';
 
-    /* Feldbücher: plain standalone links, identical pattern to Kora */
+    /* Feldbücher: direct archive quick-links */
     const rowsGuides = FIELD_GUIDES.map((g) => (
       `<a class="sph-index-row" href="${resolveEntryPath(g)}" data-sph-standalone="true" style="--row-accent:${g.accent}">` +
         `<div class="sph-index-row-main">` +
@@ -557,13 +616,10 @@
       `</div>` +
       `<div class="sph-index-body">` +
         `<div class="sph-index-section">` +
-          `<div class="sph-index-sec-head"><span>${d.secInstruments}</span><span>01–06</span></div>` +
+          `<div class="sph-index-sec-head"><span>${d.secInstruments}</span><span>01–10</span></div>` +
           rowsInstruments +
         `</div>` +
-        `<div class="sph-index-section">` +
-          `<div class="sph-index-sec-head"><span>${d.secExpedition}</span><span>07</span></div>` +
-          rowsExpedition +
-        `</div>` +
+        expSection +
         `<div class="sph-index-section">` +
           `<div class="sph-index-sec-head"><span>${d.secGuides}</span><span>01–03</span></div>` +
           rowsGuides +
@@ -613,6 +669,10 @@
 
     const idxLbl = _barEl.querySelector('#sphCoreIndexLbl');
     if (idxLbl) idxLbl.textContent = d.indexBtn;
+    const badgeBtn = _barEl.querySelector('#sphCoreBadgeBtn');
+    if (badgeBtn) badgeBtn.setAttribute('aria-label', d.indexAria);
+    const brandLink = _barEl.querySelector('#sphCoreBrandLink');
+    if (brandLink) brandLink.href = buildModuleUrl('home');
 
     const ambBtn = _barEl.querySelector('#sphCoreAmbientBtn');
     if (ambBtn) ambBtn.title = d.ambientTitle;
@@ -674,7 +734,7 @@
             `<span>${brandLabel}</span>` +
           `</a>` +
           `<span class="sph-core-sep" aria-hidden="true"></span>` +
-          `<span class="sph-core-badge"><span class="sph-core-badge-dot"></span>${meta.code} · ${meta.badge}</span>` +
+          `<button type="button" class="sph-core-badge" id="sphCoreBadgeBtn" aria-label="Index öffnen"><span class="sph-core-badge-dot"></span>${meta.code} · ${meta.badge}</button>` +
         `</div>` +
       `</div>` +
       `<div class="sph-core-right">` +
@@ -731,6 +791,8 @@
 
     const idxBtn = bar.querySelector('#sphCoreIndexBtn');
     if (idxBtn) idxBtn.addEventListener('click', () => setDrawerOpen(!_drawerOpen));
+    const badgeBtn = bar.querySelector('#sphCoreBadgeBtn');
+    if (badgeBtn) badgeBtn.addEventListener('click', () => setDrawerOpen(!_drawerOpen));
     backdrop.addEventListener('click', () => setDrawerOpen(false));
 
     const anchorPill = bar.querySelector('#sphCoreAnchorPill');
@@ -749,7 +811,10 @@
             detail: { lat: a.lat, lon: a.lon, zoom: 4.6, regionName: a.label || formatCoordShort(a.lat, a.lon), planet: 'earth' }
           }));
         } else {
-          global.dispatchEvent(new CustomEvent('spherium:anchor-request'));
+          const v = (global.SpheriumState && typeof global.SpheriumState.getCurrentView === 'function')
+            ? global.SpheriumState.getCurrentView()
+            : { lat: 46.55, lon: 9.85, regionName: '' };
+          setAnchor({ lat: v.lat, lon: v.lon, label: v.regionName || '' });
         }
       });
     }
@@ -771,7 +836,12 @@
     // Listen to external lang/storage changes
     global.addEventListener('spherium:langchange', () => refreshTopbarUI());
     global.addEventListener('storage', (e) => {
-      if (e.key === LANG_KEY_NEW || e.key === LANG_KEY_LEGACY) refreshTopbarUI();
+      if (e.key === LANG_KEY_NEW || e.key === LANG_KEY_LEGACY) {
+        refreshTopbarUI();
+        if (e.newValue === 'de' || e.newValue === 'en') {
+          global.dispatchEvent(new CustomEvent('spherium:langchange', { detail: { lang: e.newValue } }));
+        }
+      }
       if (e.key === ANCHOR_KEY) refreshTopbarUI();
     });
 
@@ -896,7 +966,7 @@
       compactGrid = Array.from(rawGrid, (v) => Math.round(clamp(safeNum(v, 0), 0, 1) * 1000) / 1000);
     }
 
-    const defaultMode = (origin === 'kora' && compactGrid && compactGrid.length >= 4)
+    const defaultMode = ((origin === 'kora' || origin === 'deeptime' || origin === 'skies') && compactGrid && compactGrid.length >= 4)
       ? 'data'
       : (payload.reliefMode || payload.heightMode || 'dem');
     const reliefMode = normalizeReliefMode(payload.reliefMode || defaultMode);

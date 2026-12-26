@@ -1345,7 +1345,7 @@
       right: 16px !important;
     }
     .bottom-bento {
-      bottom: 62px !important;
+      bottom: 14px !important;
       left: 50% !important;
       right: auto !important;
       transform: translateX(-50%) scale(0.86);
@@ -1368,6 +1368,10 @@
         overflow-x: auto !important;
         justify-content: flex-start !important;
         scrollbar-width: none;
+      }
+      .filter-pill {
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
       }
       .top-right-controls, .layer-pills, .bottom-bento { display: none !important; }
       .nav-rail {
@@ -1542,7 +1546,7 @@
     <aside id="panel-habitats" class="side-panel glass">
       <div class="panel-header">
         <div>
-          <div class="panel-title" data-i18n="panel_hab_title">40 Globale Habitate</div>
+          <div class="panel-title" data-i18n="panel_hab_title">60 Globale Habitate</div>
           <div class="panel-sub" data-i18n="panel_hab_sub">Biome anspringen oder komplett deaktivieren</div>
         </div>
         <button class="icon-close" data-close-panel>✕</button>
@@ -4122,10 +4126,15 @@
         setupPointerEvents();
 
         window.addEventListener('resize', () => {
+          const pr = Math.min(window.devicePixelRatio || 1, 2);
           camera.aspect = window.innerWidth / window.innerHeight;
           camera.updateProjectionMatrix();
+          renderer.setPixelRatio(pr);
           renderer.setSize(window.innerWidth, window.innerHeight);
-          if (pulseShaderMat) pulseShaderMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2);
+          if (pulseShaderMat?.uniforms?.uPixelRatio) pulseShaderMat.uniforms.uPixelRatio.value = pr;
+          if (beaconShaderMat?.uniforms?.uPixelRatio) beaconShaderMat.uniforms.uPixelRatio.value = pr;
+          if (speciesHaloPoints?.material?.uniforms?.uPixelRatio) speciesHaloPoints.material.uniforms.uPixelRatio.value = pr;
+          if (emberPoints?.material?.uniforms?.uPixelRatio) emberPoints.material.uniforms.uPixelRatio.value = pr;
         });
 
         animate();
@@ -7039,7 +7048,7 @@
                   const contrib = Math.exp(-(dist * dist) / (2 * rad * rad));
                   if (contrib > bestV) {
                     bestV = contrib;
-                    if (contrib > 0.14) bestZone = biomeIdx[hab.biome || hab.category] || 2;
+                    if (contrib > 0.14) bestZone = biomeIdx[hab.region] || 2;
                   }
                 }
                 gridData[r * GW + c] = Math.min(1, bestV);
@@ -7087,12 +7096,12 @@
           };
 
           uiState.activeCountryName = (window.SpheriumState.getInitialView({ module: 'nexus' }).countryName) || '';
-          window.SpheriumShell.mount({
+          const nexusShell = window.SpheriumShell.mount({
             module: 'nexus',
             title: 'NEXUS',
-            metricLabel: 'ARTENNETZ',
-            initialMetric: `${species.length} Arten`,
-            searchPlaceholder: I18n.getLang() === 'en' ? 'Search species, habitat, country or place…' : 'Art, Habitat, Land oder Ort suchen…',
+            metricLabel: I18n.getLang() === 'en' ? 'SPECIES WEB' : 'ARTENNETZ',
+            initialMetric: I18n.getLang() === 'en' ? `${species.length} species` : `${species.length} Arten`,
+            searchPlaceholder: { de: 'Art, Habitat, Land oder Ort suchen…', en: 'Search species, habitat, country or place…' },
             customSearch: (q) => {
               const ql = q.trim().toLowerCase();
               if (!ql) return [];
@@ -7148,6 +7157,14 @@
               return out;
             },
             onSendToRelief: sendLebensbaumToRelief
+          });
+          window.addEventListener('spherium:search-enter', (e) => {
+            const q = e.detail?.query?.trim();
+            if (q && typeof integrateLiveSpecies === 'function') integrateLiveSpecies(q);
+          });
+          window.addEventListener('spherium:langchange', (e) => {
+            const lg = e.detail?.lang || I18n.getLang();
+            if (nexusShell) nexusShell.setMetric(lg === 'en' ? `${species.length} species` : `${species.length} Arten`, lg === 'en' ? 'SPECIES WEB' : 'ARTENNETZ');
           });
 
           window.addEventListener('spherium:flyto', (e) => {

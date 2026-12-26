@@ -1213,8 +1213,9 @@
       const gw = hasGrid ? (handoff.gridWidth || Math.round(Math.sqrt(handoff.gridData.length))) : 0;
       const gh = hasGrid ? (handoff.gridHeight || Math.round(handoff.gridData.length / gw)) : 0;
       const isKora = handoff && handoff.origin === 'kora';
-      const minM = (handoff && handoff.meta && Number.isFinite(handoff.meta.minElevM)) ? handoff.meta.minElevM : (isKora ? -520 : 0);
-      const maxM = (handoff && handoff.meta && Number.isFinite(handoff.meta.maxElevM)) ? handoff.meta.maxElevM : (isKora ? 2280 : 2800);
+      const isDeepTime = handoff && handoff.origin === 'deeptime';
+      const minM = (handoff && handoff.meta && Number.isFinite(handoff.meta.minElevM)) ? handoff.meta.minElevM : ((isKora || isDeepTime) ? -520 : 0);
+      const maxM = (handoff && handoff.meta && Number.isFinite(handoff.meta.maxElevM)) ? handoff.meta.maxElevM : ((isKora || isDeepTime) ? 2600 : 2800);
       const spanM = Math.max(200, maxM - minM);
 
       for (let r = 0; r < H; r++) {
@@ -1256,8 +1257,8 @@
       const reqId = ++state.activeRequestId;
       const boundsSnapshot = { ...state.bounds };
 
-      // Mars & Kora handoffs: build directly from transferred 64x64 heightfield without querying Earth Terrarium tiles
-      if (state.handoff && (state.handoff.planet === 'mars' || state.handoff.origin === 'kora') && state.handoff.gridData) {
+      // Mars, Kora & Deep Time handoffs: build directly from transferred 64x64 heightfield without querying Earth Terrarium tiles
+      if (state.handoff && (state.handoff.planet === 'mars' || state.handoff.origin === 'kora' || state.handoff.origin === 'deeptime') && state.handoff.gridData) {
         state.elevationSource = buildSyntheticElevationSource(boundsSnapshot, state.handoff);
         state.buildingsData = null;
         rebuildReliefGeometry(true);
@@ -2668,7 +2669,7 @@
         state.handoff = incomingHandoff;
         state.reliefMode = incomingHandoff.reliefMode || 'dem';
         state.placeName = incomingHandoff.countryName || incomingHandoff.regionName || incomingHandoff.moduleTitle || 'SPHERIUM';
-        const isDirectHeightWorld = incomingHandoff.planet === 'mars' || incomingHandoff.origin === 'kora';
+        const isDirectHeightWorld = incomingHandoff.planet === 'mars' || incomingHandoff.origin === 'kora' || incomingHandoff.origin === 'deeptime';
         if (isDirectHeightWorld || incomingHandoff.reliefMode === 'data') {
           state.seaCut = false;
         }

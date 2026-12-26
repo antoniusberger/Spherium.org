@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="de" data-module="fieldbooks">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <style>html,body{background:#12171D;color:#E8E3DA;margin:0;}</style>
+  <title>SPHERIUM · Feldbücher Atlas — Namibia, Taiwan &amp; Thailand</title>
+  <meta name="description" content="Interaktiver 3D-Relief-Globus für alle naturkundlichen Feldbücher: 460 Arten, 26 Sub-Regionen, Saisonalität und integrierter Archiv-Leser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/spherium-core.css" />
+  <script src="../shared/spherium-state.js"></script>
+  <script src="../shared/spherium-bridge.js"></script>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg-base: #10171D;
+      --glass: rgba(16, 22, 28, 0.84);
+      --glass-strong: rgba(14, 20, 26, 0.94);
+      --line: rgba(232, 227, 218, 0.14);
+      --line-strong: rgba(232, 227, 218, 0.28);
+      --ink: #E8E3DA;
+      --ink-soft: rgba(232, 227, 218, 0.72);
+      --ink-dim: rgba(232, 227, 218, 0.46);
+      --ochre: #D4A373;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg-base); color: var(--ink);
+      font-family: var(--font-sans); font-size: 13px; line-height: 1.45;
+      user-select: none; -webkit-font-smoothing: antialiased;
+    }
+
+    #globe-container { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #globe-container:active { cursor: grabbing; }
+    #globe-container canvas { display: block; width: 100%; height: 100%; }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* Biome Filter Bar below unified SpheriumCore topbar */
+    .filter-bar {
+      position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 20;
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px;
+      max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none;
+      transition: opacity 260ms var(--ease);
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 29px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--ink-soft); font-size: 11.5px; font-weight: 500; white-space: nowrap; cursor: pointer;
+      transition: all 160ms var(--ease);
+    }
+    .filter-pill:hover { color: var(--ink); }
+    .filter-pill.active { background: rgba(212, 163, 115, 0.18); border-color: rgba(212, 163, 115, 0.50); color: var(--ink); }
+    .filter-pill .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+    /* Tooltip for 3D pins */
+    .fb-tooltip {
+      position: fixed; z-index: 30; pointer-events: none;
+      padding: 5px 10px; border-radius: 8px;
+      background: rgba(14, 20, 26, 0.94); border: 1px solid var(--line-strong);
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--ink);
+      opacity: 0; transform: translate(-50%, -135%); transition: opacity 120ms ease; white-space: nowrap;
+    }
+    .fb-tooltip.visible { opacity: 1; }
+
+    /* Right Field-Book Dossier Card */
+    .fb-dossier {
+      position: fixed; top: 106px; right: 16px; z-index: 20;
+      width: 348px; max-width: calc(100vw - 32px); max-height: calc(100vh - 200px); overflow-y: auto;
+      border-radius: 16px; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      transition: opacity 260ms var(--ease);
+    }
+    .fb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .fb-code-row { display: flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--book-accent, var(--ochre)); }
+    .fb-code-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--book-accent, var(--ochre)); }
+    .fb-title { font-size: 19px; font-weight: 600; color: var(--ink); margin-top: 2px; letter-spacing: -0.015em; }
+    .fb-sub { font-size: 11.5px; color: var(--ink-dim); }
+
+    .fb-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .fb-stat { background: rgba(10, 14, 18, 0.56); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+    .fb-stat-val { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .fb-stat-lbl { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); margin-top: 1px; }
+
+    .fb-desc { font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
+
+    .fb-section-lbl { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 5px; }
+    .fb-region-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .fb-rchip {
+      padding: 4px 8px; border-radius: 999px;
+      border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03);
+      color: var(--ink-soft); font-size: 10.5px; cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .fb-rchip:hover { color: var(--ink); border-color: var(--line-strong); }
+    .fb-rchip.active { background: color-mix(in srgb, var(--book-accent, #D4A373) 24%, transparent); border-color: var(--book-accent, var(--ochre)); color: #F5EFE4; }
+
+    /* Selected Sub-Region Detail & 12-Month Seasonality Heatbar */
+    .fb-region-box {
+      background: rgba(10, 14, 18, 0.58); border: 1px solid var(--line); border-radius: 11px; padding: 10px 11px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .fb-reg-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .fb-reg-name { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+    .fb-reg-meta { font-family: var(--font-mono); font-size: 9.5px; color: var(--book-accent, var(--ochre)); white-space: nowrap; }
+    .fb-reg-desc { font-size: 11px; color: var(--ink-soft); line-height: 1.44; }
+    .fb-season-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+    .fb-s-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .fb-s-bar { width: 100%; height: 8px; border-radius: 2px; background: rgba(232, 227, 218, 0.08); }
+    .fb-s-bar.v1 { background: color-mix(in srgb, var(--book-accent, #D4A373) 30%, transparent); }
+    .fb-s-bar.v2 { background: color-mix(in srgb, var(--book-accent, #D4A373) 62%, transparent); }
+    .fb-s-bar.v3 { background: var(--book-accent, var(--ochre)); box-shadow: 0 0 6px color-mix(in srgb, var(--book-accent, #D4A373) 50%, transparent); }
+    .fb-s-lbl { font-family: var(--font-mono); font-size: 8px; color: var(--ink-dim); }
+    .fb-reg-best { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-dim); }
+
+    .fb-actions { display: flex; flex-direction: column; gap: 7px; }
+    .fb-btn-primary {
+      height: 38px; width: 100%; border-radius: 999px; border: 1px solid var(--book-accent, var(--ochre));
+      background: var(--book-accent, var(--ochre)); color: #12171D;
+      font-family: var(--font-sans); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 160ms var(--ease), filter 160ms ease;
+    }
+    .fb-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .fb-btn-secondary {
+      height: 34px; width: 100%; border-radius: 999px;
+      border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.04);
+      color: var(--ink); font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: all 160ms var(--ease);
+    }
+    .fb-btn-secondary:hover { border-color: var(--book-accent, var(--ochre)); background: rgba(255, 255, 255, 0.08); }
+
+    /* Bottom Floating Expedition Switcher Dock */
+    .fb-bottom-dock {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 20;
+      display: flex; align-items: center; gap: 5px; padding: 5px; border-radius: 999px;
+      max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none;
+      transition: opacity 260ms var(--ease);
+    }
+    .fb-dock-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 36px; padding: 0 15px; border-radius: 999px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--ink-soft); font-size: 12px; font-weight: 500; white-space: nowrap; cursor: pointer;
+      transition: all 180ms var(--ease);
+    }
+    .fb-dock-btn:hover { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
+    .fb-dock-btn.active {
+      color: var(--ink); background: rgba(255, 255, 255, 0.09);
+      border-color: var(--book-color, var(--ochre));
+    }
+    .fb-dock-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--book-color, var(--ochre)); }
+    .fb-dock-code { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-dim); }
+
+    /* Integrated Archival Reader Overlay (loads complete Feldbuch HTML cleanly!) */
+    .fb-reader {
+      position: fixed; inset: 0; z-index: 9900;
+      background: #14100D; display: flex; flex-direction: column;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 240ms var(--ease), visibility 240ms var(--ease);
+    }
+    .fb-reader.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .fb-reader-bar {
+      height: 48px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 0 14px; background: #14171A; border-bottom: 1px solid var(--line);
+    }
+    .fb-reader-title { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fb-reader-btn {
+      height: 30px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid var(--line-strong); background: #1E2328;
+      color: var(--ink); font-family: var(--font-mono); font-size: 10.5px; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap;
+    }
+    .fb-reader-btn:hover { background: var(--ink); color: #14171A; }
+    .fb-reader-frame { flex: 1 1 auto; width: 100%; border: 0; background: #D8C9AE; }
+
+    @media (max-width: 780px) {
+      .filter-bar { top: 54px; padding: 3px; }
+      .filter-pill { padding: 0 9px; font-size: 10.5px; }
+      .fb-dossier {
+        top: auto; right: 10px; left: 10px; bottom: 72px;
+        width: auto; max-width: none; max-height: 46vh; padding: 13px; gap: 9px;
+      }
+      .fb-title { font-size: 16.5px; }
+      .fb-bottom-dock { bottom: 10px; padding: 4px; }
+      .fb-dock-btn { height: 34px; padding: 0 11px; font-size: 11px; }
+      .fb-dock-code { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="globe-container" aria-label="Interactive 3D Field Books Relief Globe"></div>
+  <div id="fb-tooltip" class="fb-tooltip"></div>
+
+  <!-- Biome Filter Pills -->
+  <nav class="filter-bar glass" aria-label="Feldbuch Filter">
+    <button type="button" class="filter-pill active" data-biome="all"><span data-i18n="filterAll">Alle (3)</span></button>
+    <button type="button" class="filter-pill" data-biome="arid"><span class="dot" style="background:#C86D51"></span><span data-i18n="filterArid">Wüste &amp; Savanne</span></button>
+    <button type="button" class="filter-pill" data-biome="montane"><span class="dot" style="background:#2E8B6E"></span><span data-i18n="filterMontane">Bergwald &amp; Insel</span></button>
+    <button type="button" class="filter-pill" data-biome="tropical"><span class="dot" style="background:#B88A32"></span><span data-i18n="filterTrop">Tropischer Monsun</span></button>
+  </nav>
+
+  <!-- Right Field-Book Dossier -->
+  <aside class="fb-dossier glass" id="fbDossier" aria-label="Feldbuch Dossier">
+    <div class="fb-head">
+      <div>
+        <div class="fb-code-row"><span class="fb-code-dot"></span><span id="fbCode">FB-01 · NAMIBIA</span></div>
+        <h1 class="fb-title" id="fbTitle">Namibia Feldbuch</h1>
+        <div class="fb-sub" id="fbSub">Naturkundliches Feld- &amp; Fotoarchiv</div>
+      </div>
+    </div>
+
+    <div class="fb-stats">
+      <div class="fb-stat"><div class="fb-stat-val" id="fbSpecies">150</div><div class="fb-stat-lbl" data-i18n="statSpecies">Arten</div></div>
+      <div class="fb-stat"><div class="fb-stat-val" id="fbCats">7</div><div class="fb-stat-lbl" data-i18n="statCats">Kategorien</div></div>
+      <div class="fb-stat"><div class="fb-stat-val" id="fbRegs">10</div><div class="fb-stat-lbl" data-i18n="statRegs">Regionen</div></div>
+    </div>
+
+    <p class="fb-desc" id="fbDesc"></p>
+
+    <div>
+      <div class="fb-section-lbl" data-i18n="regionsLabel">SUB-REGIONEN (KLICK ZUM FOKUS)</div>
+      <div class="fb-region-chips" id="fbRegionChips"></div>
+    </div>
+
+    <div class="fb-region-box" id="fbRegionBox">
+      <div class="fb-reg-top">
+        <span class="fb-reg-name" id="fbRegName">Etosha</span>
+        <span class="fb-reg-meta" id="fbRegMeta">1.060–1.200 m</span>
+      </div>
+      <p class="fb-reg-desc" id="fbRegDesc"></p>
+      <div class="fb-season-grid" id="fbSeasonGrid"></div>
+      <div class="fb-reg-best" id="fbRegBest"></div>
+    </div>
+
+    <div class="fb-actions">
+      <button type="button" class="fb-btn-primary" id="fbOpenReaderBtn">
+        <span data-i18n="openBookBtn">Feldbuch öffnen</span>
+        <span aria-hidden="true">→</span>
+      </button>
+      <button type="button" class="fb-btn-secondary" id="fbReliefBtn">
+        <span data-i18n="reliefBtn">3D-Länderrelief drucken</span>
+        <span aria-hidden="true">↗</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Bottom Floating Expedition Switcher Dock -->
+  <nav class="fb-bottom-dock glass" id="fbBottomDock" aria-label="Feldbücher auswählen"></nav>
+
+  <!-- Integrated Archival Reader Overlay -->
+  <div class="fb-reader" id="fbReader" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="fb-reader-bar">
+      <button type="button" class="fb-reader-btn" id="fbReaderClose">← <span data-i18n="backToGlobe">Zurück zum Globus</span></button>
+      <div class="fb-reader-title" id="fbReaderTitle">FB-01 · Namibia Feldbuch</div>
+      <a class="fb-reader-btn" id="fbReaderExt" href="#" target="_blank" rel="noopener"><span data-i18n="newTab">Neuer Tab</span> ↗</a>
+    </div>
+    <iframe class="fb-reader-frame" id="fbReaderFrame" title="Feldbuch Leser"></iframe>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import {
+      SPHERIUM_GLSL,
+      loadEarthRasters,
+      createReliefSphereGeometry,
+      createAtmosphereMesh,
+      createStarfield,
+      createElevatedArc,
+      latLonToVec3,
+      detectCompactDevice
+    } from '../shared/spherium-globe.js';
+
+    const MONTHS_DE = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+    const MONTHS_EN = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+
+    const I18N = {
+      de: {
+        filterAll: 'Alle (3)', filterArid: 'Wüste & Savanne', filterMontane: 'Bergwald & Insel', filterTrop: 'Tropischer Monsun',
+        statSpecies: 'Arten', statCats: 'Kategorien', statRegs: 'Regionen',
+        regionsLabel: 'SUB-REGIONEN (KLICK ZUM FOKUS)',
+        openBookBtn: 'Feldbuch öffnen', reliefBtn: '3D-Länderrelief drucken',
+        backToGlobe: 'Zurück zum Globus', newTab: 'Neuer Tab', bestLbl: 'Beste Zeit:'
+      },
+      en: {
+        filterAll: 'All (3)', filterArid: 'Desert & Savanna', filterMontane: 'Cloud Forest & Island', filterTrop: 'Tropical Monsoon',
+        statSpecies: 'Species', statCats: 'Categories', statRegs: 'Regions',
+        regionsLabel: 'SUB-REGIONS (CLICK TO FOCUS)',
+        openBookBtn: 'Open Field Guide', reliefBtn: 'Print 3D Country Relief',
+        backToGlobe: 'Back to Globe', newTab: 'New Tab', bestLbl: 'Best Season:'
+      }
+    };
+
+    // Complete metadata matching Feldbuch/*/src/data/regions.json & git-tracked dist HTML paths
+    const BOOKS = [
+      {
+        id: 'namibia', code: 'FB-01', biome: 'arid', color: '#C86D51',
+        lat: -22.56, lon: 17.07, spanKm: 1350, zoom: 4.5, camDist: 3.15,
+        countryName: 'Namibia',
+        href: '../Feldbuch/dist/namibia_feldbuch_komplett.html',
+        species: 150, categories: 7,
+        titleDe: 'Namibia Feldbuch', titleEn: 'Namibia Field Guide',
+        subDe: 'Komplett-Edition · Säugetiere, Vögel, Reptilien & Flora', subEn: 'Complete Edition · Mammals, Birds, Reptiles & Flora',
+        descDe: 'Naturkundliches Feld- und Fotoarchiv von der nebeligen Skelettküste über das Namib-Sandmeer und die Etosha-Pfanne bis zum wasserreichen Caprivi-Streifen.',
+        descEn: 'Natural history field and photo archive spanning the foggy Skeleton Coast, Namib Sand Sea, Etosha Pan, and lush Caprivi Strip.',
+        regions: [
+          { id: 'kaokoland', lat: -18.10, lon: 13.80, shortDe: 'Kaokoland', shortEn: 'Kaokoland', nameDe: 'Kaokoland & Kunene', nameEn: 'Kaokoland & Kunene', elev: '400–2.000 m', rain: '50–150 mm/a', descDe: 'Schroffe Dolomit- und Basaltberge im äußersten Nordwesten, durchzogen von einsamen Trockenflüssen und dem Kunene.', descEn: 'Rugged dolomite and basalt mountains in the far northwest bisected by ephemeral rivers.', season: [1,1,2,2,3,3,3,3,3,2,1,1], bestDe: 'Mai–September', bestEn: 'May–September' },
+          { id: 'etosha', lat: -18.85, lon: 16.33, shortDe: 'Etosha', shortEn: 'Etosha', nameDe: 'Etosha-Pfanne', nameEn: 'Etosha Pan', elev: '1.060–1.200 m', rain: '350–450 mm/a', descDe: '4.760 km² große weiße Salz-Tonpfanne, umgeben von Mopane-Savanne und natürlichen Kalkstein-Wasserlöchern.', descEn: '4,760 km² saline clay pan ringed by mopane savanna and calcrete waterholes.', season: [1,1,2,2,3,3,3,3,3,3,2,1], bestDe: 'Mai–Oktober', bestEn: 'May–October' },
+          { id: 'caprivi', lat: -17.85, lon: 23.40, shortDe: 'Caprivi', shortEn: 'Caprivi', nameDe: 'Zambezi / Caprivi', nameEn: 'Zambezi / Caprivi', elev: '930–1.100 m', rain: '550–700 mm/a', descDe: 'Subtropischer Flusskorridor entlang Okavango, Kwando und Zambezi mit über 430 Vogelarten.', descEn: 'Lush subtropical river corridor with hippos, crocodiles, and 430+ bird species.', season: [0,0,1,2,2,3,3,3,3,3,2,1], bestDe: 'Juni–Oktober', bestEn: 'June–October' },
+          { id: 'damaraland', lat: -20.55, lon: 14.37, shortDe: 'Damaraland', shortEn: 'Damaraland', nameDe: 'Damaraland & Brandberg', nameEn: 'Damaraland & Brandberg', elev: '500–2.573 m', rain: '100–200 mm/a', descDe: 'Tafelberge, rote Sandsteine und Namibias höchster Berg (Königstein); Zuflucht wüstenangepasster Elefanten.', descEn: 'Flat-topped mesas, red sandstone, and refuge for desert-adapted elephants and rhinos.', season: [1,1,2,3,3,3,3,3,3,2,1,1], bestDe: 'April–Oktober', bestEn: 'April–October' },
+          { id: 'waterberg', lat: -20.51, lon: 17.24, shortDe: 'Waterberg', shortEn: 'Waterberg', nameDe: 'Waterberg & Plateau', nameEn: 'Waterberg Plateau', elev: '1.400–1.850 m', rain: '400–500 mm/a', descDe: 'Roter Sandstein-Tafelberg über Dornbuschsavanne — quellreiches Rückzugsgebiet für Nashörner.', descEn: 'Red sandstone plateau over thornbush savanna, sanctuary for rhinos and antelope.', season: [1,1,2,3,3,3,3,3,3,2,2,1], bestDe: 'April–Oktober', bestEn: 'April–October' },
+          { id: 'spitzkoppe', lat: -21.82, lon: 15.19, shortDe: 'Spitzkoppe', shortEn: 'Spitzkoppe', nameDe: 'Spitzkoppe & Erongo', nameEn: 'Spitzkoppe & Erongo', elev: '1.100–2.319 m', rain: '120–220 mm/a', descDe: 'Granit-Inselberge aus der Kreidezeit mit Felsbögen, dunklen Sternenhimmeln und endemischen Felsenvögeln.', descEn: 'Cretaceous granite inselbergs famed for rock arches, dark skies, and endemic birds.', season: [1,1,2,3,3,3,3,3,3,2,1,1], bestDe: 'April–Oktober', bestEn: 'April–October' },
+          { id: 'coast', lat: -22.67, lon: 14.53, shortDe: 'Küste', shortEn: 'Coast', nameDe: 'Skelettküste & Atlantik', nameEn: 'Skeleton Coast', elev: '0–250 m', rain: '10–25 mm/a', descDe: 'Vom Benguela-Strom geprägte Nebelwüste mit riesigen Robbenkolonien, Delfinen und Walen.', descEn: 'Fog-draped desert coast shaped by the icy Benguela Current.', season: [2,2,2,3,3,3,3,3,3,2,2,2], bestDe: 'Jul–Okt (Wale)', bestEn: 'Jul–Oct (Whales)' },
+          { id: 'namib', lat: -24.73, lon: 15.29, shortDe: 'Namib', shortEn: 'Namib', nameDe: 'Namib & Sossusvlei', nameEn: 'Namib Sand Sea', elev: '150–1.000 m', rain: '15–80 mm/a', descDe: 'Älteste Wüste der Erde mit über 300 m hohen roten Sterndünen, Deadvlei und Feenkreisen.', descEn: 'Earth’s oldest desert featuring 300m+ red star dunes and Deadvlei.', season: [0,1,2,3,3,3,3,3,3,2,1,0], bestDe: 'April–Oktober', bestEn: 'April–October' },
+          { id: 'kalahari', lat: -24.50, lon: 18.20, shortDe: 'Kalahari', shortEn: 'Kalahari', nameDe: 'Kalahari & Rote Dünen', nameEn: 'Kalahari Red Dunes', elev: '1.100–1.300 m', rain: '180–300 mm/a', descDe: 'Bewachsene rote Längsdünen mit Kameldornbäumen, Siedelweber-Nestern und Erdmännchen.', descEn: 'Vegetated red dunes dotted with sociable weaver nests and meerkats.', season: [1,1,2,3,3,3,3,3,3,2,1,1], bestDe: 'April–Oktober', bestEn: 'April–October' },
+          { id: 'fishriver', lat: -27.58, lon: 17.61, shortDe: 'Süden', shortEn: 'South', nameDe: 'Fischfluss-Canyon', nameEn: 'Fish River Canyon', elev: '300–1.050 m', rain: '60–140 mm/a', descDe: 'Afrikas größter Canyon (550 m tief) mit Köcherbaumwäldern und arider Karoo-Landschaft.', descEn: 'Africa’s largest canyon framed by quiver tree forests and arid Karoo.', season: [0,0,1,2,3,3,3,3,3,2,1,0], bestDe: 'Mai–September', bestEn: 'May–September' }
+        ]
+      },
+      {
+        id: 'taiwan', code: 'FB-02', biome: 'montane', color: '#2E8B6E',
+        lat: 23.70, lon: 120.96, spanKm: 460, zoom: 5.8, camDist: 2.85,
+        countryName: 'Taiwan',
+        href: '../Feldbuch/taiwan-feldbuch/dist/taiwan_feldbuch_komplett.html',
+        species: 150, categories: 8,
+        titleDe: 'Taiwan Feldbuch', titleEn: 'Taiwan Field Guide',
+        subDe: 'Formosa · Hochgebirge, Endemiten & Nebelwälder', subEn: 'Formosa · High Peaks, Endemics & Cloud Forests',
+        descDe: 'Vom subtropischen Vulkanpark Yangmingshan über 260 Dreitausender rund um den Yushan bis zu den Korallenwäldern von Kenting und der Vulkaninsel Lanyu.',
+        descEn: 'From volcanic Yangmingshan across 260+ 3,000m peaks around Yushan to Kenting coral forests and volcanic Orchid Island.',
+        regions: [
+          { id: 'north', lat: 25.18, lon: 121.55, shortDe: 'Norden', shortEn: 'North', nameDe: 'Norden & Yangmingshan', nameEn: 'North & Yangmingshan', elev: '0–1.120 m', rain: '2.400–4.500 mm/a', descDe: 'Vulkanische Fumarolen, Sandsteinpilze bei Yehliu und regenreiche subtropische Bergwälder.', descEn: 'Volcanic fumaroles, Yehliu sandstone, and lush hill forests.', season: [1,1,2,3,3,2,2,2,2,3,2,1], bestDe: 'Mär–Mai & Okt–Nov', bestEn: 'Mar–May & Oct–Nov' },
+          { id: 'central', lat: 23.47, lon: 120.95, shortDe: 'Hochgebirge', shortEn: 'Highlands', nameDe: 'Yushan & Hochgebirge', nameEn: 'Yushan Highlands', elev: '1.200–3.952 m', rain: '2.500–4.000 mm/a', descDe: 'Endemiten-Schatzkammer mit 2.000-jährigen Zypressen, Mikadofasan, Kragenbär und Alpen-Salamandern.', descEn: 'Endemic stronghold of ancient cypresses, Mikado pheasant, and Formosan black bear.', season: [1,1,2,3,3,2,2,2,2,3,3,2], bestDe: 'Mär–Mai & Okt–Dez', bestEn: 'Mar–May & Oct–Dec' },
+          { id: 'west', lat: 23.14, lon: 120.09, shortDe: 'Westküste', shortEn: 'West Coast', nameDe: 'Westküste & Qigu', nameEn: 'West Coast Wetlands', elev: '0–400 m', rain: '1.400–1.800 mm/a', descDe: 'Wattlagunen von Qigu und Taijiang — weltweit wichtigstes Winterquartier des Schwarzstirnlöfflers.', descEn: 'Tidal lagoons hosting the world’s premier wintering flock of black-faced spoonbills.', season: [3,3,2,2,2,1,1,1,2,3,3,3], bestDe: 'Oktober–März', bestEn: 'October–March' },
+          { id: 'south', lat: 21.95, lon: 120.80, shortDe: 'Süden', shortEn: 'South', nameDe: 'Kenting & Maolin', nameEn: 'Kenting & Maolin', elev: '0–500 m', rain: '2.000–2.500 mm/a', descDe: 'Korallenkalkwald der Hengchun-Halbinsel und Winterquartier der Purpur-Krähenfalter.', descEn: 'Raised-coral forest and winter roost of purple crow butterflies.', season: [3,3,3,2,2,1,1,1,2,3,3,3], bestDe: 'Oktober–März', bestEn: 'October–March' },
+          { id: 'east', lat: 24.16, lon: 121.62, shortDe: 'Ostküste', shortEn: 'East Coast', nameDe: 'Taroko & Ostküste', nameEn: 'Taroko & East Coast', elev: '0–2.500 m', rain: '2.200–3.200 mm/a', descDe: 'Marmorschluchten, Qingshui-Klippen, Taipingshan-Nebelwald und tiefe Pazifikgewässer mit Walen.', descEn: 'Marble gorges, sea cliffs, cloud forest, and offshore whales.', season: [2,2,2,3,3,3,2,2,2,3,2,2], bestDe: 'Apr–Jun & Okt', bestEn: 'Apr–Jun & Oct' },
+          { id: 'rift', lat: 22.76, lon: 121.14, shortDe: 'Taitung', shortEn: 'Taitung', nameDe: 'Ost-Grabenbruch', nameEn: 'East Rift Valley', elev: '0–1.600 m', rain: '1.800–2.500 mm/a', descDe: 'Grünes tektonisches Tal mit heißen Quellen, Reisfeldern und warmem Pazifikklima.', descEn: 'Green tectonic rift with hot springs and rice paddies.', season: [2,2,3,3,3,2,2,2,2,3,3,2], bestDe: 'Mär–Mai & Okt–Nov', bestEn: 'Mar–May & Oct–Nov' },
+          { id: 'islands', lat: 22.05, lon: 121.54, shortDe: 'Lanyu/Lüdao', shortEn: 'Lanyu/Lüdao', nameDe: 'Orchideen- & Grüne Insel', nameEn: 'Orchid & Green Islands', elev: '0–552 m', rain: '3.000–3.500 mm/a', descDe: 'Vulkaninseln im Kuroshio-Strom mit Lanyu-Zwergohreule, Magellan-Vogelfalter und Palmendieben.', descEn: 'Volcanic islands home to endemic scops owl, birdwings, and coconut crabs.', season: [1,1,2,3,3,3,2,2,2,2,1,1], bestDe: 'April–Juni', bestEn: 'April–June' },
+          { id: 'strait', lat: 23.57, lon: 119.58, shortDe: 'Penghu', shortEn: 'Strait Isl.', nameDe: 'Penghu, Kinmen & Matsu', nameEn: 'Penghu & Strait Islands', elev: '0–250 m', rain: '1.000–1.200 mm/a', descDe: 'Sechseckige Basaltsäulen, biolumineszente „Blue Tears“ und ostasiatische Zugvögel.', descEn: 'Hexagonal basalt columns and bioluminescent Blue Tears.', season: [1,1,2,3,3,3,2,2,3,2,1,1], bestDe: 'Apr–Jun & Sep', bestEn: 'Apr–Jun & Sep' }
+        ]
+      },
+      {
+        id: 'thailand', code: 'FB-03', biome: 'tropical', color: '#B88A32',
+        lat: 13.75, lon: 100.50, spanKm: 1450, zoom: 4.6, camDist: 3.15,
+        countryName: 'Thailand',
+        href: '../Feldbuch/thailand-feldbuch/dist/thailand_feldbuch_komplett.html',
+        species: 160, categories: 8,
+        titleDe: 'Thailand Feldbuch', titleEn: 'Thailand Field Guide',
+        subDe: 'Insekten, Spinnen, Schlangen & Kleintiere', subEn: 'Insects, Arachnids, Snakes & Small Fauna',
+        descDe: 'Vom kühlen Bergnebelwald des Doi Inthanon über die Schmetterlingslager von Kaeng Krachan bis zu den Kalksteintürmen von Khao Sok und dem Sundaland-Regenwald.',
+        descEn: 'From cool Doi Inthanon cloud forest through Kaeng Krachan butterfly camps to Khao Sok limestone karsts and Sundaland rainforest.',
+        regions: [
+          { id: 'north', lat: 18.59, lon: 98.49, shortDe: 'Norden', shortEn: 'North', nameDe: 'Doi Inthanon & Chiang Dao', nameEn: 'Doi Inthanon & North', elev: '300–2.565 m', rain: '1.200–2.000 mm/a', descDe: 'Nebelwälder und Kalksteinmassive — Hotspot für Tagfalter, Hirschkäfer, Mondspinner und Phasmiden.', descEn: 'Cloud forest and limestone massifs rich in butterflies and stag beetles.', season: [1,1,2,2,3,3,3,3,3,3,2,1], bestDe: 'Mai–Oktober', bestEn: 'May–October' },
+          { id: 'isaan', lat: 16.88, lon: 101.79, shortDe: 'Isaan', shortEn: 'Isaan', nameDe: 'Isaan & Phu Kradueng', nameEn: 'Isaan Plateau', elev: '150–1.300 m', rain: '1.100–1.600 mm/a', descDe: 'Sandstein-Tafelberge und Trockenwälder mit Riesenwasserwanzen, Pracht- und Nashornkäfern.', descEn: 'Sandstone mesas rich in giant water bugs, jewel and rhino beetles.', season: [1,1,1,2,3,3,3,3,3,2,1,1], bestDe: 'Mai–September', bestEn: 'May–September' },
+          { id: 'west', lat: 12.80, lon: 99.45, shortDe: 'Westen', shortEn: 'West', nameDe: 'Kaeng Krachan', nameEn: 'Kaeng Krachan', elev: '150–1.500 m', rain: '1.600–2.400 mm/a', descDe: 'Immergrüner Regenwald, berühmt für riesige Schmetterlings-Ansammlungen (300+ Arten).', descEn: 'Famous for immense 300+ species mud-puddling butterfly flocks.', season: [1,2,3,3,3,3,3,2,2,2,2,1], bestDe: 'März–Juli', bestEn: 'March–July' },
+          { id: 'central', lat: 14.44, lon: 101.37, shortDe: 'Khao Yai', shortEn: 'Khao Yai', nameDe: 'Zentral & Khao Yai', nameEn: 'Khao Yai & Central', elev: '0–1.351 m', rain: '1.400–2.200 mm/a', descDe: 'UNESCO-Monsunwald und Mangroven mit Laternenträgern, Atlas-Spinnern und synchronen Glühwürmchen.', descEn: 'UNESCO monsoon forest with atlas moths and synchronous fireflies.', season: [1,1,2,2,3,3,3,3,3,3,2,1], bestDe: 'Mai–Oktober', bestEn: 'May–October' },
+          { id: 'east', lat: 12.05, lon: 102.33, shortDe: 'Osten', shortEn: 'East', nameDe: 'Osten & Koh Chang', nameEn: 'East & Koh Chang', elev: '0–1.670 m', rain: '2.400–4.000 mm/a', descDe: 'Niederschlagsreichster Landesteil mit Wasserfällen — exzellent für Libellen, Spinnen und Reptilien.', descEn: 'Rain-rich waterfalls ideal for odonates, arachnids, and reptiles.', season: [2,2,2,3,3,3,3,3,3,3,2,2], bestDe: 'April–Oktober', bestEn: 'April–October' },
+          { id: 'andaman', lat: 8.91, lon: 98.53, shortDe: 'Khao Sok', shortEn: 'Khao Sok', nameDe: 'Andaman & Khao Sok', nameEn: 'Andaman & Khao Sok', elev: '0–960 m', rain: '2.800–3.800 mm/a', descDe: 'Uralter Regenwald zwischen Kalksteintürmen mit Orchideenmantis, Riesenskorpionen und Flugfröschen.', descEn: 'Ancient karst rainforest with orchid mantises and flying frogs.', season: [2,2,2,3,3,3,3,3,3,3,3,2], bestDe: 'Mai–Nov (Nacht)', bestEn: 'May–Nov (Night)' },
+          { id: 'gulf', lat: 8.49, lon: 99.73, shortDe: 'Golfküste', shortEn: 'Gulf', nameDe: 'Khao Luang & Samui', nameEn: 'Gulf & Khao Luang', elev: '0–1.835 m', rain: '1.800–2.600 mm/a', descDe: 'Ostseite der Halbinsel: der Nordost-Monsun bringt hier den Hauptregen von Oktober bis Januar.', descEn: 'Northeast monsoon peaks here from October to January.', season: [3,2,2,2,2,2,2,2,2,3,3,3], bestDe: 'Oktober–Januar', bestEn: 'October–January' },
+          { id: 'deepsouth', lat: 5.80, lon: 101.82, shortDe: 'Süden', shortEn: 'Deep South', nameDe: 'Hala-Bala / Sundaland', nameEn: 'Hala-Bala Sundaland', elev: '50–1.500 m', rain: '2.600–3.500 mm/a', descDe: 'Äquatorialer Regenwald mit Geigenkäfer, Riesenwaldameise und Wallace-Flugfrosch.', descEn: 'Equatorial rainforest hosting the violin beetle and Wallace’s flying frog.', season: [3,2,2,3,3,3,3,3,3,3,3,3], bestDe: 'Ganzjährig', bestEn: 'Year-round' }
+        ]
+      }
+    ];
+
+    const state = {
+      lang: window.SpheriumCore ? window.SpheriumCore.getLang() : 'de',
+      biomeFilter: 'all',
+      activeBook: BOOKS[0],
+      activeRegion: BOOKS[0].regions[1], // Etosha default highlight
+      readerOpen: false,
+      ambient: false
+    };
+
+    // === UNIFIED HIGH-DETAIL RELIEF GLOBE (ARCHIVAL CARTOGRAPHY SHADER) ===
+    const isCompact = detectCompactDevice();
+    const container = document.getElementById('globe-container');
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x10171D);
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 120);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.06;
+    controls.enablePan = false; controls.minDistance = 2.1; controls.maxDistance = 6.2;
+
+    const R = 1.6;
+    const globeUniforms = {
+      uTopoTex: { value: null }, uWaterTex: { value: null }, uTexReady: { value: 0.0 }, uTexFade: { value: 0.0 },
+      uReliefScale: { value: 0.056 },
+      uSunDir: { value: new THREE.Vector3(-0.6, 0.55, 0.7).normalize() },
+      uFocusPos: { value: latLonToVec3(BOOKS[0].lat, BOOKS[0].lon, 1).normalize() },
+      uFocusColor: { value: new THREE.Color(BOOKS[0].color) },
+      uTime: { value: 0.0 }
+    };
+
+    const globeMesh = new THREE.Mesh(
+      createReliefSphereGeometry(R, isCompact),
+      new THREE.ShaderMaterial({
+        uniforms: globeUniforms,
+        vertexShader: /* glsl */ `
+          uniform sampler2D uTopoTex; uniform sampler2D uWaterTex; uniform float uTexReady; uniform float uTexFade; uniform float uReliefScale;
+          varying vec2 vUv; varying vec3 vNormalWorld; varying vec3 vPosWorld; varying vec3 vPosLocal;
+          ${SPHERIUM_GLSL.EARTH_SAMPLE_CHUNK}
+          void main() {
+            vUv = uv; vPosLocal = position;
+            float e = uTexReady > 0.5 ? sphSampleElevFast(uTopoTex, uWaterTex, uv) : 0.0;
+            vec3 d = position + normal * (e * uReliefScale * uTexFade);
+            vec4 wp = modelMatrix * vec4(d, 1.0);
+            vPosWorld = wp.xyz; vNormalWorld = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          precision highp float;
+          uniform sampler2D uTopoTex; uniform sampler2D uWaterTex; uniform float uTexReady; uniform float uTexFade;
+          uniform vec3 uSunDir; uniform vec3 uFocusPos; uniform vec3 uFocusColor; uniform float uTime;
+          varying vec2 vUv; varying vec3 vNormalWorld; varying vec3 vPosWorld; varying vec3 vPosLocal;
+          ${SPHERIUM_GLSL.NOISE_CHUNK}
+          ${SPHERIUM_GLSL.EARTH_SAMPLE_CHUNK}
+          ${SPHERIUM_GLSL.RELIEF_LIGHTING_CHUNK}
+          void main() {
+            vec3 Nbase = normalize(vNormalWorld);
+            vec3 V = normalize(cameraPosition - vPosWorld);
+            vec3 L = normalize(uSunDir);
+            float lat = (vUv.y - 0.5) * 180.0;
+            float lon = (vUv.x - 0.5) * 360.0;
+
+            vec3 earth = sphSampleEarth(uTopoTex, uWaterTex, vUv, uTexReady);
+            float land = earth.x; float elev = earth.y; float coast = earth.z;
+
+            vec3 N = sphComputeReliefNormal(uTopoTex, uWaterTex, vUv, Nbase, vPosLocal, land, 38.0 * uTexFade, 0.009 * uTexFade, uTexReady);
+            float shadow = sphComputeReliefShadow(uTopoTex, uWaterTex, vUv, Nbase, L, land, elev, 0.96 * uTexFade, uTexReady);
+            float ao = sphComputeReliefAO(uTopoTex, vUv, land, coast, uTexReady);
+
+            // Archival Prussian-slate ocean + warm parchment/travertine sculpted relief
+            vec3 seaDeep = vec3(0.055, 0.106, 0.145);
+            vec3 seaShelf = vec3(0.118, 0.214, 0.268);
+            vec3 seaCol = mix(seaDeep, seaShelf, coast);
+
+            vec3 pLow = vec3(0.415, 0.365, 0.305);
+            vec3 pMid = vec3(0.710, 0.640, 0.525);
+            vec3 pHi  = vec3(0.945, 0.902, 0.818);
+            vec3 landCol = mix(pLow, pMid, smoothstep(0.04, 0.34, elev));
+            landCol = mix(landCol, pHi, smoothstep(0.34, 0.78, elev));
+
+            float iso = smoothstep(0.925, 0.992, abs(sin(elev * 38.0)));
+            landCol = mix(landCol, vec3(0.28, 0.22, 0.16), iso * 0.22);
+
+            vec3 albedo = mix(seaCol, landCol, land);
+            float shore = smoothstep(0.18, 0.48, land) * (1.0 - smoothstep(0.48, 0.82, land));
+            albedo = mix(albedo, vec3(0.92, 0.86, 0.74), shore * 0.34);
+            albedo = mix(albedo, vec3(0.90, 0.86, 0.78), sphGraticule(lat, lon) * 0.92);
+
+            // Warm golden-hour raking key light + 4-tap mountain shadows
+            float diff = max(dot(N, L), 0.0);
+            vec3 H = normalize(L + V);
+            float spec = pow(max(dot(N, H), 0.0), 42.0) * (1.0 - land) * shadow * 0.18;
+            vec3 lit = albedo * (0.42 + 0.90 * diff * shadow) * ao + vec3(0.96, 0.90, 0.78) * spec;
+
+            // Pulsing expedition spotlight ring on active Feldbuch country
+            float ang = acos(clamp(dot(normalize(vPosLocal), normalize(uFocusPos)), -1.0, 1.0));
+            float ringRad = 0.09 + fract(uTime * 0.38) * 0.18;
+            float ring = smoothstep(0.015, 0.0, abs(ang - ringRad)) * (1.0 - (ringRad - 0.09) / 0.18);
+            float spot = smoothstep(0.34, 0.0, ang) * 0.16;
+            lit += uFocusColor * (ring * 0.75 + spot);
+
+            float fresnel = pow(1.0 - max(dot(Nbase, V), 0.0), 3.3);
+            lit += vec3(0.68, 0.58, 0.46) * fresnel * 0.24;
+            gl_FragColor = vec4(lit, 1.0);
+          }
+        `
+      })
+    );
+    scene.add(globeMesh);
+
+    const atmo = createAtmosphereMesh(R, { scale: 1.046, dayColor: 0xCBB18D, nightColor: 0x26211A, intensity: 0.40 });
+    scene.add(atmo);
+    const starfield = createStarfield({ count: isCompact ? 1400 : 2400, radiusMin: 22, radiusMax: 58, brightness: 0.28 });
+    scene.add(starfield);
+    renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
+
+    let texFadeActive = false;
+    loadEarthRasters('../rail/assets/').then((res) => {
+      globeUniforms.uTopoTex.value = res.topoTex;
+      globeUniforms.uWaterTex.value = res.waterTex;
+      globeUniforms.uTexReady.value = 1.0;
+      texFadeActive = true;
+    }).catch(() => {});
+
+    // Elevated expedition connecting arcs between Namibia -> Thailand -> Taiwan
+    const arcGroup = new THREE.Group(); scene.add(arcGroup);
+    [[BOOKS[0], BOOKS[2]], [BOOKS[2], BOOKS[1]], [BOOKS[0], BOOKS[1]]].forEach(([a, b], i) => {
+      const geo = createElevatedArc(a.lat, a.lon, b.lat, b.lon, R + 0.02, i === 2 ? 0.36 : 0.22, 52);
+      arcGroup.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xD4A373, transparent: true, opacity: i === 2 ? 0.18 : 0.34 })));
+    });
+
+    // Primary Field-Book Beacons & Sub-Region Pins
+    const bookEntries = [];
+    const subPinGroup = new THREE.Group(); scene.add(subPinGroup);
+    const subPinHits = [];
+
+    const stemGeo = new THREE.CylinderGeometry(0.005, 0.003, 0.11, 8);
+    const beaconGeo = new THREE.SphereGeometry(0.032, 16, 16);
+    const hitGeo = new THREE.SphereGeometry(0.11, 8, 8);
+    const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+
+    BOOKS.forEach(book => {
+      const grp = new THREE.Group();
+      const pos = latLonToVec3(book.lat, book.lon, R + 0.015);
+      grp.position.copy(pos);
+      grp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pos.clone().normalize());
+      const col = new THREE.Color(book.color);
+      const stem = new THREE.Mesh(stemGeo, new THREE.MeshBasicMaterial({ color: col }));
+      stem.position.y = 0.055;
+      grp.add(stem);
+      const dotMat = new THREE.MeshBasicMaterial({ color: col });
+      const dot = new THREE.Mesh(beaconGeo, dotMat); dot.position.y = 0.12; grp.add(dot);
+      const ringMat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.72 });
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.044, 0.060, 32), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.018; grp.add(ring);
+      const hit = new THREE.Mesh(hitGeo, hitMat); hit.position.y = 0.08; hit.userData.book = book; grp.add(hit);
+      scene.add(grp);
+      bookEntries.push({ book, grp, dot, ring, ringMat, hit });
+    });
+
+    function rebuildSubPins(book) {
+      while (subPinGroup.children.length) {
+        const c = subPinGroup.children.pop();
+        c.traverse(o => { o.geometry?.dispose(); if (o.material && o.material !== hitMat) o.material.dispose(); });
+      }
+      subPinHits.length = 0;
+      const col = new THREE.Color(book.color);
+      book.regions.forEach(reg => {
+        const isSel = state.activeRegion && state.activeRegion.id === reg.id;
+        const g = new THREE.Group();
+        const pos = latLonToVec3(reg.lat, reg.lon, R + 0.024);
+        g.position.copy(pos);
+        g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pos.clone().normalize());
+        const m = new THREE.Mesh(new THREE.SphereGeometry(isSel ? 0.020 : 0.013, 12, 12), new THREE.MeshBasicMaterial({ color: isSel ? 0xFFF3DE : col }));
+        m.position.y = isSel ? 0.028 : 0.018; g.add(m);
+        const h = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), hitMat);
+        h.position.y = 0.022; h.userData.region = reg; g.add(h);
+        subPinGroup.add(g); subPinHits.push(h);
+      });
+    }
+
+    let flyTarget = null;
+    function focusCamera(lat, lon, dist) {
+      flyTarget = latLonToVec3(lat, lon, dist);
+    }
+
+    function selectBook(book, regionId = null) {
+      state.activeBook = book;
+      state.activeRegion = (regionId && book.regions.find(r => r.id === regionId)) || book.regions[0];
+      document.documentElement.style.setProperty('--book-accent', book.color);
+      document.getElementById('fbDossier').style.setProperty('--book-accent', book.color);
+      globeUniforms.uFocusPos.value.copy(latLonToVec3(book.lat, book.lon, 1).normalize());
+      globeUniforms.uFocusColor.value.set(book.color);
+      rebuildSubPins(book);
+      renderDossier();
+      renderDock();
+      focusCamera(book.lat, book.lon, book.camDist);
+      if (window.SpheriumState) {
+        window.SpheriumState.saveView({ lat: book.lat, lon: book.lon, zoom: book.zoom, regionName: book.countryName, countryName: book.countryName, planet: 'earth' });
+      }
+    }
+
+    function selectRegion(reg) {
+      state.activeRegion = reg;
+      rebuildSubPins(state.activeBook);
+      renderRegionBox();
+      document.querySelectorAll('.fb-rchip').forEach(el => el.classList.toggle('active', el.dataset.regId === reg.id));
+      focusCamera(reg.lat, reg.lon, Math.min(state.activeBook.camDist, 2.75));
+    }
+
+    function renderDock() {
+      const dock = document.getElementById('fbBottomDock'); dock.innerHTML = '';
+      const visible = state.biomeFilter === 'all' ? BOOKS : BOOKS.filter(b => b.biome === state.biomeFilter);
+      visible.forEach(b => {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'fb-dock-btn' + (b.id === state.activeBook.id ? ' active' : '');
+        btn.style.setProperty('--book-color', b.color);
+        btn.innerHTML = `<span class="fb-dock-dot"></span><span class="fb-dock-code">${b.code}</span><span>${state.lang === 'en' ? b.titleEn : b.titleDe}</span>`;
+        btn.addEventListener('click', () => selectBook(b));
+        dock.appendChild(btn);
+      });
+    }
+
+    function renderRegionBox() {
+      const r = state.activeRegion; if (!r) return;
+      const d = I18N[state.lang] || I18N.de;
+      const months = state.lang === 'en' ? MONTHS_EN : MONTHS_DE;
+      document.getElementById('fbRegName').textContent = state.lang === 'en' ? r.nameEn : r.nameDe;
+      document.getElementById('fbRegMeta').textContent = `${r.elev} · ${r.rain}`;
+      document.getElementById('fbRegDesc').textContent = state.lang === 'en' ? r.descEn : r.descDe;
+      const sg = document.getElementById('fbSeasonGrid'); sg.innerHTML = '';
+      r.season.forEach((v, i) => {
+        const cell = document.createElement('div'); cell.className = 'fb-s-cell';
+        cell.innerHTML = `<div class="fb-s-bar v${v}"></div><span class="fb-s-lbl">${months[i]}</span>`;
+        sg.appendChild(cell);
+      });
+      document.getElementById('fbRegBest').textContent = `${d.bestLbl} ${state.lang === 'en' ? r.bestEn : r.bestDe}`;
+    }
+
+    function renderDossier() {
+      const b = state.activeBook, d = I18N[state.lang] || I18N.de;
+      document.getElementById('fbCode').textContent = `${b.code} · ${b.countryName.toUpperCase()}`;
+      document.getElementById('fbTitle').textContent = state.lang === 'en' ? b.titleEn : b.titleDe;
+      document.getElementById('fbSub').textContent = state.lang === 'en' ? b.subEn : b.subDe;
+      document.getElementById('fbSpecies').textContent = b.species;
+      document.getElementById('fbCats').textContent = b.categories;
+      document.getElementById('fbRegs').textContent = b.regions.length;
+      document.getElementById('fbDesc').textContent = state.lang === 'en' ? b.descEn : b.descDe;
+      document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+
+      const chips = document.getElementById('fbRegionChips'); chips.innerHTML = '';
+      b.regions.forEach(r => {
+        const c = document.createElement('button'); c.type = 'button'; c.className = 'fb-rchip' + (state.activeRegion?.id === r.id ? ' active' : '');
+        c.dataset.regId = r.id; c.textContent = state.lang === 'en' ? r.shortEn : r.shortDe;
+        c.addEventListener('click', () => selectRegion(r)); chips.appendChild(c);
+      });
+      renderRegionBox();
+    }
+
+    // Integrated Archival Reader Overlay
+    const reader = document.getElementById('fbReader'), frame = document.getElementById('fbReaderFrame');
+    function openReader() {
+      const b = state.activeBook;
+      state.readerOpen = true;
+      document.getElementById('fbReaderTitle').textContent = `${b.code} · ${state.lang === 'en' ? b.titleEn : b.titleDe}`;
+      document.getElementById('fbReaderExt').href = b.href;
+      frame.src = b.href;
+      reader.classList.add('open');
+      reader.setAttribute('aria-hidden', 'false');
+    }
+    function closeReader() {
+      state.readerOpen = false;
+      reader.classList.remove('open');
+      reader.setAttribute('aria-hidden', 'true');
+      frame.src = 'about:blank';
+    }
+
+    document.getElementById('fbOpenReaderBtn').addEventListener('click', openReader);
+    document.getElementById('fbReaderClose').addEventListener('click', closeReader);
+
+    document.getElementById('fbReliefBtn').addEventListener('click', () => {
+      if (!window.SpheriumBridge) return;
+      const b = state.activeBook;
+      window.SpheriumBridge.sendToRelief({
+        origin: 'fieldbooks',
+        moduleTitle: 'Feldbücher Atlas',
+        accentColor: b.color,
+        regionName: b.countryName,
+        countryName: b.countryName,
+        lat: b.lat, lon: b.lon, zoom: b.zoom, spanKm: b.spanKm,
+        planet: 'earth', reliefMode: 'dem'
+      });
+    });
+
+    document.querySelectorAll('.filter-pill').forEach(pill => pill.addEventListener('click', () => {
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      state.biomeFilter = pill.dataset.biome;
+      const vis = state.biomeFilter === 'all' ? BOOKS : BOOKS.filter(b => b.biome === state.biomeFilter);
+      bookEntries.forEach(e => { e.grp.visible = vis.includes(e.book); });
+      if (!vis.includes(state.activeBook) && vis.length) selectBook(vis[0]);
+      else renderDock();
+    }));
+
+    // Raycast hover & click
+    const raycaster = new THREE.Raycaster(), tooltip = document.getElementById('fb-tooltip');
+    let down = { x: 0, y: 0 };
+    renderer.domElement.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; flyTarget = null; });
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      const r = renderer.domElement.getBoundingClientRect();
+      raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+      const subHit = raycaster.intersectObjects(subPinHits, false);
+      if (subHit.length) {
+        const reg = subHit[0].object.userData.region;
+        tooltip.textContent = state.lang === 'en' ? reg.nameEn : reg.nameDe;
+        tooltip.style.left = e.clientX + 'px'; tooltip.style.top = e.clientY + 'px'; tooltip.classList.add('visible');
+        renderer.domElement.style.cursor = 'pointer'; return;
+      }
+      const visHits = bookEntries.filter(x => x.grp.visible).map(x => x.hit);
+      const bh = raycaster.intersectObjects(visHits, false);
+      if (bh.length) {
+        const bk = bh[0].object.userData.book;
+        tooltip.textContent = `${bk.code} · ${state.lang === 'en' ? bk.titleEn : bk.titleDe}`;
+        tooltip.style.left = e.clientX + 'px'; tooltip.style.top = e.clientY + 'px'; tooltip.classList.add('visible');
+        renderer.domElement.style.cursor = 'pointer';
+      } else { tooltip.classList.remove('visible'); renderer.domElement.style.cursor = 'grab'; }
+    });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+      const r = renderer.domElement.getBoundingClientRect();
+      raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+      const subHit = raycaster.intersectObjects(subPinHits, false);
+      if (subHit.length) { selectRegion(subHit[0].object.userData.region); return; }
+      const visHits = bookEntries.filter(x => x.grp.visible).map(x => x.hit);
+      const bh = raycaster.intersectObjects(visHits, false);
+      if (bh.length) selectBook(bh[0].object.userData.book);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.readerOpen) { closeReader(); return; }
+      if (state.readerOpen) return;
+      const vis = state.biomeFilter === 'all' ? BOOKS : BOOKS.filter(b => b.biome === state.biomeFilter);
+      if (e.key === 'ArrowRight') selectBook(vis[(vis.indexOf(state.activeBook) + 1) % vis.length]);
+      else if (e.key === 'ArrowLeft') selectBook(vis[(vis.indexOf(state.activeBook) - 1 + vis.length) % vis.length]);
+      else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') openReader();
+    });
+
+    window.addEventListener('spherium:langchange', (e) => { if (e.detail?.lang) { state.lang = e.detail.lang; renderDossier(); renderDock(); } });
+    window.addEventListener('spherium:ambient', (e) => { state.ambient = Boolean(e.detail?.ambient); });
+    window.addEventListener('spherium:flyto', (e) => {
+      if (!e.detail || !Number.isFinite(e.detail.lat)) return;
+      let nearest = BOOKS[0], best = Infinity;
+      BOOKS.forEach(b => { const d = Math.hypot(b.lat - e.detail.lat, b.lon - e.detail.lon); if (d < best) { best = d; nearest = b; } });
+      selectBook(nearest);
+      focusCamera(e.detail.lat, e.detail.lon, 3.6);
+    });
+    window.addEventListener('resize', () => {
+      const pr = Math.min(window.devicePixelRatio || 1, 2);
+      camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+      renderer.setPixelRatio(pr);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      if (starfield?.userData?.uniforms) starfield.userData.uniforms.uPixelRatio.value = pr;
+    });
+
+    // Choose initial book closest to saved anchor if set, else Namibia
+    let initBook = BOOKS[0];
+    const anchor = window.SpheriumCore ? window.SpheriumCore.getAnchor() : null;
+    if (anchor) {
+      let bd = Infinity;
+      BOOKS.forEach(b => { const d = Math.hypot(b.lat - anchor.lat, b.lon - anchor.lon); if (d < bd) { bd = d; initBook = b; } });
+    }
+    camera.position.copy(latLonToVec3(initBook.lat, initBook.lon, 4.1));
+    selectBook(initBook, initBook.id === 'namibia' ? 'etosha' : null);
+
+    let last = performance.now(), signaled = false;
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      globeUniforms.uTime.value = now * 0.001;
+      if (texFadeActive && globeUniforms.uTexFade.value < 1.0) globeUniforms.uTexFade.value = Math.min(1.0, globeUniforms.uTexFade.value + dt / 0.35);
+
+      if (flyTarget) { camera.position.lerp(flyTarget, 0.065); if (camera.position.distanceTo(flyTarget) < 0.03) flyTarget = null; }
+      else if (state.ambient) { const a = dt * 0.09; const x = camera.position.x, z = camera.position.z; camera.position.x = x * Math.cos(a) - z * Math.sin(a); camera.position.z = x * Math.sin(a) + z * Math.cos(a); }
+
+      // Golden-hour raking relief light tracking camera
+      const dir = camera.position.clone().normalize();
+      const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
+      globeUniforms.uSunDir.value.copy(dir).multiplyScalar(0.58).addScaledVector(right, -0.60).addScaledVector(new THREE.Vector3(0, 1, 0), 0.50).normalize();
+      atmo.userData.uniforms.uSunDir.value.copy(globeUniforms.uSunDir.value);
+
+      const pulse = (now * 0.00075) % 1;
+      bookEntries.forEach(e => {
+        const active = e.book.id === state.activeBook.id;
+        e.ring.scale.setScalar(active ? 1 + pulse * 2.1 : 1.0);
+        e.ringMat.opacity = active ? (1 - pulse) * 0.85 : 0.45;
+      });
+
+      controls.update();
+      renderer.render(scene, camera);
+      if (!signaled && window.SpheriumCore) { signaled = true; requestAnimationFrame(() => window.SpheriumCore.signalReady({ module: 'fieldbooks' })); }
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

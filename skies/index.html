@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="de" data-module="skies">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <style>html,body{background:#090D16;color:#C9D6E8;margin:0;}</style>
+  <title>SPHERIUM · Silent Skies — Lichtkarte &amp; Zugvogel-Flyways</title>
+  <meta name="description" content="Globale Lichtverschmutzung auf einem 2K-Relief-Nachtglobus mit City Dimming, 4.200 Zugvogel-Partikeln, Bortle-Okular und 25 Dark-Sky-Parks." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/spherium-core.css" />
+  <script src="../shared/spherium-state.js"></script>
+  <script src="../shared/spherium-bridge.js"></script>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg-indigo: #090D16;
+      --bg-panel: rgba(9, 13, 22, 0.78);
+      --bg-panel-strong: rgba(9, 13, 22, 0.92);
+      --amber: #E89B3C;
+      --silver: #C9D6E8;
+      --silver-dim: rgba(201, 214, 232, 0.58);
+      --silver-faint: rgba(201, 214, 232, 0.30);
+      --cyan: #8ED8E8;
+      --hairline: rgba(201, 214, 232, 0.14);
+      --hairline-strong: rgba(201, 214, 232, 0.28);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg-indigo); color: var(--silver);
+      font-family: var(--font-sans); font-size: 13px; line-height: 1.45;
+      user-select: none; -webkit-font-smoothing: antialiased;
+    }
+
+    #canvas-container { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #canvas-container:active { cursor: grabbing; }
+    #canvas-container canvas { display: block; width: 100%; height: 100%; }
+
+    .glass {
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(201, 214, 232, 0.06);
+    }
+
+    /* Season & Layer Pills cleanly below unified SpheriumCore topbar */
+    .season-bar {
+      position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 20;
+      display: inline-flex; align-items: center; padding: 4px; border-radius: 999px; gap: 4px;
+      max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none;
+      transition: opacity 280ms var(--ease);
+    }
+    .season-bar::-webkit-scrollbar { display: none; }
+    .season-pill {
+      border: 1px solid transparent; background: transparent; color: var(--silver-dim);
+      font-family: var(--font-sans); font-size: 11.5px; font-weight: 450;
+      padding: 6px 13px; border-radius: 999px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+      transition: all 180ms var(--ease);
+    }
+    .season-pill:hover { color: var(--silver); }
+    .season-pill.active { background: rgba(201, 214, 232, 0.14); border-color: rgba(201, 214, 232, 0.26); color: var(--silver); font-weight: 500; }
+    .season-pill svg { width: 12px; height: 12px; opacity: 0.85; }
+    .info-pill-btn {
+      width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--hairline);
+      background: transparent; color: var(--silver-dim); font-family: var(--font-mono);
+      font-size: 11px; font-weight: 600; cursor: pointer; flex-shrink: 0; margin-left: 2px;
+    }
+    .info-pill-btn:hover { color: var(--amber); border-color: var(--amber); }
+
+    .click-hint {
+      position: fixed; bottom: 118px; left: 50%; transform: translateX(-50%); z-index: 15;
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; color: var(--silver-dim);
+      padding: 4px 12px; border-radius: 999px; background: rgba(9, 13, 22, 0.56);
+      border: 1px solid rgba(201, 214, 232, 0.10); pointer-events: none; transition: opacity 0.5s ease;
+    }
+    .click-hint.hidden { opacity: 0; }
+
+    /* Hover Tooltip for Dark-Sky Parks */
+    .park-tooltip {
+      position: fixed; z-index: 30; pointer-events: none;
+      padding: 5px 10px; border-radius: 8px;
+      background: rgba(9, 13, 22, 0.92); border: 1px solid var(--hairline-strong);
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--cyan);
+      opacity: 0; transform: translate(-50%, -135%); transition: opacity 120ms ease; white-space: nowrap;
+    }
+    .park-tooltip.visible { opacity: 1; }
+
+    /* Bottom City Dimming Instrument */
+    .bottom-instrument {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 20;
+      width: min(560px, calc(100vw - 24px)); border-radius: 16px; padding: 13px 18px 15px;
+      transition: opacity 280ms var(--ease);
+    }
+    .instrument-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
+    .instrument-title { display: flex; align-items: center; gap: 10px; }
+    .instrument-label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--silver); }
+    .instrument-readout { font-family: var(--font-mono); font-size: 18px; font-weight: 500; color: var(--amber); font-variant-numeric: tabular-nums; transition: color 0.3s ease; }
+    .instrument-readout.calm { color: var(--cyan); }
+    .instrument-metrics { display: flex; align-items: center; gap: 14px; font-family: var(--font-mono); font-size: 10px; color: var(--silver-dim); }
+    .metric-val { color: var(--silver); font-variant-numeric: tabular-nums; }
+
+    .slider-wrap { position: relative; padding: 6px 0 18px; }
+    .dimming-slider {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 2px;
+      background: linear-gradient(90deg, var(--amber) 0%, var(--cyan) 100%); border-radius: 2px; outline: none; cursor: pointer;
+    }
+    .dimming-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--bg-indigo); border: 2px solid var(--silver);
+      box-shadow: 0 0 0 3px rgba(9, 13, 22, 0.8), 0 2px 10px rgba(0, 0, 0, 0.6); cursor: ew-resize;
+    }
+    .slider-ticks { position: absolute; left: 8px; right: 8px; bottom: 0; display: flex; justify-content: space-between; pointer-events: none; }
+    .tick { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .tick-line { width: 1px; height: 5px; background: var(--hairline-strong); }
+    .tick-label { font-family: var(--font-mono); font-size: 9px; color: var(--silver-faint); }
+
+    /* Right Bortle Inspector Capsule */
+    .bortle-inspector {
+      position: fixed; top: 50%; right: 16px; transform: translate(24px, -50%); z-index: 22;
+      width: 304px; max-height: calc(100vh - 150px); overflow-y: auto;
+      border-radius: 16px; padding: 15px; opacity: 0; pointer-events: none;
+      transition: opacity 280ms var(--ease), transform 280ms var(--ease);
+    }
+    .bortle-inspector.open { opacity: 1; pointer-events: auto; transform: translate(0, -50%); }
+    .inspector-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 11px; border-bottom: 1px solid var(--hairline); }
+    .inspector-coords { font-family: var(--font-mono); font-size: 10px; color: var(--silver-dim); letter-spacing: 0.05em; }
+    .inspector-place { font-size: 14px; font-weight: 500; color: var(--silver); margin-top: 2px; }
+    .close-btn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--hairline); background: transparent; color: var(--silver-dim); cursor: pointer; font-size: 14px; }
+    .close-btn:hover { color: var(--silver); border-color: var(--hairline-strong); }
+
+    .ocular-section { display: flex; flex-direction: column; align-items: center; padding: 12px 0 10px; border-bottom: 1px solid var(--hairline); }
+    .ocular-frame { width: 156px; height: 156px; border-radius: 50%; padding: 3px; border: 1px solid var(--hairline-strong); box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.8); }
+    #sky-ocular { width: 100%; height: 100%; border-radius: 50%; display: block; }
+    .ocular-caption { margin-top: 7px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--silver-faint); }
+
+    .bortle-block { padding: 10px 0; border-bottom: 1px solid var(--hairline); }
+    .bortle-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 5px; }
+    .field-label { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--silver-dim); }
+    .bortle-class-val { font-family: var(--font-mono); font-size: 14.5px; font-weight: 500; color: var(--silver); }
+    .bortle-bars { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; margin: 5px 0 6px; }
+    .bortle-bar { height: 5px; border-radius: 2px; background: rgba(201, 214, 232, 0.1); transition: background 0.25s ease; }
+    .bortle-desc { font-size: 11.5px; color: var(--silver-dim); }
+
+    .stats-grid { display: grid; gap: 9px; padding: 10px 0; }
+    .stat-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .stat-value { font-family: var(--font-mono); font-size: 12.5px; color: var(--silver); font-variant-numeric: tabular-nums; }
+    .park-box { padding-top: 7px; border-top: 1px solid var(--hairline); }
+    .park-name { font-size: 12px; color: var(--silver); margin-top: 2px; }
+    .park-dist { font-family: var(--font-mono); font-size: 10.5px; color: var(--cyan); margin-top: 1px; }
+
+    .relief-cta-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 34px; width: 100%; padding: 0 14px; border-radius: 999px;
+      border: 1px solid rgba(232, 155, 60, 0.50);
+      background: linear-gradient(135deg, rgba(232, 155, 60, 0.22), rgba(9, 13, 22, 0.90));
+      color: var(--silver); font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
+      letter-spacing: 0.04em; cursor: pointer; transition: all 180ms var(--ease);
+    }
+    .relief-cta-btn:hover { border-color: var(--amber); transform: translateY(-1px); }
+
+    /* Info Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 9800;
+      background: rgba(5, 8, 15, 0.72); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      opacity: 0; pointer-events: none; transition: opacity 220ms ease;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal-card { width: min(540px, 100%); max-height: 86vh; overflow-y: auto; border-radius: 16px; padding: 20px 22px; background: var(--bg-panel-strong); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--hairline); margin-bottom: 14px; }
+    .modal-title { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.12em; color: var(--silver); }
+    .modal-section { margin-bottom: 13px; }
+    .modal-section h3 { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--amber); margin-bottom: 4px; }
+    .modal-section p { font-size: 12.5px; color: var(--silver-dim); line-height: 1.55; }
+    .shortcuts-row { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 10px; border-top: 1px solid var(--hairline); font-family: var(--font-mono); font-size: 10.5px; color: var(--silver-dim); }
+    .kbd-badge { padding: 1px 6px; border: 1px solid var(--hairline-strong); border-radius: 4px; color: var(--silver); }
+
+    @media (max-width: 768px) {
+      .season-bar { top: 54px; padding: 3px; }
+      .season-pill { padding: 5px 10px; font-size: 11px; }
+      .bottom-instrument { bottom: 10px; padding: 11px 14px 13px; }
+      .instrument-metrics { display: none; }
+      .bortle-inspector { top: auto; bottom: 106px; right: 10px; left: 10px; width: auto; max-height: 50vh; transform: translateY(16px); }
+      .bortle-inspector.open { transform: translateY(0); }
+      .click-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="park-tooltip" class="park-tooltip"></div>
+
+  <!-- Season & Layer Pills -->
+  <nav class="season-bar glass" aria-label="Migration Layer">
+    <button type="button" class="season-pill active" data-mode="spring">
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M6 9.5V2.5M3.2 5.3L6 2.5l2.8 2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-i18n="modeSpring">Frühjahrszug</span>
+    </button>
+    <button type="button" class="season-pill" data-mode="autumn">
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M6 2.5v7M3.2 6.7L6 9.5l2.8-2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-i18n="modeAutumn">Herbstzug</span>
+    </button>
+    <button type="button" class="season-pill" data-mode="light">
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="6" cy="6" r="2.6"/><path d="M6 1.2v1.2M6 9.6v1.2M1.2 6h1.2M9.6 6h1.2" stroke-linecap="round"/></svg>
+      <span data-i18n="modeLight">Reine Lichtkarte</span>
+    </button>
+    <button type="button" class="info-pill-btn" id="btn-info" title="Info">i</button>
+  </nav>
+
+  <div id="click-hint" class="click-hint" data-i18n="clickHint">Globus oder Dark-Sky-Park anklicken</div>
+
+  <!-- Bottom City Dimming Instrument -->
+  <section class="bottom-instrument glass" aria-label="City Dimming Control">
+    <div class="instrument-header">
+      <div class="instrument-title">
+        <span class="instrument-label" data-i18n="dimmingLabel">City Dimming</span>
+        <span class="instrument-readout" id="dimming-value">0%</span>
+      </div>
+      <div class="instrument-metrics">
+        <span><span data-i18n="metricSkyglow">Skyglow</span> <span class="metric-val" id="metric-skyglow">100%</span></span>
+        <span><span data-i18n="metricCorridors">Korridor-Ruhe</span> <span class="metric-val" id="metric-calm">34%</span></span>
+      </div>
+    </div>
+    <div class="slider-wrap">
+      <input type="range" id="dimming-slider" class="dimming-slider" min="0" max="100" value="0" step="1" aria-label="City Dimming Percentage" />
+      <div class="slider-ticks">
+        <div class="tick"><span class="tick-line"></span><span class="tick-label">0</span></div>
+        <div class="tick"><span class="tick-line"></span><span class="tick-label">25</span></div>
+        <div class="tick"><span class="tick-line"></span><span class="tick-label">50</span></div>
+        <div class="tick"><span class="tick-line"></span><span class="tick-label">75</span></div>
+        <div class="tick"><span class="tick-line"></span><span class="tick-label">100%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bortle Inspector (Right Capsule) -->
+  <aside id="bortle-inspector" class="bortle-inspector glass" aria-label="Bortle Inspector">
+    <div class="inspector-head">
+      <div>
+        <div class="inspector-coords" id="insp-coords">51.05° N · 13.74° E</div>
+        <div class="inspector-place" id="insp-place">Dresden, DE</div>
+      </div>
+      <button type="button" class="close-btn" id="btn-close-inspector" aria-label="Close">×</button>
+    </div>
+    <div class="ocular-section">
+      <div class="ocular-frame"><canvas id="sky-ocular"></canvas></div>
+      <div class="ocular-caption" data-i18n="ocularCaption">Live All-Sky Okular · Zenit</div>
+    </div>
+    <div class="bortle-block">
+      <div class="bortle-row">
+        <span class="field-label" data-i18n="bortleLabel">Bortle-Klasse</span>
+        <span class="bortle-class-val" id="insp-bortle-val">6 / 9</span>
+      </div>
+      <div class="bortle-bars" id="insp-bortle-bars">
+        <div class="bortle-bar"></div><div class="bortle-bar"></div><div class="bortle-bar"></div>
+        <div class="bortle-bar"></div><div class="bortle-bar"></div><div class="bortle-bar"></div>
+        <div class="bortle-bar"></div><div class="bortle-bar"></div><div class="bortle-bar"></div>
+      </div>
+      <div class="bortle-desc" id="insp-bortle-desc">Heller Vorstadthimmel</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-row">
+        <span class="field-label" data-i18n="starsLabel">Sichtbare Sterne</span>
+        <span class="stat-value" id="insp-stars">~ 620</span>
+      </div>
+      <div class="park-box">
+        <div class="field-label" data-i18n="darkSkyLabel">Nächster Dark-Sky-Park</div>
+        <div class="park-name" id="insp-park-name">Sternenpark Westhavelland</div>
+        <div class="park-dist" id="insp-park-dist">198 km</div>
+      </div>
+    </div>
+    <button id="relief-send-btn" class="relief-cta-btn" type="button">
+      <span data-i18n="reliefBtn">An Relief Studio senden</span>
+      <span aria-hidden="true">↗</span>
+    </button>
+  </aside>
+
+  <!-- Info Modal -->
+  <div id="info-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card glass">
+      <div class="modal-head">
+        <div class="modal-title">SPH-09 · SILENT SKIES</div>
+        <button type="button" class="close-btn" id="btn-close-info" aria-label="Close">×</button>
+      </div>
+      <div class="modal-section"><h3 data-i18n="infoH1">Über dieses Instrument</h3><p data-i18n="infoP1"></p></div>
+      <div class="modal-section"><h3 data-i18n="infoH2">2K-Relief &amp; VIIRS-Modell</h3><p data-i18n="infoP2"></p></div>
+      <div class="modal-section"><h3 data-i18n="infoH3">Bortle-Skala &amp; Zugvögel</h3><p data-i18n="infoP3"></p></div>
+      <div class="shortcuts-row">
+        <span><span class="kbd-badge">P</span> Ambient</span>
+        <span><span class="kbd-badge">←</span><span class="kbd-badge">→</span> City Dimming</span>
+        <span><span class="kbd-badge">Esc</span> Close</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import {
+      SPHERIUM_GLSL,
+      loadEarthRasters,
+      createReliefSphereGeometry,
+      createAtmosphereMesh,
+      createStarfield,
+      latLonToVec3,
+      vec3ToLatLon,
+      haversineKm,
+      detectCompactDevice
+    } from '../shared/spherium-globe.js';
+
+    const I18N = {
+      de: {
+        modeSpring: 'Frühjahrszug', modeAutumn: 'Herbstzug', modeLight: 'Reine Lichtkarte',
+        clickHint: 'Globus oder Dark-Sky-Park anklicken',
+        dimmingLabel: 'City Dimming', metricSkyglow: 'Skyglow', metricCorridors: 'Korridor-Ruhe',
+        ocularCaption: 'Live All-Sky Okular · Zenit', bortleLabel: 'Bortle-Klasse',
+        starsLabel: 'Sichtbare Sterne', darkSkyLabel: 'Nächster Dark-Sky-Park',
+        reliefBtn: 'An Relief Studio senden',
+        ocean: 'Offener Ozean', remoteLand: 'Entlegene Region', nearPrefix: 'Raum ',
+        infoH1: 'Über dieses Instrument',
+        infoP1: 'Silent Skies (SPH-09) visualisiert globale Lichtverschmutzung auf dem hochauflösenden 2K-Relief-Globus und zeigt, wie nächtliches City Dimming den Sternenhimmel und 4 Zugvogel-Flyways beruhigt.',
+        infoH2: '2K-Relief & VIIRS-Modell',
+        infoP2: 'Stadtlicht-Kerne werden exakt entlang der realen 2K-Küstenlinien maskiert. Mondlicht-Reliefschatten machen Gebirge beim Dimmen sichtbar. Alle 25 Dark-Sky-Parks sind als leuchtende Cyan-Marker direkt anklickbar.',
+        infoH3: 'Bortle-Skala & Zugvögel',
+        infoP3: 'Die Bortle-Skala (1–9) reicht von ~4.800 sichtbaren Sternen (Naturhimmel) bis <100 (Innenstadt). 4.200 reaktive Partikel entlang der 4 Flyways streuen unter künstlichem Licht.',
+        bortleNames: ['', 'Ausgezeichneter dunkler Himmel', 'Typisch dunkler Himmel', 'Ländlicher Himmel', 'Übergang Land / Vorstadt', 'Vorstadthimmel', 'Heller Vorstadthimmel', 'Übergang Vorstadt / Stadt', 'Stadthimmel', 'Innerstädtischer Himmel']
+      },
+      en: {
+        modeSpring: 'Spring Migration', modeAutumn: 'Autumn Migration', modeLight: 'Light Map Only',
+        clickHint: 'Click globe or Dark-Sky Park',
+        dimmingLabel: 'City Dimming', metricSkyglow: 'Skyglow', metricCorridors: 'Corridor Calm',
+        ocularCaption: 'Live All-Sky Ocular · Zenith', bortleLabel: 'Bortle Class',
+        starsLabel: 'Visible Stars', darkSkyLabel: 'Nearest Dark-Sky Park',
+        reliefBtn: 'Send to Relief Studio',
+        ocean: 'Open Ocean', remoteLand: 'Remote Region', nearPrefix: 'Near ',
+        infoH1: 'About this Instrument',
+        infoP1: 'Silent Skies (SPH-09) visualizes global light pollution over the unified 2K relief globe and simulates how urban dimming restores dark skies and calms four nocturnal migratory flyways.',
+        infoH2: '2K Relief & VIIRS Model',
+        infoP2: 'City light cores are masked directly against real 2K coastlines while moonlit terrain self-shadows emerge as light dims. All 25 Dark-Sky Parks are clickable cyan beacons.',
+        infoH3: 'Bortle Scale & Flyways',
+        infoP3: 'The Bortle scale (1–9) spans ~4,800 visible stars (pristine dark sky) down to <100 (inner city). 4,200 migratory particles scatter dynamically under artificial light.',
+        bortleNames: ['', 'Excellent Dark-Sky Site', 'Typical Truly Dark Site', 'Rural Sky', 'Rural / Suburban Transition', 'Suburban Sky', 'Bright Suburban Sky', 'Suburban / Urban Transition', 'City Sky', 'Inner-City Sky']
+      }
+    };
+
+    const DARK_SKY_PARKS = [
+      { name: 'Sternenpark Westhavelland, DE', lat: 52.71, lon: 12.23 },
+      { name: 'Biosphärenreservat Rhön, DE', lat: 50.52, lon: 10.02 },
+      { name: 'Winklmoosalm Star Park, DE', lat: 47.66, lon: 12.58 },
+      { name: 'Zselic Starry Sky Park, HU', lat: 46.24, lon: 17.77 },
+      { name: 'Pic du Midi Reserve, FR', lat: 42.94, lon: 0.14 },
+      { name: 'Galloway Forest Park, UK', lat: 55.08, lon: -4.53 },
+      { name: 'Kerry Dark-Sky Reserve, IE', lat: 51.84, lon: -10.17 },
+      { name: 'Brecon Beacons Reserve, UK', lat: 51.88, lon: -3.43 },
+      { name: 'Teide National Park, ES', lat: 28.27, lon: -16.64 },
+      { name: 'La Palma Starlight Reserve, ES', lat: 28.76, lon: -17.89 },
+      { name: 'Alqueva Dark Sky Reserve, PT', lat: 38.20, lon: -7.50 },
+      { name: 'NamibRand Nature Reserve, NA', lat: -25.00, lon: 16.00 },
+      { name: 'Aoraki Mackenzie Reserve, NZ', lat: -43.99, lon: 170.46 },
+      { name: 'Warrumbungle National Park, AU', lat: -31.28, lon: 149.01 },
+      { name: 'River Murray Reserve, AU', lat: -34.55, lon: 139.60 },
+      { name: 'Big Bend National Park, US', lat: 29.25, lon: -103.25 },
+      { name: 'Bryce Canyon National Park, US', lat: 37.59, lon: -112.18 },
+      { name: 'Death Valley National Park, US', lat: 36.51, lon: -117.08 },
+      { name: 'Jasper National Park, CA', lat: 52.87, lon: -117.95 },
+      { name: 'Mont-Mégantic Reserve, CA', lat: 45.45, lon: -71.15 },
+      { name: 'Yeongyang Firefly Eco Park, KR', lat: 36.79, lon: 129.23 },
+      { name: 'Iriomote-Ishigaki Park, JP', lat: 24.33, lon: 123.82 },
+      { name: 'Gabriela Mistral Sanctuary, CL', lat: -30.24, lon: -70.74 },
+      { name: 'Wadi Rum Protected Area, JO', lat: 29.58, lon: 35.42 },
+      { name: 'Sagarmatha High Sky, NP', lat: 27.93, lon: 86.85 }
+    ];
+
+    const MAJOR_CITIES = [
+      [51.51,-0.13,1.0,2.2,'London, UK'],[48.86,2.35,1.0,2.1,'Paris, FR'],[51.45,7.01,0.96,2.1,'Ruhrgebiet, DE'],
+      [52.37,4.90,0.95,1.8,'Amsterdam, NL'],[50.85,4.35,0.95,1.8,'Brüssel, BE'],[52.52,13.40,0.92,1.7,'Berlin, DE'],
+      [51.05,13.74,0.78,1.2,'Dresden, DE'],[48.14,11.58,0.85,1.5,'München, DE'],[50.11,8.68,0.88,1.5,'Frankfurt, DE'],
+      [53.55,9.99,0.82,1.4,'Hamburg, DE'],[45.46,9.19,0.98,2.2,'Mailand, IT'],[45.44,12.32,0.86,1.6,'Venedig, IT'],
+      [41.90,12.50,0.90,1.6,'Rom, IT'],[40.85,14.27,0.88,1.4,'Neapel, IT'],[40.42,-3.70,0.94,1.9,'Madrid, ES'],
+      [41.39,2.17,0.88,1.6,'Barcelona, ES'],[38.72,-9.14,0.80,1.3,'Lissabon, PT'],[48.21,16.37,0.84,1.4,'Wien, AT'],
+      [50.08,14.44,0.82,1.4,'Prag, CZ'],[52.23,21.01,0.86,1.6,'Warschau, PL'],[47.50,19.04,0.82,1.4,'Budapest, HU'],
+      [47.37,8.54,0.82,1.3,'Zürich, CH'],[55.68,12.57,0.80,1.3,'Kopenhagen, DK'],[59.33,18.07,0.78,1.3,'Stockholm, SE'],
+      [59.91,10.75,0.72,1.2,'Oslo, NO'],[60.17,24.94,0.74,1.2,'Helsinki, FI'],[53.35,-6.26,0.78,1.3,'Dublin, IE'],
+      [53.48,-2.24,0.88,1.6,'Manchester, UK'],[37.98,23.73,0.85,1.4,'Athen, GR'],[41.01,28.98,0.96,1.9,'Istanbul, TR'],
+      [55.76,37.62,1.0,2.5,'Moskau, RU'],[59.93,30.34,0.88,1.7,'St. Petersburg, RU'],[50.45,30.52,0.80,1.4,'Kiew, UA'],
+      [30.04,31.24,1.0,2.2,'Kairo / Nildelta, EG'],[31.20,29.92,0.90,1.5,'Alexandria, EG'],[25.69,32.64,0.68,0.9,'Luxor, EG'],
+      [33.57,-7.59,0.82,1.4,'Casablanca, MA'],[36.75,3.06,0.82,1.5,'Algier, DZ'],[36.81,10.18,0.78,1.3,'Tunis, TN'],
+      [6.52,3.38,0.88,1.6,'Lagos, NG'],[-1.29,36.82,0.76,1.2,'Nairobi, KE'],[-26.20,28.05,0.92,1.8,'Johannesburg, ZA'],
+      [-33.92,18.42,0.82,1.4,'Kapstadt, ZA'],[25.20,55.27,0.98,1.8,'Dubai, AE'],[24.71,46.68,0.92,1.7,'Riad, SA'],
+      [35.69,51.39,0.94,1.9,'Teheran, IR'],[33.31,44.37,0.84,1.5,'Bagdad, IQ'],[32.09,34.78,0.92,1.5,'Tel Aviv, IL'],
+      [40.71,-74.01,1.0,2.7,'New York, US'],[42.36,-71.06,0.94,1.9,'Boston, US'],[38.91,-77.04,0.94,1.9,'Washington D.C., US'],
+      [41.88,-87.63,0.98,2.3,'Chicago, US'],[43.65,-79.38,0.94,1.9,'Toronto, CA'],[33.75,-84.39,0.90,1.9,'Atlanta, US'],
+      [25.76,-80.19,0.92,1.8,'Miami, US'],[32.78,-96.80,0.94,2.1,'Dallas, US'],[29.76,-95.37,0.96,2.1,'Houston, US'],
+      [39.74,-104.99,0.86,1.6,'Denver, US'],[33.45,-112.07,0.90,1.8,'Phoenix, US'],[36.17,-115.14,0.90,1.5,'Las Vegas, US'],
+      [34.05,-118.24,1.0,2.5,'Los Angeles, US'],[37.77,-122.42,0.94,1.9,'San Francisco, US'],[47.61,-122.33,0.88,1.7,'Seattle, US'],
+      [19.43,-99.13,0.98,2.2,'Mexiko-Stadt, MX'],[-23.55,-46.63,0.98,2.2,'São Paulo, BR'],[-22.91,-43.17,0.92,1.7,'Rio, BR'],
+      [-34.60,-58.38,0.96,2.1,'Buenos Aires, AR'],[-33.45,-70.67,0.88,1.6,'Santiago, CL'],[-12.05,-77.04,0.86,1.5,'Lima, PE'],
+      [4.71,-74.07,0.84,1.5,'Bogotá, CO'],[28.61,77.21,1.0,2.5,'Delhi, IN'],[19.08,72.88,0.96,2.0,'Mumbai, IN'],
+      [12.97,77.59,0.90,1.7,'Bengaluru, IN'],[22.57,88.36,0.92,1.9,'Kolkata, IN'],[31.55,74.36,0.88,1.7,'Lahore, PK'],
+      [24.86,67.01,0.86,1.6,'Karachi, PK'],[23.81,90.41,0.84,1.5,'Dhaka, BD'],[39.90,116.41,1.0,2.6,'Peking, CN'],
+      [31.23,121.47,1.0,2.6,'Shanghai, CN'],[23.13,113.26,1.0,2.5,'Guangzhou, CN'],[22.32,114.17,0.96,1.7,'Hongkong, CN'],
+      [30.57,104.07,0.88,1.7,'Chengdu, CN'],[30.59,114.31,0.88,1.7,'Wuhan, CN'],[25.03,121.57,0.94,1.6,'Taipeh, TW'],
+      [37.57,126.98,1.0,2.2,'Seoul, KR'],[35.68,139.65,1.0,2.5,'Tokio, JP'],[34.69,135.50,0.96,2.0,'Osaka, JP'],
+      [13.76,100.50,0.94,1.9,'Bangkok, TH'],[10.82,106.63,0.86,1.5,'Ho-Chi-Minh, VN'],[1.35,103.82,0.96,1.5,'Singapur, SG'],
+      [-6.21,106.85,0.94,2.0,'Jakarta, ID'],[14.60,120.98,0.92,1.7,'Manila, PH'],[-33.87,151.21,0.90,1.7,'Sydney, AU'],
+      [-37.81,144.96,0.88,1.7,'Melbourne, AU'],[-36.85,174.76,0.78,1.3,'Auckland, NZ']
+    ];
+
+    const URBAN_CORRIDORS = [
+      [[31.2,30.0],[30.0,31.2],[29.1,31.1],[27.2,31.2],[25.7,32.6],[24.1,32.9]],
+      [[53.5,-2.2],[51.5,-0.1],[50.8,4.3],[51.4,7.0],[50.1,8.7],[47.4,8.5],[45.5,9.2],[45.4,12.3]],
+      [[42.4,-71.1],[40.7,-74.0],[39.9,-75.2],[38.9,-77.0]],
+      [[31.5,74.4],[28.6,77.2],[26.8,80.9],[25.6,85.1],[22.6,88.4]],
+      [[35.7,139.7],[35.2,136.9],[34.7,135.5],[33.6,130.4]],
+      [[39.9,116.4],[32.1,118.8],[31.2,121.5],[24.5,118.1],[23.1,113.3]],
+      [[-6.2,106.8],[-6.9,107.6],[-7.3,112.7]]
+    ];
+
+    const FLYWAY_ROUTES = [
+      [[-33,18],[-15,11],[6,-10],[16,-16],[28,-13],[38,-8],[46,-2],[53,5],[61,8],[69,18]],
+      [[14,-17],[26,-14],[36,-6],[44,-1],[52,2],[58,-3],[65,-18]],
+      [[-26,28],[-8,35],[10,34],[24,32],[30,31],[36,35],[41,29],[48,22],[55,24],[62,30]],
+      [[-2,36],[14,33],[26,31],[32,30],[37,24],[43,16],[49,14],[56,16]],
+      [[-46,-68],[-25,-62],[-4,-66],[10,-75],[20,-88],[29,-90],[38,-89],[46,-86],[56,-94],[64,-110]],
+      [[-18,-70],[4,-76],[18,-77],[27,-81],[36,-76],[42,-71],[50,-66],[60,-72]],
+      [[15,-93],[24,-106],[34,-117],[44,-122],[54,-126],[63,-145]],
+      [[-36,148],[-20,145],[-7,134],[5,124],[18,121],[28,120],[36,122],[44,126],[55,130],[64,138]],
+      [[-28,116],[-8,112],[4,104],[16,106],[26,115],[35,127],[42,134],[53,140],[62,152]],
+      [[-38,175],[-20,164],[0,146],[22,136],[35,139],[45,144],[58,158]]
+    ];
+
+    // Generate lightweight local Radiance + Skyglow Halo CanvasTexture (masked in GLSL by REAL 2K coastlines!)
+    function buildLightDataTexture() {
+      const W = 1024, H = 512;
+      const lonToX = (lon) => ((lon + 180) / 360) * W;
+      const latToY = (lat) => ((90 - lat) / 180) * H;
+      const coreC = document.createElement('canvas'); coreC.width = W; coreC.height = H;
+      const cctx = coreC.getContext('2d'); cctx.fillStyle = '#000'; cctx.fillRect(0, 0, W, H); cctx.globalCompositeOperation = 'lighter';
+      let seed = 42197; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+
+      URBAN_CORRIDORS.forEach(chain => {
+        for (let i = 0; i < chain.length - 1; i++) {
+          const [aLat, aLon] = chain[i], [bLat, bLon] = chain[i + 1];
+          for (let s = 0; s <= 12; s++) {
+            const t = s / 12, x = lonToX(aLon + (bLon - aLon) * t + (rnd() - 0.5) * 0.4), y = latToY(aLat + (bLat - aLat) * t + (rnd() - 0.5) * 0.4);
+            const r = 3.2 + rnd() * 4.5, g = cctx.createRadialGradient(x, y, 0, x, y, r);
+            g.addColorStop(0, 'rgba(255,255,255,0.44)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+            cctx.fillStyle = g; cctx.beginPath(); cctx.arc(x, y, r, 0, Math.PI * 2); cctx.fill();
+          }
+        }
+      });
+
+      MAJOR_CITIES.forEach(([lat, lon, inten, radDeg]) => {
+        const cx = lonToX(lon), cy = latToY(lat), rPx = radDeg * (W / 360) * 1.3;
+        const g = cctx.createRadialGradient(cx, cy, 0, cx, cy, rPx);
+        g.addColorStop(0, `rgba(255,255,255,${Math.min(1, inten)})`); g.addColorStop(0.35, `rgba(255,255,255,${inten * 0.45})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+        cctx.fillStyle = g; cctx.beginPath(); cctx.arc(cx, cy, rPx, 0, Math.PI * 2); cctx.fill();
+        const sub = Math.floor(6 + inten * 11);
+        for (let k = 0; k < sub; k++) {
+          const ang = rnd() * Math.PI * 2, dist = Math.pow(rnd(), 0.72) * rPx * 1.9;
+          const sx = cx + Math.cos(ang) * dist, sy = cy + Math.sin(ang) * dist * 0.85, sr = 1.2 + rand2(rnd) * 2.4;
+          const sg = cctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+          sg.addColorStop(0, `rgba(255,255,255,${(0.28 + rnd() * 0.42) * inten})`); sg.addColorStop(1, 'rgba(255,255,255,0)');
+          cctx.fillStyle = sg; cctx.beginPath(); cctx.arc(sx, sy, sr, 0, Math.PI * 2); cctx.fill();
+        }
+      });
+
+      const haloC = document.createElement('canvas'); haloC.width = W; haloC.height = H;
+      const hctx = haloC.getContext('2d'); hctx.fillStyle = '#000'; hctx.fillRect(0, 0, W, H); hctx.globalCompositeOperation = 'lighter';
+      MAJOR_CITIES.forEach(([lat, lon, inten, radDeg]) => {
+        const cx = lonToX(lon), cy = latToY(lat), rPx = radDeg * (W / 360) * 3.6;
+        const g = hctx.createRadialGradient(cx, cy, 0, cx, cy, rPx);
+        g.addColorStop(0, `rgba(255,255,255,${inten * 0.68})`); g.addColorStop(0.45, `rgba(255,255,255,${inten * 0.22})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+        hctx.fillStyle = g; hctx.beginPath(); hctx.arc(cx, cy, rPx, 0, Math.PI * 2); hctx.fill();
+      });
+
+      const outC = document.createElement('canvas'); outC.width = W; outC.height = H;
+      const octx = outC.getContext('2d');
+      const cd = cctx.getImageData(0, 0, W, H).data, hd = hctx.getImageData(0, 0, W, H).data;
+      const out = octx.createImageData(W, H), od = out.data;
+      const GW = 512, GH = 256, lightGrid = new Float32Array(GW * GH);
+      for (let i = 0; i < od.length; i += 4) { od[i] = cd[i]; od[i + 1] = hd[i]; od[i + 2] = 0; od[i + 3] = 255; }
+      octx.putImageData(out, 0, 0);
+      for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+        const idx = ((y * 2) * W + (x * 2)) * 4;
+        lightGrid[y * GW + x] = Math.min(1.0, (od[idx] / 255) * 0.85 + (od[idx + 1] / 255) * 0.45);
+      }
+      const tex = new THREE.CanvasTexture(outC);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.ClampToEdgeWrapping;
+      return {
+        texture: tex,
+        sampleLight(lat, lon) {
+          const u = (((lon + 180) % 360) + 360) % 360 / 360;
+          const v = Math.max(0, Math.min(0.999, (90 - lat) / 180));
+          return lightGrid[Math.floor(v * GH) * GW + (Math.floor(u * GW) % GW)];
+        }
+      };
+    }
+    const rand2 = (r) => r();
+
+    const state = {
+      lang: window.SpheriumCore ? window.SpheriumCore.getLang() : 'de',
+      dimming: 0.0, mode: 'spring', ambient: false, inspected: null
+    };
+
+    const isCompact = detectCompactDevice();
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x090D16);
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 200);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.06;
+    controls.enablePan = false; controls.minDistance = 2.9; controls.maxDistance = 9.0;
+
+    const lightData = buildLightDataTexture();
+    const R = 2.0;
+
+    const globeUniforms = {
+      uTopoTex: { value: null }, uWaterTex: { value: null }, uTexReady: { value: 0.0 }, uTexFade: { value: 0.0 },
+      uReliefScale: { value: 0.064 },
+      uLightMap: { value: lightData.texture },
+      uDimming: { value: 0.0 },
+      uMoonDir: { value: new THREE.Vector3(-0.55, 0.52, 0.65).normalize() }
+    };
+
+    const globeMesh = new THREE.Mesh(
+      createReliefSphereGeometry(R, isCompact),
+      new THREE.ShaderMaterial({
+        uniforms: globeUniforms,
+        vertexShader: /* glsl */ `
+          uniform sampler2D uTopoTex; uniform sampler2D uWaterTex; uniform float uTexReady; uniform float uTexFade; uniform float uReliefScale;
+          varying vec2 vUv; varying vec3 vNormalWorld; varying vec3 vPosWorld; varying vec3 vPosLocal;
+          ${SPHERIUM_GLSL.EARTH_SAMPLE_CHUNK}
+          void main() {
+            vUv = uv; vPosLocal = position;
+            float e = uTexReady > 0.5 ? sphSampleElevFast(uTopoTex, uWaterTex, uv) : 0.0;
+            vec3 d = position + normal * (e * uReliefScale * uTexFade);
+            vec4 wp = modelMatrix * vec4(d, 1.0);
+            vPosWorld = wp.xyz; vNormalWorld = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          precision highp float;
+          uniform sampler2D uTopoTex; uniform sampler2D uWaterTex; uniform float uTexReady; uniform float uTexFade;
+          uniform sampler2D uLightMap; uniform float uDimming; uniform vec3 uMoonDir;
+          varying vec2 vUv; varying vec3 vNormalWorld; varying vec3 vPosWorld; varying vec3 vPosLocal;
+          ${SPHERIUM_GLSL.NOISE_CHUNK}
+          ${SPHERIUM_GLSL.EARTH_SAMPLE_CHUNK}
+          ${SPHERIUM_GLSL.RELIEF_LIGHTING_CHUNK}
+          void main() {
+            vec3 Nbase = normalize(vNormalWorld);
+            vec3 V = normalize(cameraPosition - vPosWorld);
+            vec3 L = normalize(uMoonDir);
+            float lat = (vUv.y - 0.5) * 180.0;
+            float lon = (vUv.x - 0.5) * 360.0;
+
+            vec3 earth = sphSampleEarth(uTopoTex, uWaterTex, vUv, uTexReady);
+            float land = earth.x; float elev = earth.y; float coast = earth.z;
+
+            vec3 N = sphComputeReliefNormal(uTopoTex, uWaterTex, vUv, Nbase, vPosLocal, land, 34.0 * uTexFade, 0.008 * uTexFade, uTexReady);
+            float shadow = sphComputeReliefShadow(uTopoTex, uWaterTex, vUv, Nbase, L, land, elev, 0.85 * uTexFade, uTexReady);
+            float ao = sphComputeReliefAO(uTopoTex, vUv, land, coast, uTexReady);
+
+            // Nocturnal moonlit indigo base relief (mountains softly emerge under moonlight as city glow dims!)
+            float moonDiff = max(dot(N, L), 0.0);
+            float moonBoost = 0.58 + 0.55 * uDimming;
+            vec3 oceanCol = vec3(0.025, 0.042, 0.078);
+            vec3 landCol = mix(vec3(0.052, 0.080, 0.142), vec3(0.145, 0.195, 0.285), elev);
+            vec3 baseCol = mix(oceanCol, landCol, land) * (0.48 + 0.82 * moonDiff * shadow * moonBoost) * ao;
+
+            float shore = smoothstep(0.18, 0.48, land) * (1.0 - smoothstep(0.48, 0.82, land));
+            baseCol += vec3(0.18, 0.24, 0.36) * shore * 0.42;
+            baseCol += vec3(0.79, 0.84, 0.91) * sphGraticule(lat, lon) * 0.45;
+
+            // Real-2K-masked VIIRS radiance & shrinking skyglow halo
+            vec4 ld = texture2D(uLightMap, vUv);
+            float core = ld.r * mix(0.10, 1.0, land);
+            float halo = ld.g;
+
+            float haloPower = pow(max(0.0, 1.0 - uDimming * 1.25), 1.8);
+            float haloShrunk = smoothstep(0.06 + uDimming * 0.38, 0.85, halo) * haloPower;
+            float coreThresh = mix(0.04, 0.88, pow(uDimming, 0.85));
+            float coreShrunk = smoothstep(coreThresh, 1.0, core) * pow(1.0 - uDimming, 0.72);
+
+            vec3 amber = vec3(0.910, 0.608, 0.235);
+            vec3 warmCore = vec3(1.0, 0.92, 0.74);
+            vec3 ember = vec3(0.62, 0.31, 0.10);
+            vec3 lightCol = mix(mix(ember, amber, smoothstep(0.0, 0.45, coreShrunk)), warmCore, smoothstep(0.55, 0.98, coreShrunk) * (1.0 - uDimming * 0.7));
+
+            vec3 finalCol = baseCol + amber * haloShrunk * 0.64 + lightCol * coreShrunk * 1.68;
+            float fresnel = pow(1.0 - max(dot(Nbase, V), 0.0), 3.4);
+            finalCol += vec3(0.42, 0.56, 0.78) * fresnel * 0.30;
+            gl_FragColor = vec4(finalCol, 1.0);
+          }
+        `
+      })
+    );
+    scene.add(globeMesh);
+
+    const atmo = createAtmosphereMesh(R, { scale: 1.055, dayColor: 0x5C789E, nightColor: 0x162238, intensity: 0.52, additive: true });
+    scene.add(atmo);
+
+    const stars = createStarfield({ count: isCompact ? 2600 : 4600, radiusMin: 34, radiusMax: 80, brightness: 0.25, seed: 1337 });
+    scene.add(stars);
+
+    let cpuSampler = null, texFadeActive = false;
+    loadEarthRasters('../rail/assets/').then((res) => {
+      globeUniforms.uTopoTex.value = res.topoTex;
+      globeUniforms.uWaterTex.value = res.waterTex;
+      globeUniforms.uTexReady.value = 1.0;
+      texFadeActive = true;
+      cpuSampler = res;
+    }).catch(() => {});
+
+    // Clickable 3D Dark-Sky Park Beacons
+    const parkHits = [];
+    const parkGeo = new THREE.OctahedronGeometry(0.022, 0);
+    const parkMat = new THREE.MeshBasicMaterial({ color: 0x8ED8E8 });
+    const parkHitGeo = new THREE.SphereGeometry(0.07, 8, 8);
+    const parkHitMat = new THREE.MeshBasicMaterial({ visible: false });
+    DARK_SKY_PARKS.forEach(p => {
+      const grp = new THREE.Group();
+      const pos = latLonToVec3(p.lat, p.lon, R + 0.042);
+      grp.position.copy(pos);
+      grp.lookAt(pos.clone().multiplyScalar(2));
+      grp.add(new THREE.Mesh(parkGeo, parkMat));
+      const h = new THREE.Mesh(parkHitGeo, parkHitMat); h.userData.park = p; grp.add(h);
+      scene.add(grp); parkHits.push(h);
+    });
+
+    // Flyway Hairlines & 4,200 Reactive Migratory Birds
+    const flywayCurves = [];
+    const flywayLines = [];
+    FLYWAY_ROUTES.forEach(coords => {
+      const curve = new THREE.CatmullRomCurve3(coords.map(([lat, lon]) => latLonToVec3(lat, lon, R + 0.05)));
+      flywayCurves.push(curve);
+      const lm = new THREE.LineBasicMaterial({ color: 0xC9D6E8, transparent: true, opacity: 0.14, depthWrite: false });
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(80).map(p => p.normalize().multiplyScalar(R + 0.045))), lm));
+      flywayLines.push(lm);
+    });
+
+    const PARTICLE_COUNT = isCompact ? 2200 : 4200;
+    const pPos = new Float32Array(PARTICLE_COUNT * 3), pCol = new Float32Array(PARTICLE_COUNT * 3), pSize = new Float32Array(PARTICLE_COUNT);
+    const pMeta = new Array(PARTICLE_COUNT);
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      pMeta[i] = { routeIdx: i % flywayCurves.length, t: Math.random(), speed: 0.022 + Math.random() * 0.026, latBase: (Math.random() - 0.5) * 0.055, phase: Math.random() * Math.PI * 2, freq: 2.2 + Math.random() * 3.4, alt: 0.04 + Math.random() * 0.03 };
+      pSize[i] = 1.6 + Math.random() * 2.1;
+    }
+    const birdGeo = new THREE.BufferGeometry();
+    birdGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    birdGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+    birdGeo.setAttribute('aSize', new THREE.BufferAttribute(pSize, 1));
+    const birdUniforms = { uOpacity: { value: 1.0 }, uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) } };
+    scene.add(new THREE.Points(birdGeo, new THREE.ShaderMaterial({
+      uniforms: birdUniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `attribute vec3 color; attribute float aSize; uniform float uPixelRatio; varying vec3 vColor; void main(){ vColor=color; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=aSize*uPixelRatio*(4.8/max(1.5,-mv.z)); gl_Position=projectionMatrix*mv; }`,
+      fragmentShader: `uniform float uOpacity; varying vec3 vColor; void main(){ float d=length(gl_PointCoord-vec2(0.5)); if(d>0.5)discard; gl_FragColor=vec4(vColor,pow(1.0-d*2.0,1.6)*0.88*uOpacity); }`
+    })));
+
+    const tmpPos = new THREE.Vector3(), tmpTan = new THREE.Vector3(), tmpSide = new THREE.Vector3();
+    const calmCol = new THREE.Color(0x8ED8E8), silverCol = new THREE.Color(0xC9D6E8), alertCol = new THREE.Color(0xE89B3C);
+    let flyOpacity = 1.0;
+
+    function updateBirds(dt, elapsed) {
+      flyOpacity += ((state.mode === 'light' ? 0.0 : 1.0) - flyOpacity) * Math.min(1, dt * 5.0);
+      birdUniforms.uOpacity.value = flyOpacity;
+      flywayLines.forEach(m => { m.opacity = 0.14 * flyOpacity; });
+      if (flyOpacity < 0.005) return;
+      const dir = state.mode === 'autumn' ? -1 : 1, dimF = 1.0 - state.dimming;
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const m = pMeta[i]; m.t = (m.t + dir * m.speed * dt + 1.0) % 1.0;
+        const curve = flywayCurves[m.routeIdx]; curve.getPoint(m.t, tmpPos); curve.getTangent(m.t, tmpTan);
+        const { lat, lon } = vec3ToLatLon(tmpPos);
+        const stress = Math.min(1.0, lightData.sampleLight(lat, lon) * dimF * 1.45);
+        tmpSide.crossVectors(tmpPos, tmpTan).normalize();
+        tmpPos.addScaledVector(tmpSide, m.latBase * (1 + stress * 2.8) + Math.sin(elapsed * m.freq + m.phase) * (0.008 + stress * 0.05));
+        tmpPos.normalize().multiplyScalar(R + m.alt + stress * 0.015);
+        const i3 = i * 3; pPos[i3] = tmpPos.x; pPos[i3 + 1] = tmpPos.y; pPos[i3 + 2] = tmpPos.z;
+        const base = (i % 3 === 0) ? silverCol : calmCol;
+        pCol[i3] = base.r + (alertCol.r - base.r) * stress;
+        pCol[i3 + 1] = base.g + (alertCol.g - base.g) * stress;
+        pCol[i3 + 2] = base.b + (alertCol.b - base.b) * stress;
+      }
+      birdGeo.attributes.position.needsUpdate = true; birdGeo.attributes.color.needsUpdate = true;
+    }
+
+    // Reticle marker
+    const reticle = new THREE.Group(); reticle.visible = false;
+    reticle.add(new THREE.Mesh(new THREE.RingGeometry(0.032, 0.044, 32), new THREE.MeshBasicMaterial({ color: 0xC9D6E8, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })));
+    reticle.add(new THREE.Mesh(new THREE.CircleGeometry(0.012, 16), new THREE.MeshBasicMaterial({ color: 0xE89B3C, side: THREE.DoubleSide })));
+    scene.add(reticle);
+
+    // Bortle Inspector & Live All-Sky Ocular
+    const ocularCanvas = document.getElementById('sky-ocular'), octx = ocularCanvas.getContext('2d');
+    const OCULAR_STARS = [];
+    { let s = 98765; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+      for (let i = 0; i < 1100; i++) { const r = Math.sqrt(rnd()) * 0.96, a = rnd() * Math.PI * 2, mag = rnd(), t = rnd(); OCULAR_STARS.push({ x: Math.cos(a) * r, y: Math.sin(a) * r, mag, size: 0.45 + Math.pow(1 - mag, 3) * 1.85, color: t > 0.82 ? '#F6D9B4' : (t < 0.25 ? '#A8D0F5' : '#DCE6F5') }); } }
+
+    function drawOcular(effB) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2), sz = 150;
+      if (ocularCanvas.width !== sz * dpr) { ocularCanvas.width = sz * dpr; ocularCanvas.height = sz * dpr; }
+      octx.save(); octx.scale(dpr, dpr); const cx = sz / 2, cy = sz / 2, rad = sz / 2;
+      octx.clearRect(0, 0, sz, sz); octx.beginPath(); octx.arc(cx, cy, rad, 0, Math.PI * 2); octx.clip();
+      const pol = Math.max(0, Math.min(1, (effB - 1) / 8));
+      const g = octx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      g.addColorStop(0, `rgb(${Math.round(9 + pol * 44)},${Math.round(13 + pol * 34)},${Math.round(22 + pol * 30)})`);
+      g.addColorStop(1, `rgb(${Math.round(12 + pol * 195)},${Math.round(18 + pol * 118)},${Math.round(32 + pol * 24)})`);
+      octx.fillStyle = g; octx.fillRect(0, 0, sz, sz);
+      const mw = Math.max(0, 1 - (effB - 1) / 4.8);
+      if (mw > 0.02) { octx.save(); octx.translate(cx, cy); octx.rotate(-0.65); const mwg = octx.createLinearGradient(0, -28, 0, 28); mwg.addColorStop(0, 'rgba(201,214,232,0)'); mwg.addColorStop(0.5, `rgba(201,214,232,${mw * 0.25})`); mwg.addColorStop(1, 'rgba(201,214,232,0)'); octx.fillStyle = mwg; octx.fillRect(-rad, -28, sz, 56); octx.restore(); }
+      const cutoff = 1 - pol * 0.91;
+      for (const st of OCULAR_STARS) {
+        if (st.mag > cutoff) continue;
+        const alpha = Math.min(1, ((cutoff - st.mag) / cutoff) * 1.1 * (1 - pol * Math.pow(Math.hypot(st.x, st.y), 2.2) * 0.85));
+        if (alpha < 0.04) continue;
+        octx.globalAlpha = alpha; octx.fillStyle = st.color; octx.beginPath(); octx.arc(cx + st.x * rad, cy + st.y * rad, st.size, 0, Math.PI * 2); octx.fill();
+      }
+      octx.globalAlpha = 1; octx.strokeStyle = 'rgba(201,214,232,0.16)'; octx.lineWidth = 0.75;
+      octx.beginPath(); octx.arc(cx, cy, rad * 0.5, 0, Math.PI * 2); octx.moveTo(cx - 8, cy); octx.lineTo(cx + 8, cy); octx.moveTo(cx, cy - 8); octx.lineTo(cx, cy + 8); octx.stroke();
+      octx.restore();
+    }
+
+    function computeBortle(baseLight, dim) {
+      const eff = baseLight * Math.pow(1 - dim, 1.15);
+      const raw = 1 + Math.pow(eff, 0.58) * 8;
+      return { raw, int: Math.max(1, Math.min(9, Math.round(raw))), stars: Math.round(4800 * Math.pow(0.0177, (raw - 1) / 8)) };
+    }
+
+    function findNearestPark(lat, lon) {
+      let best = DARK_SKY_PARKS[0], bd = Infinity;
+      for (const p of DARK_SKY_PARKS) { const d = haversineKm(lat, lon, p.lat, p.lon); if (d < bd) { bd = d; best = p; } }
+      return { park: best, km: Math.round(bd) };
+    }
+
+    function findPlace(lat, lon, isLand) {
+      let best = null, bd = Infinity;
+      for (const c of MAJOR_CITIES) { const d = haversineKm(lat, lon, c[0], c[1]); if (d < bd) { bd = d; best = c; } }
+      if (best && bd < 190) return bd < 55 ? best[4] : `${(I18N[state.lang] || I18N.de).nearPrefix}${best[4]}`;
+      return isLand ? (I18N[state.lang] || I18N.de).remoteLand : (I18N[state.lang] || I18N.de).ocean;
+    }
+
+    function updateInspector() {
+      if (!state.inspected) return;
+      const { lat, lon, baseLight, isLand, customName } = state.inspected;
+      document.getElementById('insp-coords').textContent = `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? 'N' : 'S'} · ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? 'E' : 'W'}`;
+      document.getElementById('insp-place').textContent = customName || findPlace(lat, lon, isLand);
+      const { raw, int, stars } = computeBortle(baseLight, state.dimming);
+      const d = I18N[state.lang] || I18N.de;
+      document.getElementById('insp-bortle-val').textContent = `${int} / 9`;
+      document.getElementById('insp-bortle-desc').textContent = d.bortleNames[int];
+      document.getElementById('insp-stars').textContent = `~ ${stars.toLocaleString(state.lang === 'de' ? 'de-DE' : 'en-US')}`;
+      document.querySelectorAll('#insp-bortle-bars .bortle-bar').forEach((b, idx) => {
+        const s = idx + 1;
+        b.style.background = s <= int ? (s <= 3 ? '#8ED8E8' : (s <= 6 ? '#C9D6E8' : '#E89B3C')) : 'rgba(201,214,232,0.1)';
+      });
+      const { park, km } = findNearestPark(lat, lon);
+      document.getElementById('insp-park-name').textContent = park.name;
+      document.getElementById('insp-park-dist').textContent = `${km.toLocaleString(state.lang === 'de' ? 'de-DE' : 'en-US')} km`;
+      drawOcular(raw);
+    }
+
+    let flyTarget = null;
+    function openInspectorAt(lat, lon, customName = null, fly = false) {
+      const baseLight = lightData.sampleLight(lat, lon);
+      const isLand = cpuSampler ? cpuSampler.sampleLand(lat, lon) : true;
+      state.inspected = { lat, lon, baseLight, isLand, customName };
+      const pos = latLonToVec3(lat, lon, R + 0.045);
+      reticle.position.copy(pos); reticle.lookAt(pos.clone().multiplyScalar(2)); reticle.visible = true;
+      updateInspector();
+      document.getElementById('bortle-inspector').classList.add('open');
+      document.getElementById('click-hint').classList.add('hidden');
+      if (fly) flyTarget = latLonToVec3(lat, lon, Math.min(camera.position.length(), 4.9));
+    }
+
+    const raycaster = new THREE.Raycaster(), tooltip = document.getElementById('park-tooltip');
+    let down = { x: 0, y: 0 };
+    renderer.domElement.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; flyTarget = null; });
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      const r = renderer.domElement.getBoundingClientRect();
+      raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+      const ph = raycaster.intersectObjects(parkHits, false);
+      if (ph.length) {
+        const p = ph[0].object.userData.park;
+        tooltip.textContent = `★ ${p.name}`; tooltip.style.left = e.clientX + 'px'; tooltip.style.top = e.clientY + 'px'; tooltip.classList.add('visible');
+        renderer.domElement.style.cursor = 'pointer';
+      } else { tooltip.classList.remove('visible'); renderer.domElement.style.cursor = 'grab'; }
+    });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+      const r = renderer.domElement.getBoundingClientRect();
+      raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+      const ph = raycaster.intersectObjects(parkHits, false);
+      if (ph.length) { const p = ph[0].object.userData.park; openInspectorAt(p.lat, p.lon, p.name, true); return; }
+      const gh = raycaster.intersectObject(globeMesh, false);
+      if (gh.length) { const { lat, lon } = vec3ToLatLon(gh[0].point); openInspectorAt(lat, lon, null, false); }
+    });
+
+    function setDimmingPercent(pct) {
+      const c = Math.max(0, Math.min(100, Math.round(pct)));
+      document.getElementById('dimming-slider').value = c;
+      state.dimming = c / 100;
+      globeUniforms.uDimming.value = state.dimming;
+      stars.userData.uniforms.uBrightness.value = 0.25 + state.dimming * 0.75;
+      const valEl = document.getElementById('dimming-value');
+      valEl.textContent = `${c}%`; valEl.classList.toggle('calm', c >= 65);
+      document.getElementById('metric-skyglow').textContent = `${Math.round(Math.pow(1 - state.dimming, 1.35) * 100)}%`;
+      document.getElementById('metric-calm').textContent = `${Math.round(34 + state.dimming * 66)}%`;
+      if (state.inspected) updateInspector();
+    }
+
+    function sendSkiesToRelief() {
+      if (!window.SpheriumBridge || !state.inspected) return;
+      const { lat, lon, customName, isLand } = state.inspected;
+      const GW = 64, GH = 64, gridData = new Array(GW * GH);
+      for (let r = 0; r < GH; r++) {
+        const sLat = lat + (0.5 - r / (GH - 1)) * 7.0;
+        for (let c = 0; c < GW; c++) {
+          const sLon = lon + (c / (GW - 1) - 0.5) * 9.0;
+          const lit = lightData.sampleLight(sLat, sLon) * (1 - state.dimming * 0.85);
+          const topo = cpuSampler ? cpuSampler.sampleTopo(sLat, sLon) : 0.1;
+          gridData[r * GW + c] = Math.max(0, Math.min(1, lit * 0.78 + topo * 0.25));
+        }
+      }
+      window.SpheriumBridge.sendToRelief({
+        origin: 'skies',
+        moduleTitle: 'Silent Skies',
+        accentColor: '#E89B3C',
+        regionName: customName || findPlace(lat, lon, isLand),
+        lat, lon, zoom: 5.0, spanKm: 650, planet: 'earth',
+        reliefMode: 'data',
+        gridWidth: GW, gridHeight: GH, gridData,
+        meta: { dimming: Math.round(state.dimming * 100) }
+      });
+    }
+
+    document.getElementById('relief-send-btn').addEventListener('click', sendSkiesToRelief);
+    document.getElementById('dimming-slider').addEventListener('input', (e) => setDimmingPercent(Number(e.target.value)));
+    document.querySelectorAll('.season-pill').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.season-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); state.mode = btn.dataset.mode;
+    }));
+    const infoModal = document.getElementById('info-modal');
+    document.getElementById('btn-info').addEventListener('click', () => infoModal.classList.add('open'));
+    document.getElementById('btn-close-info').addEventListener('click', () => infoModal.classList.remove('open'));
+    infoModal.addEventListener('click', (e) => { if (e.target === infoModal) infoModal.classList.remove('open'); });
+    document.getElementById('btn-close-inspector').addEventListener('click', () => {
+      document.getElementById('bortle-inspector').classList.remove('open');
+      reticle.visible = false; state.inspected = null;
+    });
+
+    function applyLang() {
+      const d = I18N[state.lang] || I18N.de;
+      document.documentElement.lang = state.lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+      if (state.inspected) updateInspector();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target && e.target.tagName === 'INPUT') {
+        if (e.key === 'Escape') { infoModal.classList.remove('open'); document.getElementById('bortle-inspector').classList.remove('open'); reticle.visible = false; state.inspected = null; }
+        return;
+      }
+      if (e.key === 'ArrowRight') setDimmingPercent(Number(document.getElementById('dimming-slider').value) + 5);
+      else if (e.key === 'ArrowLeft') setDimmingPercent(Number(document.getElementById('dimming-slider').value) - 5);
+      else if (e.key === 'Escape') { infoModal.classList.remove('open'); document.getElementById('bortle-inspector').classList.remove('open'); reticle.visible = false; state.inspected = null; }
+    });
+    window.addEventListener('spherium:langchange', (e) => { if (e.detail?.lang) { state.lang = e.detail.lang; applyLang(); } });
+    window.addEventListener('spherium:ambient', (e) => { state.ambient = Boolean(e.detail?.ambient); });
+    window.addEventListener('spherium:flyto', (e) => { if (e.detail && Number.isFinite(e.detail.lat)) openInspectorAt(e.detail.lat, e.detail.lon, e.detail.regionName || null, true); });
+    controls.addEventListener('change', () => {
+      if (!window.SpheriumState) return;
+      const ll = vec3ToLatLon(camera.position);
+      const z = THREE.MathUtils.clamp(7.0 - camera.position.length() * 0.9, 1.2, 6.0);
+      window.SpheriumState.saveView({ lat: ll.lat, lon: ll.lon, zoom: z, planet: 'earth' });
+    });
+    renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
+    window.addEventListener('resize', () => {
+      const pr = Math.min(window.devicePixelRatio || 1, 2);
+      camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+      renderer.setPixelRatio(pr);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      stars.userData.uniforms.uPixelRatio.value = pr; birdUniforms.uPixelRatio.value = pr;
+    });
+
+    const initAnchor = window.SpheriumCore ? window.SpheriumCore.getAnchor() : null;
+    if (initAnchor) {
+      camera.position.copy(latLonToVec3(initAnchor.lat, initAnchor.lon, 5.1));
+      setTimeout(() => openInspectorAt(initAnchor.lat, initAnchor.lon, initAnchor.label || null, false), 300);
+    } else {
+      camera.position.copy(latLonToVec3(36, 15, 5.45));
+    }
+    controls.update();
+    applyLang(); setDimmingPercent(0);
+
+    let last = performance.now(), signaled = false;
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (texFadeActive && globeUniforms.uTexFade.value < 1.0) globeUniforms.uTexFade.value = Math.min(1.0, globeUniforms.uTexFade.value + dt / 0.35);
+      if (flyTarget) { camera.position.lerp(flyTarget, 0.06); if (camera.position.distanceTo(flyTarget) < 0.03) flyTarget = null; }
+      else if (state.ambient) { const a = dt * 0.11; const x = camera.position.x, z = camera.position.z; camera.position.x = x * Math.cos(a) - z * Math.sin(a); camera.position.z = x * Math.sin(a) + z * Math.cos(a); }
+      updateBirds(dt, now * 0.001);
+      controls.update();
+      renderer.render(scene, camera);
+      if (!signaled && window.SpheriumCore) { signaled = true; requestAnimationFrame(() => window.SpheriumCore.signalReady({ module: 'skies' })); }
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
