@@ -16,6 +16,7 @@ Interaktives WebGL- & Kartografie-Portal zur Erkundung planetarer Systeme — ge
 | `SPH-08` | `deeptime.spherium.org` | `./deeptime/` | **Deep Time** | Plattentektonik & Paläogeografie (−300 Ma bis +250 Ma, 15 Platten) |
 | `SPH-09` | `skies.spherium.org` | `./skies/` | **Silent Skies** | Globales Vogelzug-Observatorium: 9 Arten, Loop-Flyways, 12-Monats-Phänologie, Höhenprofil & ALAN-Overlay |
 | `SPH-10` | `feldbuch.spherium.org` | `./fieldbooks/` | **Feldbücher Atlas** | Naturkundliche Feldbücher (Namibia, Taiwan, Thailand) mit Reader & 3D-Relief-Brücke |
+| `EXP-01` | `kora.spherium.org` | `./kora/` | **Expedition Kora** | Interaktive 3D-Ozean-Expedition (Bildungs-Edition) mit Korallenriffen, Abfallbergung & Lexikon |
 
 *Geplant / Demnächst:* `hydro.spherium.org` (**Hydro** — Wasserkreislauf & Gezeiten)
 

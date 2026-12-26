@@ -35,6 +35,7 @@
 [data-module="deeptime"]   { --sph-core-accent: #C86D51; }
 [data-module="skies"]      { --sph-core-accent: #E89B3C; }
 [data-module="fieldbooks"] { --sph-core-accent: #D4A373; }
+[data-module="kora"]       { --sph-core-accent: #2DD4BF; }
 [data-module="mars"]       { --sph-core-accent: #D97706; }
 
 /* ============================================================================
@@ -522,6 +523,68 @@
 .sph-index-row.is-current .sph-index-tag {
   color: var(--sph-core-ink);
   border-color: var(--sph-core-line-strong);
+}
+
+/* Featured visual preview card in Index Drawer (e.g. Expedition Kora) */
+.sph-index-row--featured {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  border: 1px solid rgba(45, 212, 191, 0.28);
+  background: rgba(15, 59, 69, 0.26);
+  overflow: hidden;
+}
+
+.sph-index-row--featured:hover {
+  border-color: rgba(45, 212, 191, 0.62);
+  background: rgba(15, 59, 69, 0.40);
+}
+
+.sph-index-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0F3B45;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sph-index-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 280ms var(--sph-core-ease);
+}
+
+.sph-index-row--featured:hover .sph-index-thumb {
+  transform: scale(1.03);
+}
+
+.sph-index-thumb-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(12, 22, 28, 0.80);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(45, 212, 191, 0.42);
+  color: #99F6E4;
+  font-family: var(--sph-core-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sph-index-featured-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px 11px;
 }
 
 .sph-index-foot {

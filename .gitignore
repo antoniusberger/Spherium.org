@@ -11,7 +11,6 @@ node_modules/
 # Explicitly excluded / unreleased / paused modules
 PixelGame (ausstehend)/
 mars/
-kora/
 kora 2/
 _r21_alt_tmp/
 expedition-kora-spielstand-*.json

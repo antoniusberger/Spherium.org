@@ -182,6 +182,29 @@ const LAYERS = [
     atmoNight: 0x282118,
     stars: 0.24,
     nightFactor: 0.0
+  },
+  {
+    id: 9,
+    slug: 'kora',
+    code: 'EXP-01',
+    color: '#2DD4BF',
+    labelDe: 'Kora',
+    labelEn: 'Kora',
+    titleDe: 'Expedition Kora',
+    titleEn: 'Expedition Kora',
+    subDe: 'Interaktive 3D-Ozean-Expedition · Bildungs-Edition',
+    subEn: 'Interactive 3D Ocean Expedition · Education Edition',
+    focus: { lat: -14.5, lon: 148.0 },
+    atmoDay: 0x38D4C4,
+    atmoNight: 0x0C2A32,
+    stars: 0.28,
+    nightFactor: 0.0,
+    standalone: true,
+    preview: './kora/preview.jpg',
+    badgeDe: 'EXP-01 · 3D-EXPEDITION',
+    badgeEn: 'EXP-01 · 3D EXPEDITION',
+    ctaDe: 'Expedition starten ↗',
+    ctaEn: 'Launch Expedition ↗'
   }
 ];
 
@@ -566,39 +589,65 @@ const GLOBE_FRAG = /* glsl */ `
     }
 
     // 8: SPH-10 Feldbücher Atlas (Prussian-slate ocean + archival parchment + expedition beacons)
-    vec3 seaCol = mix(vec3(0.062, 0.115, 0.155), vec3(0.118, 0.215, 0.268), coast);
-    vec3 parchmentLow = vec3(0.455, 0.405, 0.335);
-    vec3 parchmentMid = vec3(0.715, 0.648, 0.535);
-    vec3 parchmentHi  = vec3(0.935, 0.892, 0.805);
-    vec3 landCol = mix(parchmentLow, parchmentMid, smoothstep(0.04, 0.34, elev));
-    landCol = mix(landCol, parchmentHi, smoothstep(0.34, 0.78, elev));
+    if (layerId < 8.5) {
+      vec3 seaCol = mix(vec3(0.062, 0.115, 0.155), vec3(0.118, 0.215, 0.268), coast);
+      vec3 parchmentLow = vec3(0.455, 0.405, 0.335);
+      vec3 parchmentMid = vec3(0.715, 0.648, 0.535);
+      vec3 parchmentHi  = vec3(0.935, 0.892, 0.805);
+      vec3 landCol = mix(parchmentLow, parchmentMid, smoothstep(0.04, 0.34, elev));
+      landCol = mix(landCol, parchmentHi, smoothstep(0.34, 0.78, elev));
 
-    // Fine engraved cartographic isolines
-    float iso = smoothstep(0.925, 0.992, abs(sin(elev * 36.0)));
-    landCol = mix(landCol, vec3(0.32, 0.25, 0.18), iso * 0.22);
+      // Fine engraved cartographic isolines
+      float iso = smoothstep(0.925, 0.992, abs(sin(elev * 36.0)));
+      landCol = mix(landCol, vec3(0.32, 0.25, 0.18), iso * 0.22);
 
+      vec3 base = mix(seaCol, landCol, landMask);
+
+      // Subtle pulsing archival compass beacons for Namibia, Taiwan & Thailand
+      vec2 books[3];
+      books[0] = vec2(-22.56, 17.07);  // Namibia
+      books[1] = vec2(23.70, 120.96);  // Taiwan
+      books[2] = vec2(13.75, 100.50);  // Thailand
+      float beaconGlow = 0.0;
+      float beaconRing = 0.0;
+      for (int i = 0; i < 3; i++) {
+        float dLat = lat - books[i].x;
+        float dLon = (mod(lon - books[i].y + 540.0, 360.0) - 180.0) * max(0.25, cos(books[i].x * 0.01745));
+        float d = length(vec2(dLat, dLon));
+        float rad = 3.5 + fract(time * 0.45 + float(i) * 0.33) * 14.0;
+        beaconRing += smoothstep(1.2, 0.0, abs(d - rad)) * (1.0 - (rad - 3.5) / 14.0);
+        beaconGlow += smoothstep(8.5, 0.0, d);
+      }
+      vec3 ochre = vec3(0.831, 0.639, 0.451); // #D4A373
+      vec3 terra = vec3(0.820, 0.440, 0.285);
+      base = mix(base, mix(ochre, terra, 0.4), clamp(beaconGlow * 0.35, 0.0, 0.55));
+      base += mix(ochre, vec3(1.0, 0.92, 0.78), 0.45) * clamp(beaconRing, 0.0, 1.0) * 0.75;
+      return vec4(base, clamp(beaconRing * 0.7 + beaconGlow * 0.25, 0.0, 1.0));
+    }
+
+    // 9: EXP-01 Expedition Kora (Luminous marine-teal ocean, coral lagoons & lush emerald islands!)
+    vec3 deepSea = vec3(0.039, 0.184, 0.231);   // #0A2F3B
+    vec3 shallow = vec3(0.090, 0.498, 0.545);   // #177F8B
+    vec3 reefTeal = vec3(0.176, 0.831, 0.749);  // #2DD4BF
+    float lagoon = coast * (0.65 + 0.35 * sphHotspot(lat, lon, -15.0, 148.0, 18.0, 22.0));
+    vec3 seaCol = mix(deepSea, shallow, clamp(coast * 0.95 + 0.22 * sphHotspot(lat, lon, -14.5, 148.0, 22.0, 28.0), 0.0, 1.0));
+    seaCol = mix(seaCol, reefTeal, clamp(lagoon * 0.52, 0.0, 0.60));
+
+    // Sandy coastal rim -> lush volcanic emerald -> basalt ridges
+    vec3 sand = vec3(0.835, 0.769, 0.612);
+    vec3 jungle = vec3(0.165, 0.502, 0.298);
+    vec3 highland = vec3(0.245, 0.310, 0.285);
+    vec3 landCol = mix(sand, jungle, smoothstep(0.015, 0.12, elev));
+    landCol = mix(landCol, highland, smoothstep(0.32, 0.76, elev));
     vec3 base = mix(seaCol, landCol, landMask);
 
-    // Subtle pulsing archival compass beacons for Namibia, Taiwan & Thailand
-    vec2 books[3];
-    books[0] = vec2(-22.56, 17.07);  // Namibia
-    books[1] = vec2(23.70, 120.96);  // Taiwan
-    books[2] = vec2(13.75, 100.50);  // Thailand
-    float beaconGlow = 0.0;
-    float beaconRing = 0.0;
-    for (int i = 0; i < 3; i++) {
-      float dLat = lat - books[i].x;
-      float dLon = (mod(lon - books[i].y + 540.0, 360.0) - 180.0) * max(0.25, cos(books[i].x * 0.01745));
-      float d = length(vec2(dLat, dLon));
-      float rad = 3.5 + fract(time * 0.45 + float(i) * 0.33) * 14.0;
-      beaconRing += smoothstep(1.2, 0.0, abs(d - rad)) * (1.0 - (rad - 3.5) / 14.0);
-      beaconGlow += smoothstep(8.5, 0.0, d);
-    }
-    vec3 ochre = vec3(0.831, 0.639, 0.451); // #D4A373
-    vec3 terra = vec3(0.820, 0.440, 0.285);
-    base = mix(base, mix(ochre, terra, 0.4), clamp(beaconGlow * 0.35, 0.0, 0.55));
-    base += mix(ochre, vec3(1.0, 0.92, 0.78), 0.45) * clamp(beaconRing, 0.0, 1.0) * 0.75;
-    return vec4(base, clamp(beaconRing * 0.7 + beaconGlow * 0.25, 0.0, 1.0));
+    float reefPulse = sphHotspot(lat, lon, -16.5, 147.0, 8.0, 10.0)
+                    + sphHotspot(lat, lon, -6.5, 128.0, 7.0, 9.0)
+                    + sphHotspot(lat, lon, 36.5, 16.0, 6.0, 9.0)
+                    + sphHotspot(lat, lon, 62.5, 4.5, 6.0, 8.0);
+    float shimmer = 0.55 + 0.45 * sin(time * 2.2 + lat * 0.25);
+    base += reefTeal * clamp(reefPulse, 0.0, 1.0) * (1.0 - landMask) * 0.22 * shimmer;
+    return vec4(base, clamp(reefPulse * (1.0 - landMask) * 0.30, 0.0, 0.45));
   }
 
   void main() {
@@ -1241,6 +1290,54 @@ function buildAllPreviewOverlays() {
       addTangentRing(g, b.lat, b.lon, 1.022, 0.032, 0.044, b.col, 0.72);
     });
   }
+
+  // --- OVERLAY 9: EXPEDITION KORA (Coral lagoon rings, glowing expedition loop & animated MS Kora beacon!) ---
+  {
+    const g = registerOverlayGroup(9);
+    const ZONES = [
+      [-16.5, 147.0], // Coral Sea Reefs
+      [-6.5, 128.0],  // Banda Sea / Coral Triangle
+      [2.5, 134.0],   // Western Pacific
+      [-23.5, 166.0]  // New Caledonia Lagoon
+    ];
+    const koraLoopPts = [
+      [-16.5, 147.0], [-12.0, 140.5], [-6.5, 128.0], [2.5, 134.0],
+      [1.5, 149.0], [-9.0, 160.0], [-23.5, 166.0], [-24.0, 154.0], [-16.5, 147.0]
+    ];
+    const loopCurve = new THREE.CatmullRomCurve3(koraLoopPts.map(([la, lo]) => latLonToVec3(la, lo, 1.021)), true);
+    const loopMat = trackOpacity(g, new THREE.LineBasicMaterial({ color: 0x2DD4BF, blending: THREE.AdditiveBlending, depthWrite: false }), 0.78);
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(loopCurve.getPoints(96)), loopMat));
+
+    const rings = ZONES.map(([la, lo]) => addTangentRing(g, la, lo, 1.022, 0.026, 0.038, 0x2DD4BF, 0.85));
+    const reefPinMat = trackOpacity(g, new THREE.MeshBasicMaterial({ color: 0x99F6E4 }), 0.94);
+    ZONES.forEach(([la, lo]) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 10), reefPinMat);
+      m.position.copy(latLonToVec3(la, lo, 1.026));
+      g.add(m);
+    });
+
+    // Animated MS Kora vessel beacon cruising the expedition loop
+    const shipMat = trackOpacity(g, new THREE.MeshBasicMaterial({ color: 0xFFF7ED }), 1.0);
+    const shipHaloMat = trackOpacity(g, new THREE.MeshBasicMaterial({ color: 0x2DD4BF, blending: THREE.AdditiveBlending, depthWrite: false }), 0.72);
+    const ship = new THREE.Mesh(new THREE.OctahedronGeometry(0.022, 0), shipMat);
+    const shipHalo = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 12), shipHaloMat);
+    g.add(ship);
+    g.add(shipHalo);
+
+    overlayUpdaters.push((t) => {
+      if (!g.visible) return;
+      const p = loopCurve.getPointAt((t * 0.045) % 1);
+      ship.position.copy(p);
+      ship.rotation.y = t * 1.4;
+      shipHalo.position.copy(p);
+      const pulse = 0.92 + 0.18 * Math.sin(t * 2.6);
+      rings.forEach((r, i) => {
+        const s = 0.9 + 0.22 * Math.sin(t * 2.1 + i * 1.1);
+        r.scale.set(s, s, 1);
+      });
+      shipHalo.scale.setScalar(pulse);
+    });
+  }
 }
 
 buildAllPreviewOverlays();
@@ -1393,6 +1490,12 @@ const capsuleSub = document.getElementById('mgCapsuleSub');
 const openBtn = document.getElementById('mgOpenBtn');
 const layerBar = document.getElementById('mgLayerBar');
 
+const previewCard = document.getElementById('mgPreviewCard');
+const previewImg = document.getElementById('mgPreviewImg');
+const previewBadge = document.getElementById('mgPreviewBadge');
+const previewTitle = document.getElementById('mgPreviewTitle');
+const previewSub = document.getElementById('mgPreviewSub');
+
 const splitOverlay = document.getElementById('mgSplitOverlay');
 const splitLine = document.getElementById('mgSplitLine');
 const splitHandle = document.getElementById('mgSplitHandle');
@@ -1491,7 +1594,22 @@ function renderDockUI() {
   capsuleCode.textContent = layer.code;
   capsuleTitle.textContent = lang === 'en' ? layer.titleEn : layer.titleDe;
   capsuleSub.textContent = lang === 'en' ? layer.subEn : layer.subDe;
-  openBtn.textContent = t.openInstrument;
+  openBtn.textContent = (lang === 'en' ? layer.ctaEn : layer.ctaDe) || t.openInstrument;
+
+  if (previewCard) {
+    if (layer.preview && !splitEnabled) {
+      if (previewImg && previewImg.getAttribute('src') !== layer.preview) {
+        previewImg.setAttribute('src', layer.preview);
+      }
+      if (previewImg) previewImg.alt = `${lang === 'en' ? layer.titleEn : layer.titleDe} Preview`;
+      if (previewBadge) previewBadge.textContent = (lang === 'en' ? layer.badgeEn : layer.badgeDe) || layer.code;
+      if (previewTitle) previewTitle.textContent = lang === 'en' ? layer.titleEn : layer.titleDe;
+      if (previewSub) previewSub.textContent = lang === 'en' ? layer.subEn : layer.subDe;
+      previewCard.hidden = false;
+    } else {
+      previewCard.hidden = true;
+    }
+  }
 
   layerBar.querySelectorAll('.mg-layer-pill[data-layer-idx]').forEach((b) => {
     const active = !splitEnabled && Number(b.getAttribute('data-layer-idx')) === activeLayerIdx;
@@ -1572,14 +1690,23 @@ openBtn.addEventListener('focus', () => {
   if (window.SpheriumCore) window.SpheriumCore.prefetchModule(LAYERS[activeLayerIdx].slug);
 });
 openBtn.addEventListener('click', () => launchModuleInShell(LAYERS[activeLayerIdx].slug));
+if (previewCard) {
+  previewCard.addEventListener('click', () => launchModuleInShell(LAYERS[activeLayerIdx].slug));
+  previewCard.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      launchModuleInShell(LAYERS[activeLayerIdx].slug);
+    }
+  });
+}
 
-// Fast keyboard shortcuts (1-9 layers, Enter launch, S split, L sun/studio)
+// Fast keyboard shortcuts (1-9 & 0 layers, Enter launch, S split, L sun/studio)
 window.addEventListener('keydown', (e) => {
   if (shellActive) return;
   const tag = e.target && e.target.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  const num = Number(e.key);
+  const num = e.key === '0' ? 10 : Number(e.key);
   if (num >= 1 && num <= LAYERS.length) {
     if (splitEnabled) setSplitEnabled(false);
     setActiveLayer(num - 1, true);
@@ -1697,6 +1824,12 @@ function launchModuleInShell(slug, explicitUrl = null) {
   const portalRoot = (window.SpheriumCore && window.SpheriumCore.PORTAL_ROOT_URL)
     ? window.SpheriumCore.PORTAL_ROOT_URL
     : new URL('./', window.location.href).toString();
+
+  // Standalone full-screen experiences (e.g. Expedition Kora) launch top-level
+  if (slug === 'kora' || meta.standalone) {
+    window.location.href = new URL(`${slug}/?lang=${encodeURIComponent(getLang())}`, portalRoot).toString();
+    return;
+  }
 
   let targetUrl = '';
   if (explicitUrl) {

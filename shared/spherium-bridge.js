@@ -190,8 +190,24 @@
     }
   ];
 
-  /* Standalone experiences paused (Expedition Kora removed per request) */
-  const EXTERNAL_EXPERIENCES = [];
+  /* Standalone experiences: Expedition Kora 3D conservation game */
+  const EXTERNAL_EXPERIENCES = [
+    {
+      code: 'EXP-01',
+      slug: 'kora',
+      nameDe: 'Expedition Kora',
+      nameEn: 'Expedition Kora',
+      pathFromRoot: './kora/',
+      pathFromSub: '../kora/',
+      previewFromRoot: './kora/preview.jpg',
+      accent: '#2DD4BF',
+      subDe: 'Interaktive 3D-Ozean-Expedition · Riffe retten, Müll bergen & Arten erforschen',
+      subEn: 'Interactive 3D ocean expedition · Restore reefs, clear waste & study marine life',
+      tagDe: '3D-SPIEL',
+      tagEn: '3D GAME',
+      kind: 'link'
+    }
+  ];
 
   const FIELD_GUIDES = [
     {
@@ -595,18 +611,42 @@
     const expSection = EXTERNAL_EXPERIENCES.length
       ? `<div class="sph-index-section">` +
           `<div class="sph-index-sec-head"><span>${d.secExpedition}</span><span>${EXTERNAL_EXPERIENCES.length}</span></div>` +
-          EXTERNAL_EXPERIENCES.map((m) => (
-            `<a class="sph-index-row" href="${resolveEntryPath(m)}" data-sph-standalone="true" style="--row-accent:${m.accent}">` +
-              `<div class="sph-index-row-main">` +
-                `<span class="sph-index-code"><span class="sph-index-dot"></span>${m.code}</span>` +
-                `<span class="sph-index-info">` +
-                  `<span class="sph-index-name">${lang === 'en' ? m.nameEn : m.nameDe}</span>` +
-                  `<span class="sph-index-sub">${lang === 'en' ? m.subEn : m.subDe}</span>` +
-                `</span>` +
-              `</div>` +
-              `<span class="sph-index-tag">${lang === 'en' ? m.tagEn : m.tagDe} ↗</span>` +
-            `</a>`
-          )).join('') +
+          EXTERNAL_EXPERIENCES.map((m) => {
+            const hrefBase = resolveEntryPath(m);
+            const href = `${hrefBase}${hrefBase.includes('?') ? '&' : '?'}lang=${encodeURIComponent(lang)}`;
+            const previewUrl = m.previewFromRoot
+              ? (() => {
+                  try { return new URL(String(m.previewFromRoot).replace(/^(\.\.\/|\.\/)+/, ''), PORTAL_ROOT_URL).toString(); }
+                  catch (_) { return m.previewFromRoot; }
+                })()
+              : '';
+            if (previewUrl) {
+              return (
+                `<a class="sph-index-row sph-index-row--featured" href="${href}" data-sph-standalone="true" style="--row-accent:${m.accent}">` +
+                  `<div class="sph-index-thumb-wrap">` +
+                    `<img class="sph-index-thumb" src="${previewUrl}" alt="${lang === 'en' ? m.nameEn : m.nameDe}" loading="lazy" />` +
+                    `<span class="sph-index-thumb-badge">${m.code} · ${lang === 'en' ? m.tagEn : m.tagDe} ↗</span>` +
+                  `</div>` +
+                  `<div class="sph-index-featured-body">` +
+                    `<span class="sph-index-name"><span class="sph-index-dot"></span>${lang === 'en' ? m.nameEn : m.nameDe}</span>` +
+                    `<span class="sph-index-sub">${lang === 'en' ? m.subEn : m.subDe}</span>` +
+                  `</div>` +
+                `</a>`
+              );
+            }
+            return (
+              `<a class="sph-index-row" href="${href}" data-sph-standalone="true" style="--row-accent:${m.accent}">` +
+                `<div class="sph-index-row-main">` +
+                  `<span class="sph-index-code"><span class="sph-index-dot"></span>${m.code}</span>` +
+                  `<span class="sph-index-info">` +
+                    `<span class="sph-index-name">${lang === 'en' ? m.nameEn : m.nameDe}</span>` +
+                    `<span class="sph-index-sub">${lang === 'en' ? m.subEn : m.subDe}</span>` +
+                  `</span>` +
+                `</div>` +
+                `<span class="sph-index-tag">${lang === 'en' ? m.tagEn : m.tagDe} ↗</span>` +
+              `</a>`
+            );
+          }).join('') +
         `</div>`
       : '';
 

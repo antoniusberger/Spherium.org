@@ -36,7 +36,8 @@
     { slug: 'acoustic',   domain: 'acoustic.spherium.org', name: 'Acoustic Earth', short: 'Acoustic',   color: '#D4A359', rgb: '212, 163, 89',  planet: 'earth', subDe: '36 Klangstationen & 7 Audio-Familien', subEn: '36 Sound Stations & 7 Audio Families' },
     { slug: 'deeptime',   domain: 'deeptime.spherium.org', name: 'Deep Time',      short: 'Deep Time',  color: '#C86D51', rgb: '200, 109, 81',  planet: 'earth', subDe: '550 Mio. Jahre Plattentektonik',       subEn: '550 Myr Plate Tectonics' },
     { slug: 'skies',      domain: 'skies.spherium.org',    name: 'Silent Skies',   short: 'Skies',      color: '#E89B3C', rgb: '232, 155, 60',  planet: 'earth', subDe: 'Vogelzug-Observatorium & Flyways',     subEn: 'Bird Migration & Flyways' },
-    { slug: 'fieldbooks', domain: 'feldbuch.spherium.org', name: 'Feldbücher',     short: 'Feldbücher', color: '#D4A373', rgb: '212, 163, 115', planet: 'earth', subDe: 'Namibia, Taiwan & Thailand Archiv', subEn: 'Namibia, Taiwan & Thailand Archive' }
+    { slug: 'fieldbooks', domain: 'feldbuch.spherium.org', name: 'Feldbücher',     short: 'Feldbücher', color: '#D4A373', rgb: '212, 163, 115', planet: 'earth', subDe: 'Namibia, Taiwan & Thailand Archiv', subEn: 'Namibia, Taiwan & Thailand Archive' },
+    { slug: 'kora',       domain: 'kora.spherium.org',     name: 'Expedition Kora', short: 'Kora',      color: '#2DD4BF', rgb: '45, 212, 191',  planet: 'earth', subDe: 'Interaktive 3D-Ozean-Expedition & Meeresschutz', subEn: 'Interactive 3D Ocean Expedition & Conservation' }
   ];
 
   const UPCOMING_MODULES = [
@@ -324,7 +325,14 @@
       return;
     }
     if (slug === 'kora') {
-      global.location.href = getModuleUrlPrefix('home');
+      const koraUrl = `${targetBase}?lang=${encodeURIComponent(getLang())}`;
+      try {
+        if (global.self !== global.top) {
+          global.top.location.href = koraUrl;
+          return;
+        }
+      } catch (_) {}
+      global.location.href = koraUrl;
       return;
     }
 
