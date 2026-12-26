@@ -12,9 +12,9 @@ Interaktives WebGL- & Kartografie-Portal zur Erkundung planetarer Systeme — ge
 | `SPH-04` | `ocean.spherium.org` | `./ocean/` | **Ocean** | Ozean-Belastungs-Atlas (3D-Relief & Szenarien) |
 | `SPH-05` | `nexus.spherium.org` | `./nexus/` | **Nexus** | 600 Arten, 60 Habitate, ökologische Kaskaden & Lebensbaum |
 | `SPH-06` | `relief.spherium.org` | `./relief/` | **Relief** | 3D-Druck-Studio · STL / 3MF (Ländergrenzen, Daten-Relief, Vektor-Prägung, Farbzonen) |
-| `SPH-07` | `acoustic.spherium.org` | `./acoustic/` | **Acoustic Earth** | 16 globale Klangstationen, Web-Audio-Synthese, Oszilloskop & Spektrogramm |
+| `SPH-07` | `acoustic.spherium.org` | `./acoustic/` | **Acoustic Earth** | 36 globale Klangstationen in 7 Familien, 7-DSP-Synthese, Xeno-canto/Openverse/Wikimedia & Spektrogramm |
 | `SPH-08` | `deeptime.spherium.org` | `./deeptime/` | **Deep Time** | Plattentektonik & Paläogeografie (−300 Ma bis +250 Ma, 15 Platten) |
-| `SPH-09` | `skies.spherium.org` | `./skies/` | **Silent Skies** | Lichtverschmutzung (Bortle 1–9), 25 Dark-Sky Parks & Vogelzug |
+| `SPH-09` | `skies.spherium.org` | `./skies/` | **Silent Skies** | Globales Vogelzug-Observatorium: 9 Arten, Loop-Flyways, 12-Monats-Phänologie, Höhenprofil & ALAN-Overlay |
 | `SPH-10` | `feldbuch.spherium.org` | `./fieldbooks/` | **Feldbücher Atlas** | Naturkundliche Feldbücher (Namibia, Taiwan, Thailand) mit Reader & 3D-Relief-Brücke |
 
 *Geplant / Demnächst:* `hydro.spherium.org` (**Hydro** — Wasserkreislauf & Gezeiten)

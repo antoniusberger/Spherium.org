@@ -10,6 +10,18 @@
 (function (global) {
   'use strict';
 
+  const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
+  const PORTAL_ROOT_URL = (function () {
+    try {
+      if (SCRIPT_SRC) return new URL('../', SCRIPT_SRC).toString();
+    } catch (_) {}
+    try {
+      const p = global.location.pathname || '/';
+      return new URL(p.replace(/[^/]*$/, ''), global.location.origin).toString();
+    } catch (_) {}
+    return './';
+  })();
+
   const VIEWPORT_KEY = 'spherium-viewport';
   const MARS_VIEWPORT_KEY = 'spherium-viewport-mars';
   const LANG_KEY = 'spherium_lang';
@@ -21,9 +33,9 @@
     { slug: 'ocean',      domain: 'ocean.spherium.org',    name: 'Ocean',          short: 'Ocean',      color: '#06B6D4', rgb: '6, 182, 212',   planet: 'earth', subDe: 'Ozean-Belastungs-Atlas',            subEn: 'Ocean Pollution Atlas' },
     { slug: 'nexus',      domain: 'nexus.spherium.org',    name: 'Nexus',          short: 'Nexus',      color: '#E87A54', rgb: '232, 122, 84',  planet: 'earth', subDe: '400+ Arten & Kaskaden',             subEn: '400+ Species & Cascades' },
     { slug: 'relief',     domain: 'relief.spherium.org',   name: 'Relief',         short: 'Relief',     color: '#94A3B8', rgb: '148, 163, 184', planet: 'earth', subDe: '3D-Druck-Studio · STL / 3MF',       subEn: '3D Print Studio · STL / 3MF' },
-    { slug: 'acoustic',   domain: 'acoustic.spherium.org', name: 'Acoustic Earth', short: 'Acoustic',   color: '#D4A359', rgb: '212, 163, 89',  planet: 'earth', subDe: 'Globale Klangstationen & DSP',      subEn: 'Global Sound Stations & DSP' },
-    { slug: 'deeptime',   domain: 'deeptime.spherium.org', name: 'Deep Time',      short: 'Deep Time',  color: '#C86D51', rgb: '200, 109, 81',  planet: 'earth', subDe: '550 Mio. Jahre Plattentektonik',    subEn: '550 Myr Plate Tectonics' },
-    { slug: 'skies',      domain: 'skies.spherium.org',    name: 'Silent Skies',   short: 'Skies',      color: '#E89B3C', rgb: '232, 155, 60',  planet: 'earth', subDe: 'Lichtverschmutzung & Zugvögel',     subEn: 'Light Pollution & Flyways' },
+    { slug: 'acoustic',   domain: 'acoustic.spherium.org', name: 'Acoustic Earth', short: 'Acoustic',   color: '#D4A359', rgb: '212, 163, 89',  planet: 'earth', subDe: '36 Klangstationen & 7 Audio-Familien', subEn: '36 Sound Stations & 7 Audio Families' },
+    { slug: 'deeptime',   domain: 'deeptime.spherium.org', name: 'Deep Time',      short: 'Deep Time',  color: '#C86D51', rgb: '200, 109, 81',  planet: 'earth', subDe: '550 Mio. Jahre Plattentektonik',       subEn: '550 Myr Plate Tectonics' },
+    { slug: 'skies',      domain: 'skies.spherium.org',    name: 'Silent Skies',   short: 'Skies',      color: '#E89B3C', rgb: '232, 155, 60',  planet: 'earth', subDe: 'Vogelzug-Observatorium & Flyways',     subEn: 'Bird Migration & Flyways' },
     { slug: 'fieldbooks', domain: 'feldbuch.spherium.org', name: 'Feldbücher',     short: 'Feldbücher', color: '#D4A373', rgb: '212, 163, 115', planet: 'earth', subDe: 'Namibia, Taiwan & Thailand Archiv', subEn: 'Namibia, Taiwan & Thailand Archive' }
   ];
 
@@ -93,8 +105,12 @@
   function isRootPage() { return detectCurrentModule() === 'home'; }
   function getModuleUrlPrefix(targetSlug) {
     const slug = normalizeSlug(targetSlug);
-    if (isRootPage()) return slug === 'home' ? './index.html' : './' + slug + '/';
-    return slug === 'home' ? '../index.html' : '../' + slug + '/';
+    const rel = slug === 'home' ? 'index.html' : slug + '/';
+    try {
+      return new URL(rel, PORTAL_ROOT_URL).toString();
+    } catch (_) {
+      return isRootPage() ? './' + rel : '../' + rel;
+    }
   }
 
   function zoomToDistance(zoom, minDist, maxDist, defaultDist) {
@@ -893,6 +909,7 @@
   }
 
   global.SpheriumState = {
+    PORTAL_ROOT_URL,
     MODULES, UPCOMING_MODULES, EARTH_PRESETS, MARS_PRESETS,
     getInitialView, getCurrentView, saveView, navigateTo,
     getLang, setLang, detectCurrentModule,

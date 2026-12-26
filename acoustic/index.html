@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <style>html,body{background:#14171A;color:#E8E3DA;margin:0;}</style>
   <title>SPHERIUM · Acoustic Earth — Globale Klanglandschaften</title>
-  <meta name="description" content="16 globale Klangstationen auf einem hochauflösenden 3D-Relief-Globus mit Web-Audio-Synthese, Openverse CC0 & Echtzeit-Spektrogramm." />
+  <meta name="description" content="36 globale Klangstationen in 7 akustischen Familien auf einem 2K-Relief-Globus mit 7-DSP-Synthese, Xeno-canto, Openverse CC0 & Wikimedia Commons." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -58,7 +58,7 @@
     /* Category Filter Bar cleanly tucked below unified SpheriumCore topbar */
     .filter-bar {
       position: fixed; top: 62px; left: 16px; right: 16px; z-index: 20;
-      display: flex; align-items: center; gap: 7px;
+      display: flex; align-items: center; gap: 5px;
       overflow-x: auto; scrollbar-width: none; pointer-events: none;
       transition: opacity 260ms var(--ease);
     }
@@ -66,9 +66,9 @@
 
     .filter-pill {
       pointer-events: auto;
-      display: inline-flex; align-items: center; gap: 7px;
-      height: 31px; padding: 0 12px; white-space: nowrap;
-      font-family: var(--font-sans); font-size: 11.5px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 30px; padding: 0 9.5px; white-space: nowrap;
+      font-family: var(--font-sans); font-size: 10.8px; font-weight: 500;
       color: var(--text-secondary);
       background: var(--surface-glass);
       backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -81,11 +81,90 @@
       background: rgba(30, 35, 40, 0.90);
     }
     .filter-pill .dot {
-      width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted);
+      width: 6px; height: 6px; border-radius: 50%; background: var(--cat-col, var(--text-muted));
     }
-    .filter-pill.active .dot { background: var(--accent); box-shadow: 0 0 8px rgba(212, 163, 89, 0.7); }
+    .filter-pill.active {
+      color: var(--text-primary); border-color: var(--cat-col, rgba(212, 163, 89, 0.65));
+      background: rgba(30, 35, 40, 0.90);
+    }
+    .filter-pill.active .dot { background: var(--cat-col, var(--accent)); box-shadow: 0 0 8px var(--cat-col, rgba(212, 163, 89, 0.7)); }
     .filter-pill .count { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
-    .filter-pill.active .count { color: var(--accent); }
+    .filter-pill.active .count { color: var(--cat-col, var(--accent)); }
+
+    /* Left Grouped Browsable Catalog Panel */
+    .catalog-panel {
+      position: fixed; top: 104px; left: 16px; bottom: 96px; z-index: 20;
+      width: 278px; max-width: calc(100vw - 28px);
+      background: var(--surface-glass-strong);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 14px;
+      display: flex; flex-direction: column; overflow: hidden;
+      transition: transform 240ms var(--ease), opacity 240ms var(--ease);
+    }
+    .catalog-head {
+      padding: 11px 12px 9px; border-bottom: 1px solid var(--hairline);
+      display: flex; flex-direction: column; gap: 7px; flex-shrink: 0;
+    }
+    .catalog-title-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--text-secondary);
+    }
+    .catalog-close-btn {
+      display: none; width: 24px; height: 24px; border-radius: 50%;
+      border: 1px solid var(--hairline); background: transparent;
+      color: var(--text-secondary); font-size: 14px; cursor: pointer;
+    }
+    .catalog-search {
+      width: 100%; height: 30px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid var(--hairline); background: rgba(12, 15, 18, 0.72);
+      color: var(--text-primary); font-family: var(--font-sans); font-size: 11.5px;
+      outline: none; user-select: text;
+    }
+    .catalog-search:focus { border-color: var(--accent); }
+    .catalog-search::placeholder { color: var(--text-muted); }
+    .catalog-scroll {
+      flex: 1; overflow-y: auto; padding: 6px;
+      display: flex; flex-direction: column; gap: 5px;
+      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.16) transparent;
+    }
+    .cat-group { border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; overflow: hidden; background: rgba(255,255,255,0.015); }
+    .cat-group-hdr {
+      width: 100%; padding: 7px 10px; border: 0; background: rgba(255,255,255,0.03);
+      color: var(--text-primary); cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .cat-group-hdr:hover { background: rgba(255,255,255,0.06); }
+    .cat-group-lhs { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+    .cat-group-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .cat-group-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cat-group-rhs { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 9px; flex-shrink: 0; }
+    .cat-group-list { display: flex; flex-direction: column; padding: 3px; gap: 2px; }
+    .cat-group.collapsed .cat-group-list { display: none; }
+    .cat-stn-row {
+      width: 100%; padding: 6px 8px; border: 1px solid transparent; border-radius: 7px;
+      background: transparent; color: var(--text-secondary); cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      text-align: left; transition: background 120ms ease, color 120ms ease;
+    }
+    .cat-stn-row:hover { background: rgba(255,255,255,0.05); color: var(--text-primary); }
+    .cat-stn-row.active {
+      background: rgba(255,255,255,0.09); color: var(--text-primary);
+      border-color: var(--row-col, var(--accent));
+      box-shadow: inset 3px 0 0 var(--row-col, var(--accent));
+    }
+    .cat-stn-lhs { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+    .cat-stn-name { font-size: 11.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cat-stn-meta { font-family: var(--font-mono); font-size: 8.5px; color: var(--text-muted); }
+    .cat-stn-db { font-family: var(--font-mono); font-size: 9px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .mobile-catalog-btn {
+      display: none; position: fixed; top: 96px; left: 10px; z-index: 25;
+      height: 30px; padding: 0 11px; border-radius: 999px;
+      border: 1px solid var(--hairline-strong); background: var(--surface-glass-strong);
+      backdrop-filter: blur(12px); color: var(--text-primary);
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.05em; cursor: pointer;
+    }
 
     .info-pill-btn {
       pointer-events: auto; margin-left: auto; flex-shrink: 0;
@@ -282,6 +361,15 @@
     .shortcut-item { display: flex; align-items: center; gap: 7px; padding: 8px 10px; background: #121518; border: 1px solid var(--hairline); border-radius: 7px; font-size: 11px; color: var(--text-secondary); }
     .kbd-chip { font-family: var(--font-mono); font-size: 10px; padding: 1px 6px; border: 1px solid var(--hairline-strong); border-radius: 4px; color: var(--text-primary); }
 
+    @media (max-width: 960px) {
+      .mobile-catalog-btn { display: inline-flex; align-items: center; gap: 6px; }
+      .catalog-panel {
+        top: 56px; left: 10px; bottom: 110px; width: min(296px, calc(100vw - 20px));
+        transform: translateX(calc(-100% - 20px)); z-index: 40;
+      }
+      .catalog-panel.open { transform: translateX(0); }
+      .catalog-close-btn { display: inline-flex; align-items: center; justify-content: center; }
+    }
     @media (max-width: 900px) {
       .instrument-panel { grid-template-columns: auto 1fr 1fr; gap: 10px; padding: 10px 12px; }
       .sliders-block { grid-column: 1 / -1; width: 100%; flex-direction: row; gap: 14px; }
@@ -291,9 +379,9 @@
       .filter-bar { top: 54px; left: 10px; right: 10px; }
       .station-card {
         top: auto; right: 10px; left: 10px; bottom: 146px;
-        width: auto; max-width: none; max-height: 40vh; padding: 12px; gap: 8px;
+        width: auto; max-width: none; max-height: 44vh; padding: 12px; gap: 8px;
       }
-      .station-desc { font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .station-desc { font-size: 11.5px; line-height: 1.45; }
       .instrument-panel { bottom: 10px; width: calc(100% - 20px); grid-template-columns: auto 1fr; }
       .scope-block.spectrogram-block { display: none; }
       .shortcuts-grid { grid-template-columns: 1fr; }
@@ -309,6 +397,21 @@
 
   <!-- Category Filter Bar -->
   <nav id="filter-bar" class="filter-bar" aria-label="Sound Categories"></nav>
+
+  <!-- Mobile Catalog Drawer Trigger -->
+  <button id="mobile-catalog-btn" class="mobile-catalog-btn" type="button">Quellen (36)</button>
+
+  <!-- Left Grouped Browsable Catalog -->
+  <aside id="catalog-panel" class="catalog-panel" aria-label="Audio Sources Catalog">
+    <div class="catalog-head">
+      <div class="catalog-title-row">
+        <span id="catalog-title">KATALOG · 36 QUELLEN</span>
+        <button id="catalog-close-btn" class="catalog-close-btn" type="button" aria-label="Close">×</button>
+      </div>
+      <input id="catalog-search" class="catalog-search" type="search" placeholder="Station, Biom oder Familie suchen…" autocomplete="off" />
+    </div>
+    <div id="catalog-scroll" class="catalog-scroll"></div>
+  </aside>
 
   <!-- Right Station Inspector Card -->
   <aside id="station-card" class="station-card" aria-label="Active Sound Station">
@@ -459,15 +562,22 @@
     } from '../shared/spherium-globe.js';
 
     /* =========================================================================
-       1. I18N & 16 CURATED GLOBAL SOUND STATIONS
+       1. I18N & 36 CURATED GLOBAL SOUND STATIONS IN 7 ACOUSTIC FAMILIES
        ========================================================================= */
     const I18N = {
       de: {
         catAll: 'Alle',
-        catDeepsea: 'Tiefsee & Hydrophone',
-        catIce: 'Eis & Wind',
-        catForest: 'Wälder & Biodiversität',
+        catDeepsea: 'Tiefsee & Riffe',
+        catIce: 'Kryosphäre & Wind',
+        catForest: 'Wälder & Urwald',
+        catArid: 'Aride Zonen & Dünen',
+        catWetland: 'Feuchtgebiete & Seen',
+        catGeophony: 'Geophonie & Vulkane',
         catTransit: 'Mensch & Transit',
+        catalogTitle: 'KATALOG · 36 QUELLEN',
+        catalogPlaceholder: 'Station, Biom oder Familie…',
+        mobileBtn: 'Quellen (36)',
+        noMatches: 'Keine Station gefunden.',
         coords: 'KOORDINATEN',
         elev: 'HÖHE / TIEFE',
         db: 'RICHTWERT',
@@ -482,27 +592,34 @@
         modeAuto: 'AUTO API + SYNTH',
         modeSynth: 'NUR SYNTH',
         reliefBtn: 'An Relief Studio senden',
-        synthAttribution: 'Prozedurale Web-Audio-Synthese · SPH-07 DSP-Engine (CC0)',
-        loadingApi: 'Suche CC0-Aufnahme über Openverse…',
+        synthAttribution: 'Prozedurale 7-Familien Web-Audio-Synthese · SPH-07 DSP (CC0)',
+        loadingApi: 'Suche CC0-Aufnahme (Xeno-canto / Openverse / Commons)…',
         modalTitle: 'Acoustic Earth — Datenquellen & Signalweg',
         infoHSources: 'AUDIO-DATENQUELLEN (100 % FREE TIER)',
-        infoPSources: 'Primäre Feldaufnahmen werden lizenzfrei (CC0 / Public Domain) über die Openverse API geladen. Ist eine Quelle offline oder CORS-beschränkt, übernimmt sofort die integrierte prozedurale Web-Audio-Engine.',
+        infoPSources: 'Primäre Feldaufnahmen werden lizenzfrei über Xeno-canto API v2 (Bioakustik), Openverse (CC0 / PDM) und Wikimedia Commons Audio (.ogg/.mp3/.wav) abgerufen. Bei Offline-/CORS-Schutz übernimmt verzögerungsfrei die 7-Familien-DSP-Engine.',
         xenoTitle: 'Xeno-canto Bioakustik-API',
-        xenoDesc: 'Optionale Wildtier- und Vogelstimmen für Wald-Stationen abrufen.',
+        xenoDesc: 'Wildtier-, Vogel- und Amphibienrufe bevorzugt für Wald-, Feuchtgebiets- und Arid-Stationen abrufen.',
         infoHChain: 'WEB AUDIO SIGNALWEG',
         infoHKeys: 'TASTENKÜRZEL',
         keyP: 'Ambient-Modus',
         keySpace: 'Start / Pause',
         keyArrows: 'Station wechseln',
         infoHLicense: 'LIZENZ & RELIEF-DATEN',
-        infoPLicense: 'Hochauflösendes 2K-Basisrelief (Natural Earth / ETOPO) mit Echtzeit-Schattenwurf, geteilt über das SPHERIUM-Globus-System. Externe Streams: CC0 / PDM (Openverse) bzw. CC (Xeno-canto).'
+        infoPLicense: 'Hochauflösendes 2K-Basisrelief (Natural Earth / ETOPO) mit Echtzeit-Schattenwurf. Externe Audio-Streams: CC0/PDM (Openverse), CC (Xeno-canto, Wikimedia Commons).'
       },
       en: {
         catAll: 'All',
-        catDeepsea: 'Deep Sea & Hydrophones',
-        catIce: 'Ice & Wind',
-        catForest: 'Forests & Biodiversity',
+        catDeepsea: 'Deep Sea & Reefs',
+        catIce: 'Cryosphere & Wind',
+        catForest: 'Forests & Canopy',
+        catArid: 'Arid & Singing Dunes',
+        catWetland: 'Wetlands & Lakes',
+        catGeophony: 'Geophony & Volcanoes',
         catTransit: 'Human & Transit',
+        catalogTitle: 'CATALOG · 36 SOURCES',
+        catalogPlaceholder: 'Search station, biome, family…',
+        mobileBtn: 'Sources (36)',
+        noMatches: 'No matching station.',
         coords: 'COORDINATES',
         elev: 'ELEVATION / DEPTH',
         db: 'REFERENCE LEVEL',
@@ -517,48 +634,85 @@
         modeAuto: 'AUTO API + SYNTH',
         modeSynth: 'PURE SYNTH',
         reliefBtn: 'Send to Relief Studio',
-        synthAttribution: 'Procedural Web Audio Synthesis · SPH-07 DSP Engine (CC0)',
-        loadingApi: 'Querying Openverse CC0 field recordings…',
+        synthAttribution: 'Procedural 7-Family Web Audio Synthesis · SPH-07 DSP (CC0)',
+        loadingApi: 'Querying Xeno-canto / Openverse / Wikimedia Commons…',
         modalTitle: 'Acoustic Earth — Data Sources & Signal Chain',
         infoHSources: 'AUDIO DATA SOURCES (100% FREE TIER)',
-        infoPSources: 'Primary field recordings are queried without API keys from Openverse (CC0 / Public Domain). Whenever a stream is offline or CORS-restricted, procedural Web Audio synthesis runs with zero latency.',
+        infoPSources: 'Field recordings are fetched keyless from Xeno-canto API v2, Openverse (CC0 / PDM), and Wikimedia Commons Audio (.ogg/.mp3/.wav). Whenever offline or CORS-restricted, the 7-family procedural DSP runs instantaneously.',
         xenoTitle: 'Xeno-canto Bioacoustics API',
-        xenoDesc: 'Optionally query wildlife and bird vocalizations for forest stations.',
+        xenoDesc: 'Prioritize wildlife, bird, and amphibian calls for forest, wetland, and arid stations.',
         infoHChain: 'WEB AUDIO SIGNAL CHAIN',
         infoHKeys: 'KEYBOARD SHORTCUTS',
         keyP: 'Ambient Mode',
         keySpace: 'Play / Pause',
         keyArrows: 'Cycle Station',
         infoHLicense: 'LICENSE & RELIEF DATA',
-        infoPLicense: 'High-detail 2K relief base (Natural Earth / ETOPO) with real-time terrain self-shadowing, shared across SPHERIUM. External streams: CC0 / PDM (Openverse) or CC (Xeno-canto).'
+        infoPLicense: 'High-detail 2K relief base (Natural Earth / ETOPO) with real-time terrain self-shadowing. External audio streams: CC0/PDM (Openverse), CC (Xeno-canto, Wikimedia Commons).'
       }
     };
 
     const CATEGORIES = [
-      { id: 'all', key: 'catAll' },
-      { id: 'deepsea', key: 'catDeepsea' },
-      { id: 'ice', key: 'catIce' },
-      { id: 'forest', key: 'catForest' },
-      { id: 'transit', key: 'catTransit' }
+      { id: 'all', key: 'catAll', color: '#E8E3DA', hex: 0xE8E3DA },
+      { id: 'deepsea', key: 'catDeepsea', color: '#38BDF8', hex: 0x38BDF8 },
+      { id: 'ice', key: 'catIce', color: '#93C5FD', hex: 0x93C5FD },
+      { id: 'forest', key: 'catForest', color: '#34D399', hex: 0x34D399 },
+      { id: 'arid', key: 'catArid', color: '#EAB308', hex: 0xEAB308 },
+      { id: 'wetland', key: 'catWetland', color: '#2DD4BF', hex: 0x2DD4BF },
+      { id: 'geophony', key: 'catGeophony', color: '#F97316', hex: 0xF97316 },
+      { id: 'transit', key: 'catTransit', color: '#D4A359', hex: 0xD4A359 }
     ];
+    const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 
     const STATIONS = [
-      { id: 'STN-01', category: 'deepsea', lat: 11.3733, lon: 142.5917, elev: '-10,984 m', db: '118 dB re 1 µPa', openverseQuery: 'underwater deep ocean hydrophone', synthProfile: { baseFreq: 44, subFreq: 68, whaleRate: 0.14 }, name: { de: 'Marianengraben', en: 'Mariana Trench' }, desc: { de: 'In elf Kilometern Tiefe dringen tieffrequente Erdbebenwellen und ferne Schiffspropeller durch die dichte Wassersäule. Ein autonomes Titan-Hydrophon zeichnet das subsonische Druckfeld des Challengertiefs auf.', en: 'Eleven kilometers beneath the surface, low-frequency tectonic tremors and distant ship propellers travel through the dense water column. An autonomous titanium hydrophone captures Challenger Deep.' } },
-      { id: 'STN-02', category: 'deepsea', lat: 78.9600, lon: 11.9300, elev: '-340 m', db: '104 dB re 1 µPa', openverseQuery: 'underwater ice bubbles ocean', synthProfile: { baseFreq: 58, subFreq: 92, whaleRate: 0.22 }, name: { de: 'Spitzbergen-Fjord', en: 'Svalbard Kongsfjorden' }, desc: { de: 'Unter der arktischen Wasseroberfläche erzeugen schmelzende Gletscherblasen ein feines Knistern. Dazwischen hallen tiefe Resonanzen kalbender Eiskanten durch den kalten Fjord.', en: 'Beneath the Arctic surface, air escaping melting glacier ice creates a delicate crackle while deep resonances from calving fronts echo across the fjord.' } },
-      { id: 'STN-03', category: 'deepsea', lat: 36.7500, lon: -122.0500, elev: '-1,850 m', db: '112 dB re 1 µPa', openverseQuery: 'whale song underwater ocean', synthProfile: { baseFreq: 52, subFreq: 78, whaleRate: 0.35 }, name: { de: 'Pazifik-Walroute', en: 'Monterey Whale Corridor' }, desc: { de: 'Entlang des submarinen Monterey-Canyons ziehen Blau- und Buckelwale durch akustische Tiefenkanäle. Ihre modulierten Gesänge tragen hunderte Kilometer weit durch den Pazifik.', en: 'Along Monterey Canyon, blue and humpback whales navigate deep sound channels. Their modulated vocalizations carry hundreds of kilometers across the Pacific.' } },
-      { id: 'STN-04', category: 'deepsea', lat: 26.1367, lon: -44.8267, elev: '-3,650 m', db: '122 dB re 1 µPa', openverseQuery: 'deep sea rumble underwater', synthProfile: { baseFreq: 38, subFreq: 62, whaleRate: 0.08 }, name: { de: 'Mittelatlantischer Rücken', en: 'Mid-Atlantic Vent' }, desc: { de: 'Überhitztes Mineralwasser strömt mit dumpfem Grollen aus schwarzen Rauchern am Ozeanboden. Das hydrothermale Rauschen bildet eine permanente Signatur der Tiefsee.', en: 'Superheated mineral plumes surge with a low rumble from black smokers along the ocean floor, creating a persistent abyssal acoustic signature.' } },
-      { id: 'STN-05', category: 'ice', lat: 79.7000, lon: 24.0000, elev: '+783 m', db: '64 dB SPL', openverseQuery: 'arctic wind glacier ice', synthProfile: { windFreq: 420, windQ: 2.8, crackRate: 0.35, duneHum: 0 }, name: { de: 'Svalbard-Gletscher', en: 'Austfonna Ice Cap' }, desc: { de: 'Über der gewölbten Eiskappe von Austfonna fegt trockener Polarwind über Schneekristalle. Aus dem Inneren dringen kristalline Spannungsrisse an die Oberfläche.', en: 'Across Austfonna’s domed ice cap, dry polar wind sweeps snow crystals while crystalline tension fractures echo upward from deep within the glacier.' } },
-      { id: 'STN-06', category: 'ice', lat: -75.1000, lon: 123.3500, elev: '+3,233 m', db: '52 dB SPL', openverseQuery: 'antarctica wind cold snow', synthProfile: { windFreq: 310, windQ: 4.0, crackRate: 0.15, duneHum: 0 }, name: { de: 'Antarktis-Plateau', en: 'Concordia Dome C' }, desc: { de: 'Auf dem ostantarktischen Hochplateau herrscht eine der leisesten Atmosphären der Erde. Nur katabatische Fallwinde formen die kalte Luft in langsame Druckwellen.', en: 'The East Antarctic plateau holds one of Earth’s quietest atmospheres, sculpted solely by katabatic winds into slow pressure waves.' } },
-      { id: 'STN-07', category: 'ice', lat: -24.7275, lon: 15.2939, elev: '+610 m', db: '71 dB SPL', openverseQuery: 'desert wind sand dunes', synthProfile: { windFreq: 540, windQ: 3.2, crackRate: 0.05, duneHum: 96 }, name: { de: 'Namib-Dünen', en: 'Sossusvlei Singing Dunes' }, desc: { de: 'Wenn trockene Sandlawinen die steilen Flanken der Namib-Dünen hinabgleiten, geraten Millionen Quarzkörner in synchrone Schwingung — ein tiefer, resonanter Grundton.', en: 'When dry sand avalanches slide down steep Namib dunes, millions of quartz grains vibrate in unison, producing a deep resonant hum.' } },
-      { id: 'STN-08', category: 'ice', lat: -50.4957, lon: -73.0500, elev: '+245 m', db: '76 dB SPL', openverseQuery: 'glacier wind patagonia ice', synthProfile: { windFreq: 480, windQ: 2.2, crackRate: 0.55, duneHum: 0 }, name: { de: 'Patagonisches Eisfeld', en: 'Perito Moreno' }, desc: { de: 'Starke Westwinde prallen gegen die zerklüftete Eiswand des Perito-Moreno-Gletschers. Das Ächzen und Bersten der vorrückenden Eismassen dominiert die Klanglandschaft.', en: 'Westerly gusts strike the fractured wall of Perito Moreno glacier while continuous groaning and sharp fractures dominate Lago Argentino.' } },
-      { id: 'STN-09', category: 'forest', lat: 3.5000, lon: 97.5000, elev: '+820 m', db: '68 dB SPL', openverseQuery: 'rainforest jungle cicadas birds', xenoQuery: 'cnt:Indonesia q:A', synthProfile: { cicadaFreq: 4800, birdRate: 0.45, rainDensity: 0.55 }, name: { de: 'Sumatra-Regenwald', en: 'Gunung Leuser Rainforest' }, desc: { de: 'Im dichten Kronendach Nordsumatras überlagern sich dichte Zikadenchöre mit den Rufen von Gibbons und Nashornvögeln.', en: 'Inside northern Sumatra’s dense canopy, layered cicada choruses interweave with distant gibbon and hornbill calls.' } },
-      { id: 'STN-10', category: 'forest', lat: 24.4960, lon: 121.5350, elev: '+1,950 m', db: '58 dB SPL', openverseQuery: 'forest rain birds mist', xenoQuery: 'cnt:Taiwan q:A', synthProfile: { cicadaFreq: 3900, birdRate: 0.35, rainDensity: 0.72 }, name: { de: 'Taiwan-Nebelwald', en: 'Taipingshan Cloud Forest' }, desc: { de: 'Feiner Sprühregen tropft von jahrhundertealten Zypressen auf moosbedecktes Unterholz; dazwischen erklingen metallische Rufe endemischer Bergvögel.', en: 'Fine mist drips from ancient cypress needles onto moss-draped undergrowth while clear calls of endemic highland birds ring out.' } },
-      { id: 'STN-11', category: 'forest', lat: -0.6800, lon: -76.4000, elev: '+240 m', db: '72 dB SPL', openverseQuery: 'amazon rainforest night frogs', xenoQuery: 'cnt:Ecuador q:A', synthProfile: { cicadaFreq: 5400, birdRate: 0.60, rainDensity: 0.45 }, name: { de: 'Amazonas-Tiefland', en: 'Yasuní Biosphere' }, desc: { de: 'Bei Dämmerung entsteht ein hochkomplexes Frequenzspektrum aus Baumfröschen, Grillen und Nachtvögeln in eigenen akustischen Nischen.', en: 'At dusk, Yasuní transforms into an intricate spectrum of tree frogs, crickets, and nocturnal birds occupying narrow bandwidths.' } },
-      { id: 'STN-12', category: 'forest', lat: 2.9300, lon: 16.2500, elev: '+415 m', db: '65 dB SPL', openverseQuery: 'african forest birds insects', xenoQuery: 'cnt:Cameroon q:A', synthProfile: { cicadaFreq: 4300, birdRate: 0.50, rainDensity: 0.35 }, name: { de: 'Kongo-Becken', en: 'Dzanga-Sangha Forest' }, desc: { de: 'Rund um die Lichtungen des Kongo-Beckens mischen sich rhythmische Insektenschwärme mit tiefen Rufen von Waldelefanten.', en: 'Around Congo Basin clearings, rhythmic insect swarms blend with deep forest elephant rumbles inside dense reverberant vegetation.' } },
-      { id: 'STN-13', category: 'transit', lat: 47.0030, lon: 11.5060, elev: '+1,370 m', db: '74 dB SPL', openverseQuery: 'night train rails rhythmic', synthProfile: { mode: 'rail', tempo: 2.1, humFreq: 110 }, name: { de: 'Brenner-Nachtzug', en: 'Brenner Pass Night Rail' }, desc: { de: 'Auf der alpinen Transitachse über den Brenner hallt der gleichmäßige Stoßrhythmus schwerer Nachtzüge von den Felswänden wider.', en: 'Along the alpine corridor over Brenner Pass, the steady cadence of overnight trains echoes off steep rock walls.' } },
-      { id: 'STN-14', category: 'transit', lat: 53.8719, lon: 8.7020, elev: '+12 m', db: '81 dB SPL', openverseQuery: 'foghorn harbor ocean ship', synthProfile: { mode: 'maritime', hornFreq: 132, swellRate: 0.16 }, name: { de: 'Nordsee-Hafen', en: 'Cuxhaven Foghorn' }, desc: { de: 'An der Elbmündung durchdringen periodische Nebelhornsignale den dichten Küstennebel über der gleichmäßigen Nordseebrandung.', en: 'At the Elbe estuary, periodic foghorn blasts pierce dense coastal mist over steady North Sea swell.' } },
-      { id: 'STN-15', category: 'transit', lat: 35.1700, lon: 138.6800, elev: '+48 m', db: '78 dB SPL', openverseQuery: 'train viaduct japan rail', synthProfile: { mode: 'rail', tempo: 3.1, humFreq: 148 }, name: { de: 'Tokaido-Viadukt', en: 'Shizuoka Midnight Rail' }, desc: { de: 'Über den Betonviadukten von Shizuoka gleiten nächtliche Güterzüge in präziser Taktung über die stille Küstenebene.', en: 'Across Shizuoka’s concrete viaducts, midnight freight trains pass in precise cadence across the quiet coastal plain.' } },
-      { id: 'STN-16', category: 'transit', lat: 41.1200, lon: 29.0700, elev: '+5 m', db: '75 dB SPL', openverseQuery: 'harbor boat water ship horn', synthProfile: { mode: 'maritime', hornFreq: 158, swellRate: 0.22 }, name: { de: 'Bosporus-Seestraße', en: 'Istanbul Maritime Strait' }, desc: { de: 'Zwischen Europa und Asien kreuzen tiefe Schiffsdiesel und gedämpfte Signalhörner die schmale Strömungsrinne.', en: 'Between Europe and Asia, marine diesels and muted signal horns traverse the narrow tidal strait.' } }
+      // DEEP SEA (6)
+      { id: 'STN-01', category: 'deepsea', lat: 11.3733, lon: 142.5917, elev: '-10,984 m', db: '118 dB µPa', openverseQuery: 'underwater deep ocean hydrophone', synthProfile: { baseFreq: 44, subFreq: 68, whaleRate: 0.14 }, name: { de: 'Marianengraben', en: 'Mariana Trench' }, desc: { de: 'In elf Kilometern Tiefe tragen dichte Wassermassen tektonische Wellen und ferne Schiffspropeller zum Titan-Hydrophon des Challengertiefs.', en: 'Eleven kilometers down, dense water carries tectonic tremors and distant ship propellers to Challenger Deep’s hydrophone.' } },
+      { id: 'STN-02', category: 'deepsea', lat: 78.9600, lon: 11.9300, elev: '-340 m', db: '104 dB µPa', openverseQuery: 'underwater ice bubbles ocean', synthProfile: { baseFreq: 58, subFreq: 92, whaleRate: 0.22 }, name: { de: 'Spitzbergen-Fjord', en: 'Svalbard Kongsfjorden' }, desc: { de: 'Schmelzende Gletscherblasen knistern unter der Wasseroberfläche, begleitet von dumpfen Resonanzen kalbender Eiskanten.', en: 'Air escaping melting glacial ice crackles beneath the Arctic surface while calving fronts resonate across the fjord.' } },
+      { id: 'STN-03', category: 'deepsea', lat: 36.7500, lon: -122.0500, elev: '-1,850 m', db: '112 dB µPa', openverseQuery: 'whale song underwater ocean', synthProfile: { baseFreq: 52, subFreq: 78, whaleRate: 0.35 }, name: { de: 'Pazifik-Walroute', en: 'Monterey Whale Corridor' }, desc: { de: 'Entlang des Monterey-Canyons durchqueren Blau- und Buckelwale akustische Tiefenkanäle; ihre Gesänge tragen hunderte Kilometer weit.', en: 'Blue and humpback whales navigate deep sound channels along Monterey Canyon, their calls traveling hundreds of kilometers.' } },
+      { id: 'STN-04', category: 'deepsea', lat: 26.1367, lon: -44.8267, elev: '-3,650 m', db: '122 dB µPa', openverseQuery: 'deep sea rumble underwater', synthProfile: { baseFreq: 38, subFreq: 62, whaleRate: 0.08 }, name: { de: 'Mittelatlantischer Rücken', en: 'Mid-Atlantic Vent' }, desc: { de: 'Überhitztes Mineralwasser strömt mit dumpfem Grollen aus schwarzen Rauchern am Meeresboden.', en: 'Superheated mineral plumes surge with a low rumble from abyssal black smokers along the ridge.' } },
+      { id: 'STN-05', category: 'deepsea', lat: -18.2800, lon: 147.7000, elev: '-18 m', db: '108 dB µPa', openverseQuery: 'coral reef underwater crackling', synthProfile: { baseFreq: 64, subFreq: 112, whaleRate: 0.28 }, name: { de: 'Great Barrier Reef', en: 'Great Barrier Reef' }, desc: { de: 'Knallkrebse, Papageienfische und Rifffronten erzeugen eine pulsierende akustische Orientierungshilfe für Fischlarven.', en: 'Snapping shrimp, grazing parrotfish, and surf combine into a dense acoustic beacon guiding reef larvae.' } },
+      { id: 'STN-06', category: 'deepsea', lat: 62.8000, lon: -25.1000, elev: '-1,420 m', db: '116 dB µPa', openverseQuery: 'ocean underwater low rumble', synthProfile: { baseFreq: 42, subFreq: 60, whaleRate: 0.16 }, name: { de: 'Reykjanes-Riffgraben', en: 'Reykjanes Abyss' }, desc: { de: 'Submarine Rücken und starke Nordatlantik-Strömungen formen eine dunkle, langwellige Tiefseekulisse.', en: 'Submarine ridges and North Atlantic currents produce a dark, long-wave abyssal drone.' } },
+
+      // ICE / CRYOSPHERE (5)
+      { id: 'STN-07', category: 'ice', lat: 79.7000, lon: 24.0000, elev: '+783 m', db: '64 dB SPL', openverseQuery: 'arctic wind glacier ice', synthProfile: { windFreq: 420, windQ: 2.8, crackRate: 0.35 }, name: { de: 'Svalbard-Gletscher', en: 'Austfonna Ice Cap' }, desc: { de: 'Polarwind fegt über trockene Schneekristalle, während aus dem Inneren der Eiskappe Spannungsrisse hallen.', en: 'Polar wind sweeps dry snow crystals while deep tension fractures echo upward from the ice cap.' } },
+      { id: 'STN-08', category: 'ice', lat: -75.1000, lon: 123.3500, elev: '+3,233 m', db: '52 dB SPL', openverseQuery: 'antarctica wind cold snow', synthProfile: { windFreq: 310, windQ: 4.0, crackRate: 0.15 }, name: { de: 'Antarktis-Plateau', en: 'Concordia Dome C' }, desc: { de: 'Einer der leisesten Orte der Erde: katabatische Fallwinde formen die extrem kalte Luft zu langsamen Druckwellen.', en: 'One of Earth’s quietest atmospheres, sculpted solely by katabatic winds in extreme cold.' } },
+      { id: 'STN-09', category: 'ice', lat: -50.4957, lon: -73.0500, elev: '+245 m', db: '76 dB SPL', openverseQuery: 'glacier wind patagonia ice', synthProfile: { windFreq: 480, windQ: 2.2, crackRate: 0.55 }, name: { de: 'Patagonisches Eisfeld', en: 'Perito Moreno' }, desc: { de: 'Westwinde treffen auf die zerklüftete Eiswand; das Ächzen und Bersten des vorrückenden Gletschers dominiert.', en: 'Westerly gusts strike the fractured glacier wall amid continuous groaning and sharp ice fractures.' } },
+      { id: 'STN-10', category: 'ice', lat: 69.2000, lon: -51.1000, elev: '+42 m', db: '79 dB SPL', openverseQuery: 'iceberg calving glacier cracking', synthProfile: { windFreq: 380, windQ: 3.1, crackRate: 0.72 }, name: { de: 'Ilulissat-Eisfjord', en: 'Ilulissat Icefjord' }, desc: { de: 'Einer der produktivsten Auslassgletscher Grönlands: kolossale Eisberge bersten mit donnernden Tieffrequenzen.', en: 'One of Greenland’s fastest outlet glaciers, where colossal icebergs shatter with thunderous low-end booms.' } },
+      { id: 'STN-11', category: 'ice', lat: 27.9880, lon: 86.8500, elev: '+5,364 m', db: '68 dB SPL', openverseQuery: 'high mountain wind himalaya', synthProfile: { windFreq: 620, windQ: 3.6, crackRate: 0.25 }, name: { de: 'Khumbu-Gletscher', en: 'Khumbu Glacier' }, desc: { de: 'Dünne Hochgebirgsluft, pfeifende Gratwinde und das leise Wandern von Eisbrüchen am Fuß des Mount Everest.', en: 'Thin alpine air, whistling ridge winds, and shifting seracs at the foot of Mount Everest.' } },
+
+      // FORESTS (6)
+      { id: 'STN-12', category: 'forest', lat: 3.5000, lon: 97.5000, elev: '+820 m', db: '68 dB SPL', openverseQuery: 'rainforest jungle cicadas birds', xenoQuery: 'cnt:Indonesia q:A', synthProfile: { cicadaFreq: 4800, birdRate: 0.45, rainDensity: 0.55 }, name: { de: 'Sumatra-Regenwald', en: 'Gunung Leuser Rainforest' }, desc: { de: 'Dichte Zikadenchöre verflechten sich im Kronendach Nordsumatras mit den Rufen von Gibbons und Nashornvögeln.', en: 'Layered cicada choruses interweave with distant gibbon and hornbill calls in northern Sumatra.' } },
+      { id: 'STN-13', category: 'forest', lat: 24.4960, lon: 121.5350, elev: '+1,950 m', db: '58 dB SPL', openverseQuery: 'forest rain birds mist', xenoQuery: 'cnt:Taiwan q:A', synthProfile: { cicadaFreq: 3900, birdRate: 0.35, rainDensity: 0.72 }, name: { de: 'Taiwan-Nebelwald', en: 'Taipingshan Cloud Forest' }, desc: { de: 'Sprühregen tropft von jahrhundertealten Zypressen ins Moos, durchzogen von Rufen endemischer Bergvögel.', en: 'Fine mist drips from ancient cypress needles while endemic highland birds ring through the fog.' } },
+      { id: 'STN-14', category: 'forest', lat: -0.6800, lon: -76.4000, elev: '+240 m', db: '72 dB SPL', openverseQuery: 'amazon rainforest night frogs', xenoQuery: 'cnt:Ecuador q:A', synthProfile: { cicadaFreq: 5400, birdRate: 0.60, rainDensity: 0.45 }, name: { de: 'Amazonas-Tiefland', en: 'Yasuní Biosphere' }, desc: { de: 'In der Dämmerung besetzen Baumfrösche, Grillen und Nachtvögel exakt getrennte Frequenzbänder.', en: 'At dusk, tree frogs, crickets, and nocturnal birds fill tightly partitioned acoustic niches.' } },
+      { id: 'STN-15', category: 'forest', lat: 2.9300, lon: 16.2500, elev: '+415 m', db: '65 dB SPL', openverseQuery: 'african forest birds insects', xenoQuery: 'cnt:Cameroon q:A', synthProfile: { cicadaFreq: 4300, birdRate: 0.50, rainDensity: 0.35 }, name: { de: 'Kongo-Becken', en: 'Dzanga-Sangha Forest' }, desc: { de: 'Rhythmische Insektenschwärme vermischen sich rund um Waldlichtungen mit tiefen Rufen von Waldelefanten.', en: 'Rhythmic insect swarms blend with low forest elephant rumbles across humid clearings.' } },
+      { id: 'STN-16', category: 'forest', lat: 47.8600, lon: -123.9300, elev: '+180 m', db: '54 dB SPL', openverseQuery: 'temperate rainforest dripping moss birds', xenoQuery: 'cnt:"United States" state:Washington q:A', synthProfile: { cicadaFreq: 3100, birdRate: 0.32, rainDensity: 0.85 }, name: { de: 'Hoh-Regenwald', en: 'Olympic Hoh Rainforest' }, desc: { de: 'Dicke Moospolster an Sitka-Fichten schlucken Hall und lassen nur Tropfen, Bachlauf und Drosseln klingen.', en: 'Thick moss mats swallow echo, leaving gentle rain drops, rushing water, and winter wrens.' } },
+      { id: 'STN-17', category: 'forest', lat: 52.7300, lon: 23.8600, elev: '+165 m', db: '51 dB SPL', openverseQuery: 'european forest woodpecker birdsong', xenoQuery: 'cnt:Poland q:A', synthProfile: { cicadaFreq: 2800, birdRate: 0.52, rainDensity: 0.25 }, name: { de: 'Białowieża-Urwald', en: 'Białowieża Primeval' }, desc: { de: 'Europas letzter großer Tiefland-Urwald: Trommeln von Dreizehenspechten, Laubrascheln und Eulenrufe.', en: 'Europe’s last primeval lowland forest: drumming woodpeckers, wind in old oaks, and pygmy owls.' } },
+
+      // ARID & SINGING DUNES (5)
+      { id: 'STN-18', category: 'arid', lat: -24.7275, lon: 15.2939, elev: '+610 m', db: '71 dB SPL', openverseQuery: 'desert wind sand dunes', xenoQuery: 'cnt:Namibia q:A', synthProfile: { windFreq: 540, duneHum: 96, grainRate: 0.45 }, name: { de: 'Namib-Dünen', en: 'Sossusvlei Singing Dunes' }, desc: { de: 'Rutschende Quarzkörner lassen die hohen Dünenflanken in einem tiefen, harmonischen Grundton singen.', en: 'Sliding quartz avalanches vibrate in unison, creating a resonant booming drone.' } },
+      { id: 'STN-19', category: 'arid', lat: -23.0200, lon: -67.7500, elev: '+5,058 m', db: '42 dB SPL', openverseQuery: 'dry desert wind silence', xenoQuery: 'cnt:Chile q:A', synthProfile: { windFreq: 680, duneHum: 0, grainRate: 0.12 }, name: { de: 'Atacama-Hochebene', en: 'Chajnantor Plateau' }, desc: { de: 'Extrem trockene Hochwüste nahe den Radioteleskopen — nahezu keine biologische Aktivität, nur dünner Wind.', en: 'Hyper-arid high desert near radio observatories — almost zero biophony, purely thin wind.' } },
+      { id: 'STN-20', category: 'arid', lat: 31.1500, lon: -3.9700, elev: '+720 m', db: '58 dB SPL', openverseQuery: 'sahara desert wind sand', xenoQuery: 'cnt:Morocco q:A', synthProfile: { windFreq: 490, duneHum: 82, grainRate: 0.35 }, name: { de: 'Sahara-Erg', en: 'Erg Chebbi Dunes' }, desc: { de: 'Trockene Ostwinde streifen über feine Sandkämme und erzeugen leises Rieseln und tiefe Resonanzen.', en: 'Dry gusts drift across sculpted sand ridges with delicate hiss and low dune resonance.' } },
+      { id: 'STN-21', category: 'arid', lat: 44.1400, lon: 103.7100, elev: '+1,250 m', db: '62 dB SPL', openverseQuery: 'steppe wind mongolia desert', xenoQuery: 'cnt:Mongolia q:A', synthProfile: { windFreq: 440, duneHum: 0, grainRate: 0.28 }, name: { de: 'Gobi-Steppe', en: 'Flaming Cliffs Gobi' }, desc: { de: 'Weite offene Akustik über Kieswüste und Sandstein — der Wind trägt über Kilometer ungehindert hinweg.', en: 'Vast open desert acoustics where wind travels uninterrupted across gravel flats and sandstone.' } },
+      { id: 'STN-22', category: 'arid', lat: -25.3444, lon: 131.0369, elev: '+520 m', db: '55 dB SPL', openverseQuery: 'australian outback wind birds', xenoQuery: 'cnt:Australia q:A', synthProfile: { windFreq: 560, duneHum: 108, grainRate: 0.22 }, name: { de: 'Australian Outback', en: 'Uluru Red Center' }, desc: { de: 'In der Abenddämmerung mischen sich trockener Spinifex-Wind, Grillen und vereinzelte Krähenrufe.', en: 'At twilight, dry spinifex breeze meets desert crickets and echoing crow calls around the monolith.' } },
+
+      // WETLANDS & LAKES (5)
+      { id: 'STN-23', category: 'wetland', lat: -19.2800, lon: 22.8600, elev: '+940 m', db: '66 dB SPL', openverseQuery: 'frogs marsh swamp night birds', xenoQuery: 'cnt:Botswana q:A', synthProfile: { frogRate: 0.72, waterFreq: 720, reedTone: 380 }, name: { de: 'Okavango-Delta', en: 'Okavango Floodplain' }, desc: { de: 'Tausende Riedfrösche, Reiher und nächtliches Wasserplätschern in einem riesigen Binnendelta.', en: 'Thousands of reed frogs, herons, and gentle lapping channels across a vast inland delta.' } },
+      { id: 'STN-24', category: 'wetland', lat: 25.3200, lon: -80.9300, elev: '+1 m', db: '63 dB SPL', openverseQuery: 'everglades swamp frogs insects', xenoQuery: 'cnt:"United States" state:Florida q:A', synthProfile: { frogRate: 0.80, waterFreq: 640, reedTone: 320 }, name: { de: 'Everglades', en: 'Sawgrass Marsh' }, desc: { de: 'Subtropisches Grasmeer: pulsierende Grillen- und Froschteppiche über träge fließendem Flachwasser.', en: 'Subtropical river of grass pulsating with frog and insect choruses over slow shallow water.' } },
+      { id: 'STN-25', category: 'wetland', lat: 21.9500, lon: 89.1800, elev: '+2 m', db: '69 dB SPL', openverseQuery: 'mangrove swamp water birds', xenoQuery: 'cnt:Bangladesh q:A', synthProfile: { frogRate: 0.50, waterFreq: 520, reedTone: 410 }, name: { de: 'Sundarbans-Mangroven', en: 'Sundarbans Delta' }, desc: { de: 'Gezeitenarme im weltgrößten Mangrovenwald — gluckernder Schlick, Eisvögel und warme Monsunbrise.', en: 'Tidal creeks inside the world’s largest mangrove forest with kingfishers and warm monsoon air.' } },
+      { id: 'STN-26', category: 'wetland', lat: -17.6500, lon: -56.9200, elev: '+110 m', db: '70 dB SPL', openverseQuery: 'pantanal wetland birds frogs', xenoQuery: 'cnt:Brazil q:A', synthProfile: { frogRate: 0.85, waterFreq: 680, reedTone: 350 }, name: { de: 'Pantanal', en: 'Rio Paraguay Basin' }, desc: { de: 'Eines der artenreichsten Feuchtgebiete: Hyazinth-Aras, Kaimane und vielstimmige Amphibienchöre.', en: 'One of Earth’s richest wetlands, filled with macaws, caimans, and polyphonic amphibian choirs.' } },
+      { id: 'STN-27', category: 'wetland', lat: 53.5500, lon: 108.1600, elev: '+455 m', db: '61 dB SPL', openverseQuery: 'lake ice singing cracking water', xenoQuery: 'cnt:Russia q:A', synthProfile: { frogRate: 0.14, waterFreq: 480, reedTone: 540 }, name: { de: 'Baikalsee', en: 'Lake Baikal' }, desc: { de: 'Im tiefsten Süßwassersee der Erde singt das klare Wintereis in langen, laserartigen Obertönen.', en: 'Earth’s deepest freshwater lake produces haunting laser-like harmonic pings across clear winter ice.' } },
+
+      // GEOPHONY & VOLCANOES (4)
+      { id: 'STN-28', category: 'geophony', lat: 19.4069, lon: -155.2834, elev: '+1,247 m', db: '88 dB SPL', openverseQuery: 'volcano lava rumble fire', synthProfile: { rumbleFreq: 52, hissRate: 0.55, mode: 'lava' }, name: { de: 'Kīlauea-Kaldera', en: 'Kīlauea Halemaʻumaʻu' }, desc: { de: 'Niederfrequenter Lavastrom-Bass, zischende Dampfspalten und glühende Blasenausbrüche im Krater.', en: 'Sub-bass lava convection, hissing steam vents, and bursting magmatic bubbles inside the caldera.' } },
+      { id: 'STN-29', category: 'geophony', lat: 64.3100, lon: -20.3000, elev: '+120 m', db: '82 dB SPL', openverseQuery: 'geyser steam bubbling water iceland', synthProfile: { rumbleFreq: 74, hissRate: 0.85, mode: 'geyser' }, name: { de: 'Strokkur-Geysirfeld', en: 'Strokkur Geothermal' }, desc: { de: 'Brodelnde Sinterbecken, rhythmische Dampfstöße und plötzlich ausbrechende Heißwasser-Fontänen.', en: 'Bubbling sinter pools, rhythmic steam jets, and periodic erupting superheated water plumes.' } },
+      { id: 'STN-30', category: 'geophony', lat: 14.2417, lon: 40.3000, elev: '-125 m', db: '76 dB SPL', openverseQuery: 'boiling mud sulfur vent hiss', synthProfile: { rumbleFreq: 66, hissRate: 0.70, mode: 'geyser' }, name: { de: 'Danakil-Senke', en: 'Dallol Hydrothermal' }, desc: { de: 'Extreme Schwefel- und Salzsäure-Fumarolen pfeifen über grellgelben Mineralterrassen unter dem Meeresspiegel.', en: 'Acidic sulfur fumaroles hiss across vivid mineral terraces below sea level.' } },
+      { id: 'STN-31', category: 'geophony', lat: -25.6953, lon: -54.4367, elev: '+195 m', db: '92 dB SPL', openverseQuery: 'massive waterfall roar mist', synthProfile: { rumbleFreq: 95, hissRate: 1.0, mode: 'falls' }, name: { de: 'Iguazú-Wasserfälle', en: 'Iguazú Devil’s Throat' }, desc: { de: 'Über 275 Kaskaden stürzen tosend in die Schlucht — ein dichtes Breitbandrauschen mit tiefem Druck.', en: 'More than 275 cascades thunder into the gorge, saturating the spectrum with broadband roar.' } },
+
+      // TRANSIT & HUMAN (5)
+      { id: 'STN-32', category: 'transit', lat: 47.0030, lon: 11.5060, elev: '+1,370 m', db: '74 dB SPL', openverseQuery: 'night train rails rhythmic', synthProfile: { mode: 'rail', tempo: 2.1, humFreq: 110 }, name: { de: 'Brenner-Nachtzug', en: 'Brenner Pass Night Rail' }, desc: { de: 'Der gleichmäßige Stoßrhythmus schwerer Nachtzüge hallt von den steilen alpinen Felswänden wider.', en: 'Steady rail cadence of overnight trains echoes off steep alpine rock walls.' } },
+      { id: 'STN-33', category: 'transit', lat: 53.8719, lon: 8.7020, elev: '+12 m', db: '81 dB SPL', openverseQuery: 'foghorn harbor ocean ship', synthProfile: { mode: 'maritime', hornFreq: 132, swellRate: 0.16 }, name: { de: 'Nordsee-Hafen', en: 'Cuxhaven Foghorn' }, desc: { de: 'Periodische Nebelhornsignale durchdringen dichten Küstennebel über gleichmäßiger Nordseebrandung.', en: 'Periodic foghorn blasts pierce coastal mist over steady North Sea swell.' } },
+      { id: 'STN-34', category: 'transit', lat: 35.1700, lon: 138.6800, elev: '+48 m', db: '78 dB SPL', openverseQuery: 'train viaduct japan rail', synthProfile: { mode: 'rail', tempo: 3.1, humFreq: 148 }, name: { de: 'Tokaido-Viadukt', en: 'Shizuoka Midnight Rail' }, desc: { de: 'Nächtliche Güter- und Hochgeschwindigkeitszüge gleiten in präziser Taktung über Betonviadukte.', en: 'Midnight freight and express trains glide in crisp cadence across concrete viaducts.' } },
+      { id: 'STN-35', category: 'transit', lat: 41.1200, lon: 29.0700, elev: '+5 m', db: '75 dB SPL', openverseQuery: 'harbor boat water ship horn', synthProfile: { mode: 'maritime', hornFreq: 158, swellRate: 0.22 }, name: { de: 'Bosporus-Seestraße', en: 'Istanbul Maritime Strait' }, desc: { de: 'Zwischen Europa und Asien kreuzen tiefe Schiffsdiesel und gedämpfte Signalhörner die Strömungsrinne.', en: 'Marine diesels and muted signal horns traverse the tidal strait between two continents.' } },
+      { id: 'STN-36', category: 'transit', lat: 51.5100, lon: -0.1300, elev: '-28 m', db: '84 dB SPL', openverseQuery: 'subway underground train tunnel', synthProfile: { mode: 'rail', tempo: 3.8, humFreq: 86 }, name: { de: 'London Underground', en: 'Piccadilly Deep Tube' }, desc: { de: 'Gedämpftes Tunneldröhnen, Druckluftbremsen und rhythmische Schienenstöße tief unter London.', en: 'Resonant tunnel roar, air brakes, and electric traction harmonics deep beneath London.' } }
     ];
 
     /* =========================================================================
@@ -702,24 +856,44 @@
 
       async _fetchExternalAudio(station) {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 5000);
+        const timer = setTimeout(() => ctrl.abort(), 5200);
         try {
-          if (this.useXenoCanto && station.category === 'forest' && station.xenoQuery) {
-            const res = await fetch(`https://xeno-canto.org/api/2/recordings?query=${encodeURIComponent(station.xenoQuery)}`, { signal: ctrl.signal });
+          if (this.useXenoCanto && ['forest', 'wetland', 'arid'].includes(station.category) && station.xenoQuery) {
+            try {
+              const res = await fetch(`https://xeno-canto.org/api/2/recordings?query=${encodeURIComponent(station.xenoQuery)}`, { signal: ctrl.signal });
+              if (res.ok) {
+                const data = await res.json();
+                const rec = (data.recordings || []).find(r => r.file && r.file.startsWith('http'));
+                if (rec) return { url: rec.file, sourceLabel: 'XENO-CANTO', attribution: `${rec.en || rec.gen} · ${rec.rec || 'Xeno-canto'} (${rec.lic || 'CC'})` };
+              }
+            } catch {}
+          }
+          try {
+            const res = await fetch(`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(station.openverseQuery)}&license=cc0,pdm&page_size=6`, { signal: ctrl.signal });
             if (res.ok) {
               const data = await res.json();
-              const rec = (data.recordings || []).find(r => r.file && r.file.startsWith('http'));
-              if (rec) return { url: rec.file, sourceLabel: 'XENO-CANTO', attribution: `${rec.en || rec.gen} · ${rec.rec || 'Xeno-canto'} (${rec.lic || 'CC'})` };
+              const list = data.results || [];
+              const cand = list.find(r => r.url && /\.(mp3|ogg|wav)(\?|$)/i.test(r.url)) || list[0];
+              if (cand?.url) {
+                return { url: cand.url, sourceLabel: `OPENVERSE ${(cand.license || 'CC0').toUpperCase()}`, attribution: `${cand.title || 'Field Recording'} · ${cand.creator || 'Openverse'} (${(cand.license || 'CC0').toUpperCase()})` };
+              }
             }
-          }
-          const res = await fetch(`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(station.openverseQuery)}&license=cc0,pdm&page_size=6`, { signal: ctrl.signal });
-          if (!res.ok) return null;
-          const data = await res.json();
-          const list = data.results || [];
-          const cand = list.find(r => r.url && /\.(mp3|ogg|wav)(\?|$)/i.test(r.url)) || list[0];
-          if (cand?.url) {
-            return { url: cand.url, sourceLabel: `OPENVERSE ${(cand.license || 'CC0').toUpperCase()}`, attribution: `${cand.title || 'Field Recording'} · ${cand.creator || 'Openverse'} (${(cand.license || 'CC0').toUpperCase()})` };
-          }
+          } catch {}
+          try {
+            const wmUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch=${encodeURIComponent(station.openverseQuery + ' filetype:audio')}&prop=imageinfo&iiprop=url|extmetadata&format=json&origin=*`;
+            const res = await fetch(wmUrl, { signal: ctrl.signal });
+            if (res.ok) {
+              const data = await res.json();
+              const pages = Object.values((data.query && data.query.pages) || {});
+              for (const pg of pages) {
+                const info = pg.imageinfo && pg.imageinfo[0];
+                if (info && info.url && /\.(ogg|mp3|wav)(\?|$)/i.test(info.url)) {
+                  const lic = info.extmetadata?.LicenseShortName?.value || 'CC';
+                  return { url: info.url, sourceLabel: `COMMONS ${lic.toUpperCase()}`, attribution: `${(pg.title || '').replace(/^File:/i, '')} · Wikimedia Commons (${lic})` };
+                }
+              }
+            }
+          } catch {}
           return null;
         } finally { clearTimeout(timer); }
       }
@@ -799,6 +973,50 @@
             g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.06, now + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
             c.connect(g).connect(outGain); c.start(now); m.start(now); c.stop(now + 0.24); m.stop(now + 0.24);
           }, 1500));
+        } else if (station.category === 'arid') {
+          const pink = addNoise('pink'); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = p.windFreq || 520; bp.Q.value = 3.0;
+          const lfo = ctx.createOscillator(); lfo.frequency.value = 0.06; const lg = ctx.createGain(); lg.gain.value = 160;
+          lfo.connect(lg).connect(bp.frequency); lfo.start();
+          const wg = ctx.createGain(); wg.gain.value = 0.56; pink.connect(bp).connect(wg).connect(outGain); nodes.push(lfo);
+          if (p.duneHum) {
+            const hum = ctx.createOscillator(); hum.type = 'sine'; hum.frequency.value = p.duneHum;
+            const hum2 = ctx.createOscillator(); hum2.type = 'triangle'; hum2.frequency.value = p.duneHum * 1.5;
+            const hg = ctx.createGain(); hg.gain.value = 0.13; hum.connect(hg).connect(outGain); hum2.connect(hg);
+            hum.start(); hum2.start(); nodes.push(hum, hum2);
+          }
+          intervals.push(setInterval(() => {
+            if (Math.random() > (p.grainRate || 0.3)) return;
+            const now = ctx.currentTime; const o = ctx.createOscillator(); const g = ctx.createGain();
+            o.type = 'sine'; o.frequency.setValueAtTime(1600 + Math.random() * 1400, now); o.frequency.exponentialRampToValueAtTime(900, now + 0.09);
+            g.gain.setValueAtTime(0.035, now); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+            o.connect(g).connect(outGain); o.start(now); o.stop(now + 0.14);
+          }, 1400));
+        } else if (station.category === 'wetland') {
+          const pink = addNoise('pink'); const lp = ctx.createBiquadFilter(); lp.type = 'bandpass'; lp.frequency.value = p.waterFreq || 620; lp.Q.value = 0.9;
+          const wg = ctx.createGain(); wg.gain.value = 0.36; pink.connect(lp).connect(wg).connect(outGain);
+          intervals.push(setInterval(() => {
+            if (Math.random() > (p.frogRate || 0.6)) return;
+            const now = ctx.currentTime; const o = ctx.createOscillator(); const g = ctx.createGain();
+            const f0 = (p.reedTone || 360) * (0.85 + Math.random() * 0.45);
+            o.type = 'triangle'; o.frequency.setValueAtTime(f0, now); o.frequency.exponentialRampToValueAtTime(f0 * 1.45, now + 0.06);
+            g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.075, now + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+            o.connect(g).connect(outGain); o.start(now); o.stop(now + 0.12);
+          }, 950));
+        } else if (station.category === 'geophony') {
+          const brown = addNoise('brown'); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = p.mode === 'falls' ? 980 : 210;
+          const bg = ctx.createGain(); bg.gain.value = p.mode === 'falls' ? 0.68 : 0.56; brown.connect(lp).connect(bg).connect(outGain);
+          const sub = ctx.createOscillator(); sub.type = 'sawtooth'; sub.frequency.value = p.rumbleFreq || 62;
+          const slp = ctx.createBiquadFilter(); slp.type = 'lowpass'; slp.frequency.value = 115;
+          const sg = ctx.createGain(); sg.gain.value = 0.24; sub.connect(slp).connect(sg).connect(outGain); sub.start(); nodes.push(sub);
+          const pink = addNoise('pink'); const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = p.mode === 'falls' ? 420 : 1200;
+          const hg = ctx.createGain(); hg.gain.value = (p.hissRate || 0.5) * 0.22; pink.connect(hp).connect(hg).connect(outGain);
+          intervals.push(setInterval(() => {
+            if (p.mode === 'falls' || Math.random() > 0.45) return;
+            const now = ctx.currentTime; const o = ctx.createOscillator(); const g = ctx.createGain();
+            o.type = 'sine'; o.frequency.setValueAtTime(88, now); o.frequency.exponentialRampToValueAtTime(34, now + 0.35);
+            g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+            o.connect(g).connect(outGain); o.start(now); o.stop(now + 0.42);
+          }, 1900));
         } else if (p.mode === 'rail') {
           const brown = addNoise('brown'); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320;
           const bg = ctx.createGain(); bg.gain.value = 0.42; brown.connect(lp).connect(bg).connect(outGain);
@@ -869,6 +1087,7 @@
       uniform float uTexFade;
       uniform vec3 uSunDir;
       uniform vec3 uActivePos;
+      uniform vec3 uActiveColor;
       uniform float uAudioEnergy;
       uniform float uTime;
       varying vec2 vUv;
@@ -912,14 +1131,13 @@
         float spec = pow(max(dot(N, H), 0.0), 42.0) * (1.0 - landMask) * shadow * 0.22;
         vec3 lit = albedo * (0.34 + 0.94 * diff * shadow) * ao + vec3(0.94, 0.88, 0.78) * spec;
 
-        // Real-time Web Audio reactive brass acoustic wave rings radiating from active station
+        // Real-time Web Audio reactive family-colored acoustic wave rings radiating from active station
         float angDist = acos(clamp(dot(normalize(vPosLocal), normalize(uActivePos)), -1.0, 1.0));
         float waveFreq = 18.0 + uAudioEnergy * 8.0;
         float wave = smoothstep(0.28, 0.0, abs(fract(angDist * waveFreq * 0.16 - uTime * (0.48 + uAudioEnergy * 0.45)) - 0.5));
         float falloff = exp(-angDist * 3.1);
         float centerGlow = smoothstep(0.14, 0.0, angDist);
-        vec3 brass = vec3(0.831, 0.639, 0.349);
-        lit += brass * (wave * falloff * (0.36 + uAudioEnergy * 0.92) + centerGlow * 0.38);
+        lit += uActiveColor * (wave * falloff * (0.36 + uAudioEnergy * 0.92) + centerGlow * 0.42);
 
         float fresnel = pow(1.0 - max(dot(Nbase, V), 0.0), 3.3);
         lit += vec3(0.46, 0.52, 0.60) * fresnel * 0.28;
@@ -968,6 +1186,7 @@
           uReliefScale: { value: 0.068 },
           uSunDir: { value: new THREE.Vector3(-0.6, 0.55, 0.7).normalize() },
           uActivePos: { value: latLonToVec3(STATIONS[0].lat, STATIONS[0].lon, 1).normalize() },
+          uActiveColor: { value: new THREE.Color(CAT_MAP[STATIONS[0].category].hex) },
           uAudioEnergy: { value: 0.2 },
           uTime: { value: 0.0 }
         };
@@ -1000,22 +1219,23 @@
 
         STATIONS.forEach(station => {
           const group = new THREE.Group();
+          const cHex = (CAT_MAP[station.category] || { hex: 0xD4A359 }).hex;
           const pos = latLonToVec3(station.lat, station.lon, this.radius + 0.015);
           group.position.copy(pos);
           group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pos.clone().normalize());
 
-          const pinMat = new THREE.MeshBasicMaterial({ color: 0x8E969E });
+          const pinMat = new THREE.MeshBasicMaterial({ color: cHex });
           const pin = new THREE.Mesh(pinGeo, pinMat); pin.position.y = 0.055; group.add(pin);
-          const dotMat = new THREE.MeshBasicMaterial({ color: 0xE8E3DA });
+          const dotMat = new THREE.MeshBasicMaterial({ color: cHex });
           const dot = new THREE.Mesh(dotGeo, dotMat); dot.position.y = 0.11; group.add(dot);
-          const ringMat = new THREE.MeshBasicMaterial({ color: 0x8E969E, side: THREE.DoubleSide, transparent: true, opacity: 0.72 });
+          const ringMat = new THREE.MeshBasicMaterial({ color: cHex, side: THREE.DoubleSide, transparent: true, opacity: 0.72 });
           const ring = new THREE.Mesh(ringGeo, ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.012; group.add(ring);
-          const radarMat = new THREE.MeshBasicMaterial({ color: 0xD4A359, side: THREE.DoubleSide, transparent: true, opacity: 0 });
+          const radarMat = new THREE.MeshBasicMaterial({ color: cHex, side: THREE.DoubleSide, transparent: true, opacity: 0 });
           const radar = new THREE.Mesh(radarGeo, radarMat); radar.rotation.x = -Math.PI / 2; radar.position.y = 0.016; group.add(radar);
           const hit = new THREE.Mesh(hitGeo, hitMat); hit.position.y = 0.07; hit.userData.station = station; group.add(hit);
 
           this.scene.add(group);
-          this.markerEntries.push({ station, group, pinMat, dotMat, ringMat, radar, radarMat, hit });
+          this.markerEntries.push({ station, group, pinMat, dotMat, ringMat, radar, radarMat, hit, cHex });
         });
       }
 
@@ -1029,9 +1249,10 @@
             c.material.dispose();
           }
         }
-        const cats = categoryId === 'all' ? ['deepsea', 'ice', 'forest', 'transit'] : [categoryId];
-        const mat = new THREE.LineBasicMaterial({ color: 0xD4A359, transparent: true, opacity: categoryId === 'all' ? 0.14 : 0.34 });
+        const cats = categoryId === 'all' ? ['deepsea', 'ice', 'forest', 'arid', 'wetland', 'geophony', 'transit'] : [categoryId];
         cats.forEach(cat => {
+          const cHex = (CAT_MAP[cat] || { hex: 0xD4A359 }).hex;
+          const mat = new THREE.LineBasicMaterial({ color: cHex, transparent: true, opacity: categoryId === 'all' ? 0.16 : 0.38 });
           const list = STATIONS.filter(s => s.category === cat);
           for (let i = 0; i < list.length - 1; i++) {
             const a = list[i], b = list[i + 1];
@@ -1050,13 +1271,17 @@
 
       setActiveStation(station, fly = true) {
         this.activeStationId = station.id;
+        const cHex = (CAT_MAP[station.category] || { hex: 0xD4A359 }).hex;
         this.uniforms.uActivePos.value.copy(latLonToVec3(station.lat, station.lon, 1).normalize());
+        this.uniforms.uActiveColor.value.setHex(cHex);
         this.markerEntries.forEach(e => {
           const on = e.station.id === station.id;
-          e.dotMat.color.setHex(on ? 0xD4A359 : 0xE8E3DA);
-          e.pinMat.color.setHex(on ? 0xD4A359 : 0x8E969E);
-          e.ringMat.color.setHex(on ? 0xD4A359 : 0x8E969E);
+          e.dotMat.color.setHex(on ? 0xFFFFFF : e.cHex);
+          e.pinMat.color.setHex(on ? 0xFFFFFF : e.cHex);
+          e.ringMat.color.setHex(on ? 0xFFFFFF : e.cHex);
+          e.radarMat.color.setHex(e.cHex);
           e.radar.visible = on;
+          e.group.scale.setScalar(on ? 1.28 : 1.0);
         });
         if (fly) {
           const dist = Math.min(Math.max(this.camera.position.length(), 4.3), 5.4);
@@ -1200,6 +1425,8 @@
     const state = {
       lang: window.SpheriumCore ? window.SpheriumCore.getLang() : 'de',
       filter: 'all',
+      searchQuery: '',
+      collapsedGroups: new Set(),
       activeStation: STATIONS[0],
       ambientTimer: null,
       lastSourceInfo: { badge: 'WEB AUDIO SYNTH', attribution: null, isLoading: false }
@@ -1207,6 +1434,12 @@
 
     const els = {
       filterBar: document.getElementById('filter-bar'),
+      catalogPanel: document.getElementById('catalog-panel'),
+      catalogTitle: document.getElementById('catalog-title'),
+      catalogSearch: document.getElementById('catalog-search'),
+      catalogScroll: document.getElementById('catalog-scroll'),
+      catalogCloseBtn: document.getElementById('catalog-close-btn'),
+      mobileCatalogBtn: document.getElementById('mobile-catalog-btn'),
       tooltip: document.getElementById('globe-tooltip'), ttCode: document.getElementById('tt-code'), ttName: document.getElementById('tt-name'),
       stnCode: document.getElementById('stn-code'), stnCat: document.getElementById('stn-cat'), stnTitle: document.getElementById('stn-title'),
       stnCoords: document.getElementById('stn-coords'), stnElev: document.getElementById('stn-elev'), stnDb: document.getElementById('stn-db'), stnDesc: document.getElementById('stn-desc'),
@@ -1239,9 +1472,10 @@
         const count = c.id === 'all' ? STATIONS.length : STATIONS.filter(s => s.category === c.id).length;
         const btn = document.createElement('button');
         btn.type = 'button'; btn.className = `filter-pill${state.filter === c.id ? ' active' : ''}`;
+        btn.style.setProperty('--cat-col', c.color);
         btn.innerHTML = `<span class="dot"></span><span>${t[c.key]}</span><span class="count">${count}</span>`;
         btn.addEventListener('click', () => {
-          state.filter = c.id; globe.setFilter(c.id); renderFilters();
+          state.filter = c.id; globe.setFilter(c.id); renderFilters(); renderCatalog();
           const vis = getVisible();
           if (!vis.some(s => s.id === state.activeStation.id) && vis.length) selectStation(vis[0], false);
         });
@@ -1251,6 +1485,73 @@
       infoBtn.type = 'button'; infoBtn.className = 'info-pill-btn'; infoBtn.title = 'Hardware Manual'; infoBtn.textContent = 'i';
       infoBtn.addEventListener('click', () => els.infoModal.classList.add('open'));
       els.filterBar.appendChild(infoBtn);
+    }
+
+    function foldText(str) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ʻ/g, '').toLowerCase();
+    }
+
+    function renderCatalog(scrollActive = false) {
+      const t = I18N[state.lang] || I18N.de;
+      const q = foldText((state.searchQuery || '').trim());
+      els.catalogScroll.innerHTML = '';
+      const fams = CATEGORIES.filter(c => c.id !== 'all' && (state.filter === 'all' || state.filter === c.id));
+      let totalMatches = 0;
+
+      fams.forEach(cat => {
+        const groupStations = STATIONS.filter(s => {
+          if (s.category !== cat.id) return false;
+          if (!q) return true;
+          const hay = foldText(`${s.id} ${s.name.de} ${s.name.en} ${s.desc.de} ${s.desc.en} ${t[cat.key]} ${cat.id}`);
+          return hay.includes(q);
+        });
+        if (!groupStations.length) return;
+        totalMatches += groupStations.length;
+
+        const grp = document.createElement('div');
+        const collapsed = !q && state.collapsedGroups.has(cat.id);
+        grp.className = `cat-group${collapsed ? ' collapsed' : ''}`;
+
+        const hdr = document.createElement('button');
+        hdr.type = 'button'; hdr.className = 'cat-group-hdr';
+        hdr.innerHTML = `<span class="cat-group-lhs"><span class="cat-group-dot" style="background:${cat.color}"></span><span class="cat-group-name">${t[cat.key]}</span></span><span class="cat-group-rhs"><span>${groupStations.length}</span><span>${collapsed ? '+' : '−'}</span></span>`;
+        hdr.addEventListener('click', () => {
+          if (state.collapsedGroups.has(cat.id)) state.collapsedGroups.delete(cat.id);
+          else state.collapsedGroups.add(cat.id);
+          renderCatalog(false);
+        });
+        grp.appendChild(hdr);
+
+        const list = document.createElement('div');
+        list.className = 'cat-group-list';
+        groupStations.forEach(s => {
+          const on = s.id === state.activeStation.id;
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `cat-stn-row${on ? ' active' : ''}`;
+          row.style.setProperty('--row-col', cat.color);
+          row.dataset.stnId = s.id;
+          row.innerHTML = `<span class="cat-stn-lhs"><span class="cat-stn-name">${s.name[state.lang]}</span><span class="cat-stn-meta">${s.id} · ${s.elev}</span></span><span class="cat-stn-db">${s.db.replace(' µPa','').replace(' SPL','')}</span>`;
+          row.addEventListener('click', () => {
+            selectStation(s, true);
+            if (window.innerWidth <= 960) els.catalogPanel.classList.remove('open');
+          });
+          list.appendChild(row);
+        });
+        grp.appendChild(list);
+        els.catalogScroll.appendChild(grp);
+      });
+
+      if (totalMatches === 0) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'padding:18px 12px;text-align:center;font-family:var(--font-mono);font-size:10.5px;color:var(--text-muted);';
+        empty.textContent = t.noMatches;
+        els.catalogScroll.appendChild(empty);
+      }
+      if (scrollActive) {
+        const activeRow = els.catalogScroll.querySelector('.cat-stn-row.active');
+        if (activeRow) activeRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
     }
 
     function renderSourceInfo() {
@@ -1264,6 +1565,7 @@
       const s = state.activeStation, t = I18N[state.lang] || I18N.de;
       const cat = CATEGORIES.find(c => c.id === s.category);
       els.stnCode.textContent = s.id;
+      els.stnCode.style.color = cat ? cat.color : 'var(--accent)';
       els.stnCat.textContent = cat ? t[cat.key] : s.category;
       els.stnTitle.textContent = s.name[state.lang];
       els.stnCoords.textContent = fmtCoords(s.lat, s.lon);
@@ -1299,7 +1601,10 @@
       document.getElementById('key-arrows').textContent = t.keyArrows;
       document.getElementById('info-h-license').textContent = t.infoHLicense;
       document.getElementById('info-p-license').textContent = t.infoPLicense;
-      renderFilters(); renderCard();
+      els.catalogTitle.textContent = t.catalogTitle;
+      els.catalogSearch.placeholder = t.catalogPlaceholder;
+      els.mobileCatalogBtn.textContent = t.mobileBtn;
+      renderFilters(); renderCatalog(false); renderCard();
     }
 
     function updatePlayUI() {
@@ -1314,6 +1619,7 @@
       state.activeStation = station;
       globe.setActiveStation(station, true);
       renderCard();
+      renderCatalog(true);
       if (window.SpheriumState) {
         window.SpheriumState.saveView({ lat: station.lat, lon: station.lon, zoom: 4.5, regionName: station.name[state.lang], planet: 'earth' });
       }
@@ -1364,6 +1670,9 @@
     }
 
     els.reliefBtn.addEventListener('click', sendAcousticToRelief);
+    els.catalogSearch.addEventListener('input', (e) => { state.searchQuery = e.target.value; renderCatalog(false); });
+    els.mobileCatalogBtn.addEventListener('click', () => els.catalogPanel.classList.toggle('open'));
+    els.catalogCloseBtn.addEventListener('click', () => els.catalogPanel.classList.remove('open'));
     els.prevBtn.addEventListener('click', () => cycleStation(-1));
     els.nextBtn.addEventListener('click', () => cycleStation(1));
     els.playBtn.addEventListener('click', async () => { await audio.togglePlay(state.activeStation); updatePlayUI(); });

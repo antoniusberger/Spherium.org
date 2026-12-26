@@ -124,8 +124,8 @@ const LAYERS = [
     labelEn: 'Acoustic',
     titleDe: 'Acoustic Earth',
     titleEn: 'Acoustic Earth',
-    subDe: '16 globale Klangstationen, Web-Audio-DSP & Spektrogramm',
-    subEn: '16 global sound stations, Web Audio DSP & spectrogram',
+    subDe: '36 Klangstationen in 7 Familien, 7-DSP-Synthese & Spektrogramm',
+    subEn: '36 sound stations in 7 families, 7-DSP synthesis & spectrogram',
     focus: { lat: 11.4, lon: 142.6 },
     atmoDay: 0xBCA37A,
     atmoNight: 0x28231E,
@@ -156,15 +156,15 @@ const LAYERS = [
     color: '#E89B3C',
     labelDe: 'Silent Skies',
     labelEn: 'Silent Skies',
-    titleDe: 'Silent Skies · Lichtkarte',
-    titleEn: 'Silent Skies · Light Atlas',
-    subDe: 'City Dimming, Zugvogel-Flyways & Bortle-Okular',
-    subEn: 'City dimming, bird flyways & Bortle ocular',
-    focus: { lat: 48.0, lon: 14.0 },
-    atmoDay: 0x5C789E,
-    atmoNight: 0x162238,
-    stars: 0.96,
-    nightFactor: 0.85
+    titleDe: 'Silent Skies · Zugvogel-Observatorium',
+    titleEn: 'Silent Skies · Bird Migration Observatory',
+    subDe: '9 Leitarten, Loop-Flyways, Höhenprofil & ALAN-Overlay',
+    subEn: '9 flagship species, loop flyways, altitude profile & ALAN',
+    focus: { lat: 24.0, lon: 18.0 },
+    atmoDay: 0x6E9BB8,
+    atmoNight: 0x162535,
+    stars: 0.42,
+    nightFactor: 0.0
   },
   {
     id: 8,
@@ -541,47 +541,28 @@ const GLOBE_FRAG = /* glsl */ `
       return vec4(base, 0.0);
     }
 
-    // 7: SPH-09 Silent Skies (Nocturnal indigo + amber city lights + cyan flyways)
+    // 7: SPH-09 Silent Skies (Sculpted ecological relief globe matching the 9-species Avian Observatory!)
     if (layerId < 7.5) {
-      vec3 seaCol = vec3(0.028, 0.045, 0.082);
-      vec3 landCol = mix(vec3(0.056, 0.084, 0.140), vec3(0.115, 0.155, 0.230), elev);
+      float absLat = abs(lat) / 90.0;
+      vec3 seaCol = mix(vec3(0.039, 0.082, 0.125), vec3(0.075, 0.149, 0.220), coast * 0.85 + 0.18 * (1.0 - absLat));
+      vec3 boreal = vec3(0.094, 0.165, 0.149);
+      vec3 temperate = vec3(0.145, 0.212, 0.196);
+      vec3 tropical = vec3(0.106, 0.200, 0.165);
+      vec3 arid = vec3(0.235, 0.204, 0.169);
+      vec3 alpine = vec3(0.561, 0.612, 0.651);
+      float tArg = absLat / 0.24;
+      vec3 landCol = mix(temperate, tropical, exp(-(tArg * tArg)) * 0.85);
+      float bArg = (absLat - 0.66) / 0.18;
+      landCol = mix(landCol, boreal, exp(-(bArg * bArg)) * 0.72);
+      float dMask = sphHotspot(lat, lon, 23.0, 12.0, 11.0, 26.0)
+                  + sphHotspot(lat, lon, 24.0, 48.0, 9.0, 12.0)
+                  + sphHotspot(lat, lon, 41.0, 98.0, 8.0, 18.0);
+      landCol = mix(landCol, arid, clamp(dMask, 0.0, 1.0) * 0.80 * (1.0 - smoothstep(0.32, 0.62, elev)));
+      landCol = mix(landCol, alpine, smoothstep(0.36, 0.74, elev));
+      landCol = mix(landCol, vec3(0.76, 0.80, 0.84), smoothstep(0.74, 0.90, absLat + elev * 0.12));
       vec3 base = mix(seaCol, landCol, landMask);
-
-      // Major global urban light constellations & skyglow halos
-      float c = 0.0;
-      c += 1.00 * sphHotspot(lat, lon, 50.8, 4.5, 4.2, 6.2);    // Blue Banana / EU
-      c += 0.82 * sphHotspot(lat, lon, 45.4, 10.5, 2.8, 4.8);   // Po Valley / Italy
-      c += 0.78 * sphHotspot(lat, lon, 55.7, 37.6, 3.2, 5.2);   // Moscow
-      c += 0.90 * sphHotspot(lat, lon, 30.0, 31.2, 2.8, 3.5);   // Cairo / Nile
-      c += 0.85 * sphHotspot(lat, lon, 25.2, 55.2, 3.0, 4.5);   // Persian Gulf
-      c += 0.95 * sphHotspot(lat, lon, 28.6, 77.2, 4.5, 6.5);   // N. India / Ganges
-      c += 0.96 * sphHotspot(lat, lon, 31.2, 121.4, 5.5, 6.2);  // East China
-      c += 0.92 * sphHotspot(lat, lon, 23.1, 113.3, 3.8, 5.0);  // Pearl River
-      c += 0.96 * sphHotspot(lat, lon, 35.7, 139.7, 3.2, 4.2);  // Tokaido Japan
-      c += 0.95 * sphHotspot(lat, lon, 40.7, -74.0, 4.5, 6.5);  // US East Coast
-      c += 0.88 * sphHotspot(lat, lon, 34.0, -118.2, 3.8, 5.0); // California
-      c += 0.82 * sphHotspot(lat, lon, -23.5, -46.6, 3.8, 4.5); // Sao Paulo / Rio
-      c += 0.72 * sphHotspot(lat, lon, -33.8, 151.2, 2.8, 3.8); // Sydney
-      c = clamp(c, 0.0, 1.0);
-
-      float noiseSpark = smoothstep(0.45, 0.95, sphRidgedFbm(normalize(vPosLocal) * 26.0));
-      float cityCore = c * (0.55 + 0.75 * noiseSpark) * landMask;
-      float cityHalo = c * 0.45;
-
-      // Subtle cyan migratory flyway streams sweeping South <-> North
-      float fw1 = smoothstep(2.2, 0.25, abs(lon - (4.0 + 14.0 * sin(lat * 0.032))));
-      float fw2 = smoothstep(2.2, 0.25, abs(lon - (28.0 + 10.0 * cos(lat * 0.036))));
-      float fw3 = smoothstep(2.2, 0.25, abs(lon - (124.0 + 16.0 * sin(lat * 0.03))));
-      float fw4 = smoothstep(2.2, 0.25, abs(lon - (-78.0 + 16.0 * cos(lat * 0.03))));
-      float flyPulse = 0.5 + 0.5 * sin(lat * 0.28 - time * 2.2);
-      float flyway = clamp(fw1 + fw2 + fw3 + fw4, 0.0, 1.0) * (0.35 + 0.65 * flyPulse);
-
-      vec3 amber = vec3(0.910, 0.608, 0.235);  // #E89B3C
-      vec3 cyan = vec3(0.557, 0.847, 0.910);   // #8ED8E8
-      base += amber * cityHalo * 0.55;
-      base += mix(amber, vec3(1.0, 0.92, 0.74), cityCore) * cityCore * 1.45;
-      base += cyan * flyway * 0.34;
-      return vec4(base, clamp(cityCore * 1.2 + cityHalo * 0.55 + flyway * 0.42, 0.0, 1.0));
+      base = mix(base, vec3(0.32, 0.44, 0.54), coast * 0.22);
+      return vec4(base, 0.0);
     }
 
     // 8: SPH-10 Feldbücher Atlas (Prussian-slate ocean + archival parchment + expedition beacons)
@@ -1133,23 +1114,44 @@ function buildAllPreviewOverlays() {
     });
   }
 
-  // --- OVERLAY 5: ACOUSTIC EARTH (16 brass station pins + pulsing rings + elevated brass arcs) ---
+  // --- OVERLAY 5: ACOUSTIC EARTH (36 stations color-coded across 7 acoustic families + elevated arcs!) ---
   {
     const g = registerOverlayGroup(5);
     const STNS = [
-      [11.37,142.59],[78.96,11.93],[-24.73,15.29],[3.50,97.50],[47.00,11.50],[-0.68,-76.40],
-      [64.15,-21.95],[-33.85,151.20],[35.68,139.69],[-64.80,-64.05],[28.60,86.90],[19.40,-155.30],
-      [-2.30,34.80],[51.50,-0.12],[37.77,-122.42],[21.90,89.10]
+      // deepsea #38BDF8
+      [11.37,142.59,0x38BDF8],[78.96,11.93,0x38BDF8],[36.75,-122.05,0x38BDF8],[26.14,-44.83,0x38BDF8],[-18.28,147.70,0x38BDF8],[62.80,-25.10,0x38BDF8],
+      // ice #93C5FD
+      [79.70,24.00,0x93C5FD],[-75.10,123.35,0x93C5FD],[-50.50,-73.05,0x93C5FD],[69.20,-51.10,0x93C5FD],[27.99,86.85,0x93C5FD],
+      // forest #34D399
+      [3.50,97.50,0x34D399],[24.50,121.54,0x34D399],[-0.68,-76.40,0x34D399],[2.93,16.25,0x34D399],[47.86,-123.93,0x34D399],[52.73,23.86,0x34D399],
+      // arid #EAB308
+      [-24.73,15.29,0xEAB308],[-23.02,-67.75,0xEAB308],[31.15,-3.97,0xEAB308],[44.14,103.71,0xEAB308],[-25.34,131.04,0xEAB308],
+      // wetland #2DD4BF
+      [-19.28,22.86,0x2DD4BF],[25.32,-80.93,0x2DD4BF],[21.95,89.18,0x2DD4BF],[-17.65,-56.92,0x2DD4BF],[53.55,108.16,0x2DD4BF],
+      // geophony #F97316
+      [19.41,-155.29,0xF97316],[64.31,-20.30,0xF97316],[14.24,40.30,0xF97316],[-25.69,-54.44,0xF97316],
+      // transit #D4A359
+      [47.00,11.51,0xD4A359],[53.87,8.70,0xD4A359],[35.17,138.68,0xD4A359],[41.12,29.07,0xD4A359],[51.51,-0.13,0xD4A359]
     ];
-    const brassMat = trackOpacity(g, new THREE.MeshBasicMaterial({ color: 0xD4A359 }), 0.95);
-    const arcMat = trackOpacity(g, new THREE.LineBasicMaterial({ color: 0xD4A359, blending: THREE.AdditiveBlending, depthWrite: false }), 0.44);
-    STNS.forEach(([la, lo], i) => {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 10), brassMat);
+    const matCache = new Map();
+    const arcCache = new Map();
+    const pinGeo = new THREE.SphereGeometry(0.013, 8, 8);
+    const byColor = new Map();
+    STNS.forEach(([la, lo, hex]) => {
+      if (!matCache.has(hex)) matCache.set(hex, trackOpacity(g, new THREE.MeshBasicMaterial({ color: hex }), 0.95));
+      if (!arcCache.has(hex)) arcCache.set(hex, trackOpacity(g, new THREE.LineBasicMaterial({ color: hex, blending: THREE.AdditiveBlending, depthWrite: false }), 0.34));
+      const m = new THREE.Mesh(pinGeo, matCache.get(hex));
       m.position.copy(latLonToVec3(la, lo, 1.028));
       g.add(m);
-      addTangentRing(g, la, lo, 1.020, 0.022, 0.029, 0xD4A359, 0.65);
-      const next = STNS[(i + 3) % STNS.length];
-      g.add(new THREE.Line(createElevatedArc(la, lo, next[0], next[1], 1.018, 0.14, 28), arcMat));
+      addTangentRing(g, la, lo, 1.020, 0.018, 0.025, hex, 0.56);
+      if (!byColor.has(hex)) byColor.set(hex, []);
+      byColor.get(hex).push([la, lo]);
+    });
+    byColor.forEach((pts, hex) => {
+      const aMat = arcCache.get(hex);
+      for (let i = 0; i < pts.length - 1; i++) {
+        g.add(new THREE.Line(createElevatedArc(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], 1.018, 0.12, 24), aMat));
+      }
     });
   }
 
@@ -1179,70 +1181,36 @@ function buildAllPreviewOverlays() {
     g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(eqPts), trackOpacity(g, new THREE.LineBasicMaterial({ color: 0xE0C9A6 }), 0.50)));
   }
 
-  // --- OVERLAY 7: SILENT SKIES (400 GPU-driven migratory birds + 16 cyan Dark-Sky Park octahedrons) ---
+  // --- OVERLAY 7: SILENT SKIES (Multi-color avian migration corridors + bottleneck beacons!) ---
   {
     const g = registerOverlayGroup(7);
-    const FLYWAYS = [
-      { lon: 4.0, amp: 14.0, f: 0.032 },
-      { lon: 28.0, amp: 10.0, f: 0.036 },
-      { lon: 124.0, amp: 16.0, f: 0.030 },
-      { lon: -78.0, amp: 16.0, f: 0.030 }
+    const CORRIDORS = [
+      { col: 0x5ED4E8, pts: [[70,-22],[48,-24],[12,-28],[-28,-22],[-65,-12],[-71,-26]] }, // Arctic Tern
+      { col: 0x4CE0B3, pts: [[61,-163],[29,-172],[-6,178],[-37,174]] },                   // Bar-tailed Godwit
+      { col: 0xF2E5C6, pts: [[52,16],[41.1,29],[24,33],[2,35],[-26,25]] },                // White Stork East
+      { col: 0xF2E5C6, pts: [[50,7],[41,-1],[36,-5.6],[22,-11],[14,-15]] },               // White Stork West
+      { col: 0xA5D8FF, pts: [[47,100],[36,95],[29.5,87.5],[25.5,84.5]] },                 // Bar-headed Goose
+      { col: 0xF49D52, pts: [[47,126],[26.1,94.4],[12,62],[-6,41],[-27,27]] },            // Amur Falcon
+      { col: 0xF472B6, pts: [[42,-78],[30,-89],[21,-89.5],[14,-88]] },                    // Ruby-throated Hummingbird
+      { col: 0xA3E635, pts: [[50,10],[43,1],[34,-5]] }                                    // Blackcap
     ];
-    const bCount = isCompact ? 220 : 420;
-    const bLat = new Float32Array(bCount);
-    const bLon = new Float32Array(bCount);
-    const bSpeed = new Float32Array(bCount);
-    const bColor = new Float32Array(bCount * 3);
-    const bPos = new Float32Array(bCount * 3);
-    let sd = 9001;
-    const sr = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
-    for (let i = 0; i < bCount; i++) {
-      const fw = FLYWAYS[i % FLYWAYS.length];
-      bLat[i] = (sr() - 0.5) * 120;
-      bLon[i] = fw.lon + (sr() - 0.5) * 12;
-      bSpeed[i] = 0.08 + sr() * 0.08;
-      const warm = sr() < 0.25;
-      bColor[i * 3] = warm ? 0.91 : 0.56;
-      bColor[i * 3 + 1] = warm ? 0.61 : 0.85;
-      bColor[i * 3 + 2] = warm ? 0.24 : 0.91;
-    }
-    const birdGeo = new THREE.BufferGeometry();
-    birdGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
-    birdGeo.setAttribute('aLat', new THREE.BufferAttribute(bLat, 1));
-    birdGeo.setAttribute('aLon', new THREE.BufferAttribute(bLon, 1));
-    birdGeo.setAttribute('aSpeed', new THREE.BufferAttribute(bSpeed, 1));
-    birdGeo.setAttribute('aColor', new THREE.BufferAttribute(bColor, 3));
     const uAlpha = { value: 0.0 };
-    const uPr = { value: Math.min(window.devicePixelRatio || 1, 2) };
     g.userData.uniforms.push(uAlpha);
-    overlayPixelRatioUniforms.push(uPr);
-    const birdMat = new THREE.ShaderMaterial({
-      uniforms: { uTime: uniforms.uTime, uAlpha, uPixelRatio: uPr },
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: /* glsl */ `
-        attribute float aLat; attribute float aLon; attribute float aSpeed; attribute vec3 aColor;
-        uniform float uTime; uniform float uPixelRatio;
-        varying vec3 vColor;
-        void main() {
-          vColor = aColor;
-          float lat = mod(aLat + 60.0 + uTime * 16.0 * aSpeed, 120.0) - 60.0;
-          float lon = aLon + sin(lat * 0.04) * 10.0;
-          float phi = (90.0 - lat) * 0.01745329;
-          float th = (lon + 180.0) * 0.01745329;
-          float r = 1.042;
-          vec3 p = vec3(-r * sin(phi) * cos(th), r * cos(phi), r * sin(phi) * sin(th));
-          gl_PointSize = 4.2 * uPixelRatio;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-        }
-      `,
-      fragmentShader: `uniform float uAlpha; varying vec3 vColor; void main() { float d = length(gl_PointCoord - vec2(0.5)) * 2.0; if (d > 1.0) discard; gl_FragColor = vec4(vColor, exp(-d * d * 4.0) * uAlpha); }`
+    CORRIDORS.forEach((c, idx) => {
+      const vecs = c.pts.map(([la, lo]) => latLonToVec3(la, lo, 1.022));
+      const curve = new THREE.CatmullRomCurve3(vecs.map((v, i) => v.clone().normalize().multiplyScalar(1.022 + Math.sin((i / (vecs.length - 1)) * Math.PI) * 0.045)));
+      const mat = new THREE.ShaderMaterial({
+        uniforms: { uTime: uniforms.uTime, uAlpha, uCol: { value: new THREE.Color(c.col) }, uPhase: { value: idx * 0.7 } },
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `uniform float uTime; uniform float uAlpha; uniform vec3 uCol; uniform float uPhase; varying vec2 vUv; void main() { float w = fract(vUv.x * 4.0 - uTime * 0.42 + uPhase); float p = smoothstep(0.0, 0.14, w) * smoothstep(0.85, 0.18, w); gl_FragColor = vec4(mix(uCol, vec3(1.0), p * 0.3), uAlpha * (0.42 + 0.58 * p)); }`
+      });
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 44, 0.0048, 6, false), mat));
     });
-    g.add(new THREE.Points(birdGeo, birdMat));
-
-    const parkMat = trackOpacity(g, new THREE.MeshBasicMaterial({ color: 0x8ED8E8 }), 0.92);
-    const parkGeo = new THREE.OctahedronGeometry(0.016, 0);
-    [[-24.5,15.8],[47.6,12.6],[37.2,-112.9],[-43.9,170.5],[55.3,-3.8],[49.2,1.6],[36.1,-105.0],[-30.2,149.1],[27.7,86.9],[51.5,12.8],[43.0,-110.5],[68.2,14.5],[21.3,100.4],[32.8,-17.0],[-22.3,17.1],[42.5,0.8]].forEach(([la, lo]) => {
-      const m = new THREE.Mesh(parkGeo, parkMat);
+    const beaconMat = trackOpacity(g, new THREE.MeshBasicMaterial({ color: 0xE89B3C }), 0.94);
+    const beaconGeo = new THREE.OctahedronGeometry(0.017, 0);
+    [[36,-5.6],[41.1,29],[26.1,94.4],[35,123],[21,-89.6],[38.9,-74.9],[-0.7,36.4],[53.6,7.8],[28,86.9],[-67.5,-24]].forEach(([la, lo]) => {
+      const m = new THREE.Mesh(beaconGeo, beaconMat);
       m.position.copy(latLonToVec3(la, lo, 1.028));
       g.add(m);
     });
@@ -1724,16 +1692,39 @@ function launchModuleInShell(slug, explicitUrl = null) {
 
   const token = ++shellLaunchToken;
   const anchor = window.SpheriumCore ? window.SpheriumCore.getAnchor() : null;
-  const targetCoord = anchor || vec3ToLatLon(camera.position) || currentViewCoord;
+  let targetCoord = anchor || vec3ToLatLon(camera.position) || currentViewCoord;
 
-  const targetUrl = explicitUrl || (window.SpheriumCore
-    ? window.SpheriumCore.buildModuleUrl(slug, {
-        lat: targetCoord.lat,
-        lon: targetCoord.lon,
-        zoom: 4.2,
-        lang: getLang()
-      })
-    : `./${slug}/`);
+  const portalRoot = (window.SpheriumCore && window.SpheriumCore.PORTAL_ROOT_URL)
+    ? window.SpheriumCore.PORTAL_ROOT_URL
+    : new URL('./', window.location.href).toString();
+
+  let targetUrl = '';
+  if (explicitUrl) {
+    try {
+      const safeBase = new URL(`${slug}/`, portalRoot);
+      const parsed = new URL(explicitUrl, portalRoot);
+      safeBase.search = parsed.search;
+      safeBase.hash = parsed.hash;
+      targetUrl = safeBase.toString();
+      const qLat = Number(parsed.searchParams.get('lat'));
+      const qLon = Number(parsed.searchParams.get('lon'));
+      if (Number.isFinite(qLat) && Number.isFinite(qLon) && parsed.searchParams.has('lat') && parsed.searchParams.has('lon')) {
+        targetCoord = { lat: qLat, lon: qLon };
+      }
+    } catch (_) {
+      targetUrl = '';
+    }
+  }
+  if (!targetUrl) {
+    targetUrl = window.SpheriumCore
+      ? window.SpheriumCore.buildModuleUrl(slug, {
+          lat: targetCoord.lat,
+          lon: targetCoord.lon,
+          zoom: 4.2,
+          lang: getLang()
+        })
+      : new URL(`${slug}/`, portalRoot).toString();
+  }
 
   if (window.SpheriumCore) window.SpheriumCore.prefetchModule(slug);
 

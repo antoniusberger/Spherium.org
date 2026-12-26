@@ -16,6 +16,18 @@
 (function (global) {
   'use strict';
 
+  const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
+  const PORTAL_ROOT_URL = (function () {
+    try {
+      if (SCRIPT_SRC) return new URL('../', SCRIPT_SRC).toString();
+    } catch (_) {}
+    try {
+      const p = global.location.pathname || '/';
+      return new URL(p.replace(/[^/]*$/, ''), global.location.origin).toString();
+    } catch (_) {}
+    return './';
+  })();
+
   const HANDOFF_KEY = 'spherium-relief-handoff';
   const LANG_KEY_NEW = 'spherium_lang';
   const LANG_KEY_LEGACY = 'spherium-lang';
@@ -127,8 +139,8 @@
       pathFromSub: '../acoustic/',
       domain: 'acoustic.spherium.org',
       accent: '#D4A359',
-      subDe: '16 globale Klangstationen, Web-Audio-Synthese & Spektrogramm',
-      subEn: '16 global sound stations, Web Audio synthesis & spectrogram',
+      subDe: '36 Klangstationen in 7 Familien, 7-DSP-Synthese & Spektrogramm',
+      subEn: '36 sound stations in 7 families, 7-DSP synthesis & spectrogram',
       kind: 'instrument'
     },
     {
@@ -157,8 +169,8 @@
       pathFromSub: '../skies/',
       domain: 'skies.spherium.org',
       accent: '#E89B3C',
-      subDe: 'City Dimming, Zugvogel-Flyways & Bortle-Okular',
-      subEn: 'City dimming, bird flyways & Bortle ocular',
+      subDe: 'Globales Vogelzug-Observatorium: 9 Zugvogel-Arten & Flyways',
+      subEn: 'Global bird migration observatory: 9 species & flyways',
       kind: 'instrument'
     },
     {
@@ -299,7 +311,14 @@
   }
 
   function resolveEntryPath(entry) {
-    return isRootLevel() ? entry.pathFromRoot : entry.pathFromSub;
+    if (!entry) return PORTAL_ROOT_URL;
+    const raw = entry.pathFromRoot || entry.pathFromSub || './';
+    const clean = String(raw).replace(/^(\.\.\/|\.\/)+/, '');
+    try {
+      return new URL(clean, PORTAL_ROOT_URL).toString();
+    } catch (_) {
+      return isRootLevel() ? entry.pathFromRoot : entry.pathFromSub;
+    }
   }
 
   function formatCoordShort(lat, lon) {
@@ -404,7 +423,7 @@
    * ========================================================================== */
   function buildModuleUrl(slug, opts) {
     const entry = INSTRUMENTS.find((m) => m.slug === slug);
-    if (!entry) return isRootLevel() ? './index.html' : '../index.html';
+    if (!entry) return new URL('index.html', PORTAL_ROOT_URL).toString();
     const base = resolveEntryPath(entry);
     if (slug === 'home') {
       const p = new URLSearchParams();
@@ -605,7 +624,8 @@
       `</a>`
     )).join('');
 
-    const rootPfx = isRootLevel() ? './' : '../';
+    const rootPfx = PORTAL_ROOT_URL;
+    const extTarget = isEmbeddedInShell() ? ' target="_top"' : '';
     _drawerEl.innerHTML =
       `<div class="sph-index-head">` +
         `<div class="sph-index-title-group">` +
@@ -628,9 +648,9 @@
       `<div class="sph-index-foot">` +
         `<span>SPHERIUM.ORG</span>` +
         `<div class="sph-index-foot-links">` +
-          `<a href="${rootPfx}quellen.html">${d.sources}</a>` +
-          `<a href="${rootPfx}impressum.html">${d.imprint}</a>` +
-          `<a href="${rootPfx}datenschutz.html">${d.privacy}</a>` +
+          `<a href="${rootPfx}quellen.html"${extTarget}>${d.sources}</a>` +
+          `<a href="${rootPfx}impressum.html"${extTarget}>${d.imprint}</a>` +
+          `<a href="${rootPfx}datenschutz.html"${extTarget}>${d.privacy}</a>` +
         `</div>` +
       `</div>`;
 
@@ -913,7 +933,11 @@
   }
 
   function getReliefStudioBaseUrl() {
-    return isRootLevel() ? './relief/' : '../relief/';
+    try {
+      return new URL('relief/', PORTAL_ROOT_URL).toString();
+    } catch (_) {
+      return isRootLevel() ? './relief/' : '../relief/';
+    }
   }
 
   function compactRings(rings) {
@@ -1140,6 +1164,7 @@
     receiveReliefHandoff,
     clearReliefHandoff,
     // New Unified Spherium Core Bridge API
+    PORTAL_ROOT_URL,
     INSTRUMENTS,
     EXTERNAL_EXPERIENCES,
     FIELD_GUIDES,
